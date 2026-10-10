@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitOps y SHIM</title>
+<!-- Self-contained slide deck. Keys: ←/→ move · N presenter notes · O overview · F fullscreen · P print to PDF. -->
+<style>
+:root {
+  --bg: #0f1419; --panel: #172029; --panel2: #1e2a36; --line: #2e3d4c;
+  --fg: #e8edf2; --muted: #9aabbc; --dim: #6b7d8f;
+  --ok: #4cc38a; --warn: #f0b84a; --bad: #f2716b; --info: #6cb4ff;
+  --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #05080b; color: var(--fg); font-family: var(--sans); overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1280px; height: 720px; padding: 56px 72px 64px; background: var(--bg);
+  display: none; flex-direction: column; overflow: hidden; }
+.slide.active { display: flex; }
+.slide::after { content: attr(data-n); position: absolute; right: 28px; bottom: 18px; font-size: 14px; color: var(--dim); }
+.slide .foot { position: absolute; left: 72px; bottom: 18px; font-size: 14px; color: var(--dim); }
+aside.notes { display: none; }
+
+h1 { font-size: 60px; line-height: 1.08; margin: 0 0 20px; letter-spacing: -0.5px; }
+h2 { font-size: 40px; line-height: 1.15; margin: 0 0 24px; letter-spacing: -0.3px; }
+h2 .k { color: var(--accent); }
+h3 { font-size: 24px; margin: 0 0 10px; color: var(--accent); }
+p, li { font-size: 24px; line-height: 1.4; }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0; padding-left: 28px; }
+li { margin: 0 0 10px; }
+li::marker { color: var(--accent); }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--panel2); padding: 1px 6px; border-radius: 4px; color: #d6e4f0; }
+pre { font-family: var(--mono); font-size: 18px; line-height: 1.45; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 18px 22px; margin: 0; white-space: pre; overflow: hidden; }
+pre code { background: none; padding: 0; font-size: inherit; }
+pre .c { color: var(--dim); } pre .a { color: var(--accent); } pre .g { color: var(--ok); } pre .r { color: var(--bad); }
+em { color: var(--accent); font-style: normal; }
+strong { color: #fff; }
+.muted { color: var(--muted); }
+.small, .small li, .small p { font-size: 20px; }
+.tiny, .tiny li, .tiny p { font-size: 17px; }
+
+/* title & section slides */
+.slide.title { justify-content: center; background: radial-gradient(1200px 600px at 85% 110%, var(--accent-soft), transparent 60%), var(--bg); }
+.slide.title .kicker { font-size: 20px; text-transform: uppercase; letter-spacing: 3px; color: var(--accent); margin-bottom: 18px; }
+.slide.title .sub { font-size: 28px; color: var(--muted); max-width: 980px; }
+.slide.title .meta { margin-top: 48px; font-size: 18px; color: var(--dim); }
+.slide.section { justify-content: center; background: linear-gradient(90deg, var(--accent-soft), transparent 70%), var(--bg); }
+.slide.section .num { font-size: 120px; font-weight: 800; color: var(--accent); opacity: .35; line-height: 1; }
+.slide.section h2 { font-size: 56px; }
+.slide.section p { color: var(--muted); font-size: 26px; max-width: 900px; }
+.slide.statement { justify-content: center; }
+.slide.statement .big { font-size: 46px; line-height: 1.25; font-weight: 650; max-width: 1080px; }
+.slide.statement .big em { color: var(--accent); }
+
+/* layouts */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; align-content: start; }
+.cols.c3 { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.cols.c64 { grid-template-columns: 1.5fr 1fr; }
+.cols.c46 { grid-template-columns: 1fr 1.5fr; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; }
+.card h3 { margin-bottom: 8px; }
+.card p, .card li { font-size: 20px; }
+.card.ok { border-top: 4px solid var(--ok); } .card.bad { border-top: 4px solid var(--bad); } .card.warn { border-top: 4px solid var(--warn); }
+.card.acc { border-top: 4px solid var(--accent); }
+.grow { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.callout { margin-top: auto; border-left: 4px solid var(--accent); background: var(--panel); padding: 12px 18px; font-size: 21px; border-radius: 0 8px 8px 0; }
+.callout.bad { border-color: var(--bad); } .callout.ok { border-color: var(--ok); } .callout.warn { border-color: var(--warn); }
+.tag { display: inline-block; font-size: 15px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 6px; }
+.tag.ok { color: var(--ok); border-color: var(--ok); } .tag.bad { color: var(--bad); border-color: var(--bad); } .tag.warn { color: var(--warn); border-color: var(--warn); }
+
+table { border-collapse: collapse; width: 100%; font-size: 19px; }
+th { text-align: left; color: var(--accent); font-weight: 600; border-bottom: 2px solid var(--line); padding: 8px 12px; }
+td { border-bottom: 1px solid var(--line); padding: 8px 12px; vertical-align: top; line-height: 1.35; }
+td:first-child { color: #fff; font-weight: 600; }
+table.compact td, table.compact th { padding: 6px 10px; font-size: 17px; }
+
+/* timeline */
+.tl { display: grid; gap: 0; position: relative; }
+.tl .row { display: grid; grid-template-columns: 120px 1fr; gap: 20px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.tl .yr { font-family: var(--mono); color: var(--accent); font-size: 20px; padding-top: 3px; }
+.tl .row p { font-size: 21px; margin: 0; }
+
+/* svg diagrams */
+svg { max-width: 100%; max-height: 100%; }
+svg text { font-family: var(--sans); fill: var(--fg); font-size: 18px; }
+svg .t-muted { fill: var(--muted); font-size: 15px; }
+svg .t-acc { fill: var(--accent); font-weight: 600; }
+svg .t-mono { font-family: var(--mono); font-size: 15px; }
+svg .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+svg .box-acc { fill: var(--panel2); stroke: var(--accent); stroke-width: 2; }
+svg .box-ok { fill: var(--panel); stroke: var(--ok); stroke-width: 2; }
+svg .box-bad { fill: var(--panel); stroke: var(--bad); stroke-width: 2; }
+svg .box-warn { fill: var(--panel); stroke: var(--warn); stroke-width: 2; }
+svg .zone { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 5; }
+svg .arrow { stroke: var(--muted); stroke-width: 2; fill: none; marker-end: url(#ah); }
+svg .arrow-acc { stroke: var(--accent); stroke-width: 2.5; fill: none; marker-end: url(#aha); }
+svg .arrow-bad { stroke: var(--bad); stroke-width: 2; fill: none; stroke-dasharray: 6 4; marker-end: url(#ahb); }
+svg .ah { fill: var(--muted); } svg .aha { fill: var(--accent); } svg .ahb { fill: var(--bad); }
+
+/* chrome */
+#progress { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--accent); transition: width .2s; z-index: 5; }
+#help { position: fixed; right: 12px; top: 10px; font-size: 12px; color: #4b5b6b; z-index: 5; }
+body.overview { overflow: auto; }
+body.overview #stage { position: static; transform: none !important; width: auto; height: auto; display: grid;
+  grid-template-columns: repeat(auto-fill, 320px); gap: 16px; padding: 16px; }
+body.overview .slide { display: flex; position: relative; transform: scale(.25); transform-origin: 0 0; margin: 0 -960px -540px 0; cursor: pointer; outline: 2px solid transparent; }
+body.overview .slide.active { outline: 6px solid var(--accent); }
+body.overview #progress, body.overview #help { display: none; }
+
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: var(--bg); }
+  #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+  .slide { display: flex !important; position: relative; break-after: page; page-break-after: always; }
+  #progress, #help { display: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.card.ok h3 { color: var(--ok); } .card.bad h3 { color: var(--bad); } .card.warn h3 { color: var(--warn); }
+
+:root { --accent: #6cb4ff; --accent-soft: rgba(108,180,255,.18); }
+</style>
+</head>
+<body>
+<div id="stage">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahb" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs></svg>
+<section class="slide title">
+  <div class="kicker">Charla de ingeniería de plataformas · 60 min</div>
+  <h1>GitOps y los modelos de<br>infraestructura hidratados en la fuente</h1>
+  <div class="sub">Qué guardamos en git, dónde ocurre la traducción de la intención a la realidad, y quién puede verla antes de que se ejecute.</div>
+  <div class="meta">Parte 1 de una serie · La parte 2 lo aplica a una plataforma multinube real</div>
+  <aside class="notes"><p>Bienvenida. Una hora: unos 45 minutos de contenido y 15 de preguntas. Interrumpid cuando queráis.</p><p>La tesis en una línea: GitOps hizo de git la fuente de verdad de la <em>intención</em>; la hidratación en la fuente la convierte también en la fuente de verdad del <em>efecto</em>.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Agenda</h2>
+  <div class="cols">
+    <ol>
+      <li>Por qué esta charla</li>
+      <li>De los scripts a lo declarativo</li>
+      <li>GitOps: principios y práctica</li>
+      <li>El hueco de la hidratación</li>
+    </ol>
+    <ol start="5">
+      <li>Modelos hidratados en la fuente (SHIM)</li>
+      <li>GitOps frente a SHIM</li>
+      <li>Adoptarlo sin hacerse daño</li>
+      <li>Conclusiones · preguntas</li>
+    </ol>
+  </div>
+  <aside class="notes"><p>Las secciones 1–4 son vocabulario común (~20 min). La 5–7 son la sustancia (~20 min). Pasad rápido por la 2 si el público ya usa GitOps.</p></aside>
+</section>
+
+<!-- 1 -->
+<section class="slide section">
+  <div class="num">01</div>
+  <h2>Por qué esta charla</h2>
+  <p>Tres preguntas que se le hacen a todo equipo de plataforma, normalmente en mitad de un incidente.</p>
+  <aside class="notes"><p>~4 minutos para esta sección.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Tres preguntas que deberías responder en <span class="k">un minuto</span></h2>
+  <div class="cols c3">
+    <div class="card acc"><h3>¿Qué está corriendo?</h3><p>No lo que dice el chart. Los objetos, campos y versiones reales, por entorno.</p></div>
+    <div class="card acc"><h3>¿Por qué está así?</h3><p>Qué cambio, qué revisión, qué persona aprobó <em>exactamente</em> ese valor.</p></div>
+    <div class="card acc"><h3>¿Qué hará este PR?</h3><p>Antes del merge. No "sube el chart de 4.2 a 4.3", sino los objetos que van a cambiar.</p></div>
+  </div>
+  <div class="callout">Si alguna respuesta exige "déjame renderizarlo otra vez con la versión que teníamos entonces", la traducción vive fuera de tu historial.</div>
+  <aside class="notes"><p>Preguntad a la sala: ¿quién puede responder hoy la pregunta 3 para una subida de un chart de Helm? Suelen ser pocas manos.</p><p>Todo lo de esta charla trata de convertir esas tres respuestas en un comando de <code>git</code>.</p></aside>
+</section>
+
+<section class="slide statement">
+  <div class="big">Casi todos los equipos versionan su <em>intención</em>.<br>Pocos versionan la <em>traducción</em> de esa intención.<br>El incidente siempre está en la traducción.</div>
+  <aside class="notes"><p>Traducción = plantillas, valores por defecto, overlays, código generado, valores combinados de tres ficheros. Ahí están las sorpresas: un valor por defecto que cambió aguas arriba, un condicional de plantilla que se invirtió, una CRD que ganó un campo.</p></aside>
+</section>
+
+<!-- 2 -->
+<section class="slide section">
+  <div class="num">02</div>
+  <h2>De los scripts a lo declarativo</h2>
+  <p>Un poco de historia, para compartir vocabulario.</p>
+  <aside class="notes"><p>~5 minutos. Id rápido con un público experto.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Cuatro generaciones de gestión del cambio</h2>
+  <div class="tl">
+    <div class="row"><div class="yr">Scripts</div><p><strong>Imperativo.</strong> Ejecuta estos comandos en este orden. El estado es lo que haya pasado. Repetir es peligroso.</p></div>
+    <div class="row"><div class="yr">Config mgmt</div><p><strong>Convergente.</strong> Describes recursos; un agente empuja cada máquina hacia ellos. Idempotente, pero por máquina.</p></div>
+    <div class="row"><div class="yr">IaC</div><p><strong>Declarativo + plan.</strong> Estado deseado en ficheros, un almacén de estado, un diff (<code>plan</code>) antes del cambio. Normalmente se empuja desde CI.</p></div>
+    <div class="row"><div class="yr">GitOps</div><p><strong>Declarativo + reconciliación continua.</strong> Git es el estado deseado; un agente en el destino lo trae y corrige la deriva.</p></div>
+  </div>
+  <div class="callout">Cada paso llevó más de "lo que debe existir" a ficheros revisables. El siguiente lleva también "en qué se expande".</div>
+  <aside class="notes"><p>Fijaos en el giro: de "pasos" a "estado", de "una vez" a "continuamente". El plan de IaC fue la primera vez que los revisores veían el efecto — pero es efímero.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>El bucle de reconciliación</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1100 420" width="1100" height="420">
+      <rect class="box-acc" x="40" y="150" width="230" height="110" rx="10"/>
+      <text x="155" y="198" text-anchor="middle" class="t-acc">Estado deseado</text>
+      <text x="155" y="226" text-anchor="middle" class="t-muted">ficheros en git</text>
+      <rect class="box" x="435" y="150" width="230" height="110" rx="10"/>
+      <text x="550" y="198" text-anchor="middle">Reconciliador</text>
+      <text x="550" y="226" text-anchor="middle" class="t-muted">compara · actúa · repite</text>
+      <rect class="box" x="830" y="150" width="230" height="110" rx="10"/>
+      <text x="945" y="198" text-anchor="middle">Estado real</text>
+      <text x="945" y="226" text-anchor="middle" class="t-muted">clúster · nube</text>
+      <path class="arrow-acc" d="M270,205 L430,205"/>
+      <path class="arrow" d="M665,190 L825,190"/>
+      <path class="arrow" d="M825,225 L670,225"/>
+      <text x="745" y="178" text-anchor="middle" class="t-muted">actúa</text>
+      <text x="745" y="252" text-anchor="middle" class="t-muted">observa</text>
+      <path class="arrow" d="M600,262 C620,360 480,360 500,268"/>
+      <text x="550" y="385" text-anchor="middle" class="t-muted">cada N segundos, y con cada cambio</text>
+      <text x="155" y="120" text-anchor="middle" class="t-muted">lo que debería ser</text>
+      <text x="945" y="120" text-anchor="middle" class="t-muted">lo que es</text>
+    </svg>
+  </div>
+  <aside class="notes"><p>El bucle es el mismo en los controladores de Kubernetes, en los agentes de gestión de configuración y en los operadores GitOps. La pregunta interesante es qué es exactamente el "estado deseado": ¿la plantilla, o la salida renderizada?</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Entrega push frente a pull</h2>
+  <div class="cols">
+    <div class="card"><h3>Push</h3><ul class="small"><li>CI ejecuta el cambio en el merge (<code>apply</code>, <code>helm upgrade</code>).</li><li>Las credenciales del destino viven en CI.</li><li>Se ejecuta una vez por cambio; la deriva la detecta otro job.</li><li>Encaja con las APIs de nube y los recursos con estado.</li></ul></div>
+    <div class="card"><h3>Pull</h3><ul class="small"><li>Un agente dentro del destino vigila git.</li><li>Sin credenciales entrantes de CI al clúster.</li><li>Se ejecuta continuamente; la deriva se corrige sola.</li><li>Encaja con los objetos de Kubernetes.</li></ul></div>
+  </div>
+  <div class="callout warn">Mantened este eje separado: push/pull trata de <strong>quién reconcilia</strong>. La hidratación trata de <strong>qué se guarda</strong>. Son independientes.</div>
+  <aside class="notes"><p>Es la aclaración más importante de la charla. Se suele confundir "GitOps" con "pull" y "SHIM" con "push". SHIM funciona con cualquiera de los dos.</p></aside>
+</section>
+
+<!-- 3 -->
+<section class="slide section">
+  <div class="num">03</div>
+  <h2>GitOps: principios y práctica</h2>
+  <p>Lo que hace bien, y dónde deja un hueco sin hacer ruido.</p>
+  <aside class="notes"><p>~8 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Los cuatro principios de OpenGitOps</h2>
+  <div class="cols">
+    <div class="card acc"><h3>1 · Declarativo</h3><p>El estado deseado del sistema se expresa de forma declarativa.</p></div>
+    <div class="card acc"><h3>2 · Versionado e inmutable</h3><p>El estado deseado se guarda de forma que impone inmutabilidad y versionado, con un historial completo.</p></div>
+    <div class="card acc"><h3>3 · Obtenido automáticamente</h3><p>Agentes de software traen las declaraciones del estado deseado desde la fuente.</p></div>
+    <div class="card acc"><h3>4 · Reconciliado continuamente</h3><p>Los agentes observan el estado real e intentan aplicar el deseado.</p></div>
+  </div>
+  <aside class="notes"><p>Vienen del grupo de trabajo OpenGitOps (un proyecto de la CNCF). Parafraseados, no literales.</p><p>Fijaos en lo que dice el principio 2: el <em>estado deseado</em> está versionado. No dice en qué forma.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Una instalación GitOps típica</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1120 400" width="1120" height="400">
+      <rect class="box" x="20" y="60" width="250" height="280" rx="10"/>
+      <text x="145" y="95" text-anchor="middle" class="t-acc">Repositorio git</text>
+      <text x="145" y="140" text-anchor="middle" class="t-mono">Chart.yaml</text>
+      <text x="145" y="170" text-anchor="middle" class="t-mono">values-prod.yaml</text>
+      <text x="145" y="200" text-anchor="middle" class="t-mono">kustomization.yaml</text>
+      <text x="145" y="230" text-anchor="middle" class="t-mono">overlays/prod/</text>
+      <text x="145" y="300" text-anchor="middle" class="t-muted">solo intención</text>
+      <rect class="zone" x="380" y="30" width="720" height="340" rx="14"/>
+      <text x="400" y="58" class="t-muted">clúster</text>
+      <rect class="box-warn" x="420" y="120" width="280" height="160" rx="10"/>
+      <text x="560" y="165" text-anchor="middle">Controlador GitOps</text>
+      <text x="560" y="200" text-anchor="middle" class="t-muted">trae → renderiza → compara</text>
+      <text x="560" y="228" text-anchor="middle" class="t-muted">→ aplica → vigila</text>
+      <text x="560" y="262" text-anchor="middle" class="t-mono" style="fill:var(--warn)">se renderiza AQUÍ</text>
+      <rect class="box" x="800" y="80" width="260" height="70" rx="8"/><text x="930" y="122" text-anchor="middle">Deployment</text>
+      <rect class="box" x="800" y="165" width="260" height="70" rx="8"/><text x="930" y="207" text-anchor="middle">Service · ConfigMap</text>
+      <rect class="box" x="800" y="250" width="260" height="70" rx="8"/><text x="930" y="292" text-anchor="middle">CRDs · Webhooks</text>
+      <path class="arrow-acc" d="M270,200 L415,200"/>
+      <text x="342" y="188" text-anchor="middle" class="t-muted">pull</text>
+      <path class="arrow" d="M700,170 L795,115"/><path class="arrow" d="M700,200 L795,200"/><path class="arrow" d="M700,230 L795,285"/>
+    </svg>
+  </div>
+  <aside class="notes"><p>El controlador trae, renderiza Helm o Kustomize con la versión de motor que lleva incrustada, compara con el clúster y aplica. La salida renderizada solo existe en la memoria del controlador y, al final, en el clúster.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Lo que GitOps hace bien</h2>
+  <div class="cols">
+    <ul>
+      <li><strong>Una fuente de verdad</strong> de la intención, revisada en PR.</li>
+      <li><strong>Corrección de deriva</strong> sin personas.</li>
+      <li><strong>Sin credenciales de CI → clúster</strong> en el modelo pull.</li>
+      <li><strong>Rollback</strong> = revertir un commit.</li>
+      <li><strong>Auditoría</strong> de quién cambió la intención, y cuándo.</li>
+    </ul>
+    <div class="card ok"><h3>Dónde brilla</h3><p>Cargas sin estado en Kubernetes, muchos clústeres, flotas que deben converger a la misma línea base, equipos que quieren "merge = desplegado" sin pegamento de pipelines.</p></div>
+  </div>
+  <aside class="notes"><p>Seamos justos: GitOps resolvió problemas reales — clústeres copo de nieve, kubectl desde portátiles, estado desconocido. Nada en esta charla va contra esos logros.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Dónde se abre el hueco</h2>
+  <div class="cols">
+    <div class="card bad"><h3>Diff revisado ≠ efecto</h3><p>El PR muestra <code>version: 4.2.0 → 4.3.0</code>. El efecto son cientos de líneas cambiadas que nadie vio.</p></div>
+    <div class="card bad"><h3>Decide la versión del motor</h3><p>La versión de Helm/Kustomize incrustada en el controlador da forma a la salida. Actualiza el controlador y cambian todas las aplicaciones.</p></div>
+    <div class="card bad"><h3>No reproducible después</h3><p>"¿Qué desplegamos el día 3?" exige el mismo chart, valores, motor y capacidades del clúster que el día 3.</p></div>
+    <div class="card bad"><h3>La política lo ve la última</h3><p>El control de admisión es lo primero que evalúa los objetos reales — al desplegar, no al revisar.</p></div>
+  </div>
+  <aside class="notes"><p>Ninguno es un fallo de una herramienta concreta. Se derivan de "renderizar al sincronizar".</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Dos límites más, fuera de Kubernetes</h2>
+  <div class="cols">
+    <div class="card warn"><h3>Infraestructura de nube</h3><p>Para reconciliar VPCs, bases de datos e IAM en modo pull hace falta un operador por API de nube, con credenciales potentes, dentro de un clúster que esa misma infraestructura aloja.</p></div>
+    <div class="card warn"><h3>Recursos con estado</h3><p>La corrección continua es perfecta para un Deployment. Para una base de datos, una clave o una red, "corregir la deriva" puede significar <strong>destruir y recrear</strong>. Hay deriva que debe decidir una persona.</p></div>
+  </div>
+  <div class="callout">La autorreparación continua es una ventaja para el ganado y un riesgo para las mascotas.</div>
+  <aside class="notes"><p>Por eso muchas organizaciones usan GitOps para aplicaciones y un pipeline push para infraestructura, y luego les cuesta explicar un único modelo a los auditores.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Secretos: el punto débil de todos los modelos</h2>
+  <ul>
+    <li>Git <strong>nunca</strong> debe guardar un valor secreto — cifrado o no, el historial es para siempre y cada clon lo lleva.</li>
+    <li>GitOps responde con secretos sellados o cifrados en git, o con referencias resueltas en el clúster (operadores de secretos externos).</li>
+    <li>Ganan las referencias: git guarda <em>qué</em> secreto; la identidad de ejecución lee <em>cuál es</em>.</li>
+  </ul>
+  <div class="callout warn">Tenedlo presente: en cuanto guardas salida renderizada en git, un chart que renderiza un <code>Secret</code> con datos se convierte en una fuga. La hidratación necesita una guarda aquí.</div>
+  <aside class="notes"><p>Esto se convierte en regla dura en la sección de SHIM: un Secret renderizado con valor hace fallar el renderizado.</p></aside>
+</section>
+
+<!-- 4 -->
+<section class="slide section">
+  <div class="num">04</div>
+  <h2>El hueco de la hidratación</h2>
+  <p>Intención → traducción → salida. ¿Dónde vive el paso del medio?</p>
+  <aside class="notes"><p>~5 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Las tres capas de cualquier configuración</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1120 330" width="1120" height="330">
+      <rect class="box-acc" x="20" y="80" width="300" height="170" rx="12"/>
+      <text x="170" y="125" text-anchor="middle" class="t-acc">Intención</text>
+      <text x="170" y="160" text-anchor="middle" class="t-muted">"3 réplicas, tamaño prod,</text>
+      <text x="170" y="184" text-anchor="middle" class="t-muted">hostname público, UE"</text>
+      <text x="170" y="225" text-anchor="middle" class="t-mono">values, overlays</text>
+      <rect class="box-warn" x="410" y="80" width="300" height="170" rx="12"/>
+      <text x="560" y="125" text-anchor="middle" style="fill:var(--warn)">Traducción</text>
+      <text x="560" y="160" text-anchor="middle" class="t-muted">plantillas, valores por defecto,</text>
+      <text x="560" y="184" text-anchor="middle" class="t-muted">generadores, versión del motor</text>
+      <text x="560" y="225" text-anchor="middle" class="t-mono">helm · kustomize · codegen</text>
+      <rect class="box-ok" x="800" y="80" width="300" height="170" rx="12"/>
+      <text x="950" y="125" text-anchor="middle" style="fill:var(--ok)">Salida</text>
+      <text x="950" y="160" text-anchor="middle" class="t-muted">objetos concretos,</text>
+      <text x="950" y="184" text-anchor="middle" class="t-muted">cada campo resuelto</text>
+      <text x="950" y="225" text-anchor="middle" class="t-mono">YAML · .tf · JSON</text>
+      <path class="arrow" d="M320,165 L405,165"/><path class="arrow" d="M710,165 L795,165"/>
+      <text x="170" y="290" text-anchor="middle" class="t-muted">pequeña · humana</text>
+      <text x="560" y="290" text-anchor="middle" class="t-muted">donde viven las sorpresas</text>
+      <text x="950" y="290" text-anchor="middle" class="t-muted">grande · exacta</text>
+    </svg>
+  </div>
+  <aside class="notes"><p>Vocabulario: la configuración "seca" (dry) es la intención más las plantillas; la "húmeda" (wet) o "hidratada" es la salida. "Hidratar" = ejecutar la traducción y conservar el resultado.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo: subir un chart en una línea</h2>
+  <div class="cols c46">
+    <div>
+      <p class="small muted">Lo que ve el revisor</p>
+<pre><span class="c"># values/prod.yaml</span>
+ chart: ingress-controller
+<span class="r">-version: 4.2.0</span>
+<span class="g">+version: 4.3.0</span></pre>
+      <p class="small" style="margin-top:16px">1 línea. Aprobado en 30 segundos.</p>
+    </div>
+    <div>
+      <p class="small muted">Lo que cambia de verdad en el clúster</p>
+<pre class="tiny" style="font-size:15px"><span class="c"># Deployment/ingress-controller</span>
+<span class="r">-        image: …/controller:v1.9.6@sha256:…</span>
+<span class="g">+        image: …/controller:v1.10.1@sha256:…</span>
+<span class="g">+        - --enable-annotation-validation=true</span>
+<span class="c"># ClusterRole/ingress-controller</span>
+<span class="g">+  - apiGroups: ["discovery.k8s.io"]</span>
+<span class="g">+    resources: ["endpointslices"]</span>
+<span class="c"># ValidatingWebhookConfiguration</span>
+<span class="r">-    failurePolicy: Ignore</span>
+<span class="g">+    failurePolicy: Fail</span>
+<span class="c"># … 280 líneas más en 14 objetos</span></pre>
+    </div>
+  </div>
+  <div class="callout bad">Una regla RBAC nueva y un webhook que ahora falla cerrado — sin que nadie lo revise.</div>
+  <aside class="notes"><p>Ejemplo ilustrativo, no una versión concreta de un chart. El patrón es real: las subidas menores de chart cambian a menudo RBAC, webhooks, valores por defecto y sondas.</p><p>La pregunta no es si la subida estaba mal, sino si una persona decidió esas 280 líneas.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>¿Dónde puede ejecutarse la traducción?</h2>
+  <table>
+    <tr><th>Dónde</th><th>Quién ve la salida</th><th>Cuándo</th></tr>
+    <tr><td>En el controlador, al sincronizar</td><td>El controlador, y después el clúster</td><td>Tras el merge</td></tr>
+    <tr><td>En CI, y se descarta</td><td>Un log, si alguien lo lee</td><td>Antes del merge, no se conserva</td></tr>
+    <tr><td>En CI, commiteada en un repo "húmedo" aparte</td><td>Los revisores de un segundo PR</td><td>Tras el primer merge</td></tr>
+    <tr><td><strong>En CI, commiteada en el mismo PR</strong></td><td><strong>El revisor del cambio</strong></td><td><strong>Antes del merge, para siempre</strong></td></tr>
+  </table>
+  <div class="callout">Solo la última fila responde las tres preguntas de la diapositiva 4 con <code>git log</code> y <code>git diff</code>.</div>
+  <aside class="notes"><p>El repo húmedo separado es un diseño legítimo (mantiene pequeño el repo seco), pero parte la revisión en dos y necesita su propia automatización de sincronización. Volveremos a este compromiso.</p></aside>
+</section>
+
+<!-- 5 -->
+<section class="slide section">
+  <div class="num">05</div>
+  <h2>Modelos de infraestructura hidratados en la fuente</h2>
+  <p>SHIM: guardar en git el estado completamente traducido, antes de reconciliar.</p>
+  <aside class="notes"><p>~10 minutos. El núcleo de la charla.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Definición</h2>
+  <p style="font-size:30px;line-height:1.35;max-width:1100px">Un <em>modelo de infraestructura hidratado en la fuente</em> guarda en control de versiones, revisado e inmutable, el <strong>estado completamente traducido</strong> que hay entre la intención abstracta y lo desplegado — y lo produce <strong>antes</strong> de reconciliar, no durante.</p>
+  <div class="cols c3" style="margin-top:20px">
+    <div class="card acc"><h3>Hidratado</h3><p>Cada campo resuelto: ninguna plantilla queda por evaluar al desplegar.</p></div>
+    <div class="card acc"><h3>En la fuente</h3><p>Commiteado junto a la intención, en el mismo cambio, con la misma revisión.</p></div>
+    <div class="card acc"><h3>Modelo</h3><p>El estado declarado de todo el sistema, no el manifiesto de una aplicación.</p></div>
+  </div>
+  <aside class="notes"><p>"Modelo" importa: no es solo YAML de Kubernetes. Puede incluir IaC generado, grafos de dependencias resueltos, asignaciones de direcciones — todo lo que se deriva de la intención.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>El pipeline, de punta a punta</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1140 380" width="1140" height="380">
+      <rect class="zone" x="10" y="20" width="760" height="300" rx="14"/>
+      <text x="30" y="48" class="t-muted">pull request — se revisa todo junto</text>
+      <rect class="box-acc" x="40" y="90" width="200" height="120" rx="10"/>
+      <text x="140" y="140" text-anchor="middle" class="t-acc">Intención</text>
+      <text x="140" y="170" text-anchor="middle" class="t-muted">config seca</text>
+      <rect class="box-warn" x="300" y="90" width="200" height="120" rx="10"/>
+      <text x="400" y="140" text-anchor="middle" style="fill:var(--warn)">Traducir</text>
+      <text x="400" y="170" text-anchor="middle" class="t-muted">herramientas fijadas, CI</text>
+      <rect class="box-ok" x="560" y="90" width="190" height="120" rx="10"/>
+      <text x="655" y="140" text-anchor="middle" style="fill:var(--ok)">Hidratado</text>
+      <text x="655" y="170" text-anchor="middle" class="t-muted">salida commiteada</text>
+      <path class="arrow" d="M240,150 L295,150"/><path class="arrow" d="M500,150 L555,150"/>
+      <rect class="box" x="300" y="240" width="450" height="56" rx="8"/>
+      <text x="525" y="274" text-anchor="middle">Puertas: ¿re-render = commiteado? · política</text>
+      <path class="arrow" d="M655,210 L655,236"/>
+      <rect class="box" x="850" y="60" width="270" height="90" rx="10"/>
+      <text x="985" y="100" text-anchor="middle">main</text>
+      <text x="985" y="126" text-anchor="middle" class="t-muted">intención + hidratado, un commit</text>
+      <rect class="box" x="850" y="200" width="270" height="110" rx="10"/>
+      <text x="985" y="240" text-anchor="middle">Reconciliar</text>
+      <text x="985" y="268" text-anchor="middle" class="t-muted">push o pull —</text>
+      <text x="985" y="290" text-anchor="middle" class="t-muted">otra cuestión</text>
+      <path class="arrow-acc" d="M770,105 L845,105"/><text x="808" y="92" text-anchor="middle" class="t-muted">merge</text>
+      <path class="arrow" d="M985,150 L985,195"/>
+    </svg>
+  </div>
+  <aside class="notes"><p>Traducción y reconciliación quedan separadas por un merge. Lo que se reconcilia es exactamente lo que se revisó.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Principio 1 · La traducción se separa de la reconciliación</h2>
+  <div class="cols">
+    <ul>
+      <li>El traductor se ejecuta en CI con <strong>versiones fijadas</strong> (motor de plantillas, versión de API destino).</li>
+      <li>El reconciliador nunca traduce: aplica objetos, o compara objetos.</li>
+      <li>Actualizar el reconciliador ya no cambia lo que se despliega.</li>
+    </ul>
+    <div class="card"><h3>Consecuencia</h3><p>Puedes cambiar de reconciliador — un agente pull, un job de CI, una herramienta IaC — sin tocar un solo objeto commiteado. El modelo es el contrato; el reconciliador es sustituible.</p></div>
+  </div>
+  <aside class="notes"><p>Esta es la propiedad que hace a SHIM independiente del modo de entrega.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Principio 2 · Una puerta de integridad demuestra hidratado = fuente</h2>
+<pre><span class="c"># en cada PR, sin credenciales de nube</span>
+./render-all.sh                      <span class="c"># traducir con herramientas fijadas</span>
+<span class="a">git status --porcelain -- '*/rendered/*'</span>   <span class="c"># debe salir vacío</span></pre>
+  <ul style="margin-top:20px">
+    <li>Una edición a mano en la salida hidratada → falla.</li>
+    <li>Una subida de plantilla o versión sin volver a renderizar → falla.</li>
+    <li>La puerta debe <strong>demostrar que se ejecutó</strong>: renderizar cero ficheros es un fallo, no un éxito.</li>
+  </ul>
+  <div class="callout warn">Una puerta que no puede ejecutarse es peor que no tener puerta: informa de éxito.</div>
+  <aside class="notes"><p>Lo último se aprende por las malas: un glob que no casa nada, un namespace de políticas que no evalúa nada — todo sale con 0. Cada puerta debería contar lo que comprobó y fallar con cero.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Principio 3 · La política se aplica a la salida, en el PR</h2>
+  <div class="cols">
+    <div>
+      <p>Las políticas de admisión (Gatekeeper/OPA, Kyverno…) pueden evaluar los <strong>objetos hidratados</strong> sin clúster:</p>
+<pre style="font-size:16px">gator test --filename=policies/ \
+           --filename=stack/rendered/
+conftest test rendered/ --policy policy/</pre>
+    </div>
+    <div class="card ok"><h3>Efecto</h3><p>"Este pod tolera un pool de nodos que no es suyo", "esta imagen no lleva digest", "esta cuenta de servicio lleva el prefijo de otro entorno" — falla el <strong>PR</strong>, no el despliegue.</p><p class="muted">La admisión sigue siendo la última línea de defensa; el PR pasa a ser la primera.</p></div>
+  </div>
+  <aside class="notes"><p>Sin hidratación, comprobar políticas sin clúster exige que alguien renderice al vuelo — que es justo el renderizado en vuelo que queremos quitar.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Principio 4 · Promocionar es un diff</h2>
+  <div class="cols">
+    <div>
+      <p>Con el modelo de cada entorno hidratado, promocionar de <code>qa</code> a <code>prod</code> se ve así:</p>
+<pre style="font-size:16px">diff -r envs/qa/rendered envs/prod/rendered</pre>
+      <p class="small" style="margin-top:14px">Las únicas diferencias deberían ser las <em>intencionadas</em>: tamaño, región, hostnames.</p>
+    </div>
+    <div class="card"><h3>Qué detecta</h3><ul class="small"><li>Un entorno que divergió en silencio.</li><li>Un valor por defecto igual al valor real de un entorno.</li><li>Un entorno copiado que arrastra el nombre antiguo.</li></ul></div>
+  </div>
+  <aside class="notes"><p>La misma idea que "promociona el digest de la imagen, nunca reconstruyas": lo que se probó es idéntico byte a byte a lo que se promociona, salvo las diferencias declaradas.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Principio 5 · Los valores tardíos se nombran, nunca se falsean</h2>
+  <div class="cols c64">
+    <div>
+      <p>Algunos valores solo existen al aplicar: una IP asignada por otro stack, un ID generado.</p>
+<pre style="font-size:16px">spec:
+  loadBalancerIP: <span class="a">late:edge.ip_address</span>
+  replicas: 3</pre>
+      <p class="small" style="margin-top:14px">El revisor ve <strong>exactamente qué campos</strong> aún no se conocen.</p>
+    </div>
+    <div class="card bad"><h3>Nunca un mock</h3><p>Un valor falso con aspecto real (<code>10.0.0.5</code>) pasa la revisión como si fuera de verdad. Una marca con nombre no se confunde con un valor.</p></div>
+  </div>
+  <aside class="notes"><p>La marca se enmascara al comparar lo renderizado con lo aplicado tras desplegar. Todo lo demás debe coincidir exactamente.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Principio 6 · Hay cosas que nunca se hidratan</h2>
+  <table>
+    <tr><th>Qué</th><th>Por qué</th><th>En su lugar</th></tr>
+    <tr><td>Valores secretos</td><td>El historial de git es para siempre; cada clon es una copia</td><td>El renderizado falla ante un Secret con datos; los secretos llegan de un almacén por referencia</td></tr>
+    <tr><td>CRDs voluminosas</td><td>A menudo más del 90 % de un renderizado; diffs ilegibles</td><td>Un digest por CRD — un cambio se ve como un hash distinto</td></tr>
+    <tr><td>Consultas al clúster</td><td>Las plantillas que leen el clúster vivo renderizan distinto sin él</td><td>Prohibidas en tus plantillas; registradas por chart de terceros</td></tr>
+    <tr><td>El plan</td><td>Depende del estado actual; caduca en minutos</td><td>Se revisa en el PR, no se versiona</td></tr>
+  </table>
+  <aside class="notes"><p>La parte 2 muestra cifras medidas del punto de las CRDs en un chart real: cerca del 97 % de los bytes renderizados eran CRDs.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Principio 7 · Demostrar que aplicado = revisado</h2>
+  <div class="cols">
+    <ul>
+      <li>Tras cada apply, obtener lo que de verdad tiene el destino (por ejemplo, el manifiesto de la release) y compararlo con la salida commiteada.</li>
+      <li>Enmascarar solo los campos tardíos con nombre.</li>
+      <li>Una diferencia hace fallar el paso y queda registrada como deriva.</li>
+    </ul>
+    <div class="card warn"><h3>Detecta</h3><ul class="small"><li>Una herramienta de despliegue con otra versión de motor que CI.</li><li>Plantillas que consultan el clúster.</li><li>Una versión de API destino desacompasada de la fijada.</li></ul></div>
+  </div>
+  <div class="callout">Sin esta comprobación, la salida hidratada es una afirmación que nadie verifica.</div>
+  <aside class="notes"><p>Esto cierra el ciclo: revisar la salida, pasarla por las puertas, aplicar y demostrar que la salida es lo que llegó.</p></aside>
+</section>
+
+<!-- 6 -->
+<section class="slide section">
+  <div class="num">06</div>
+  <h2>GitOps frente a SHIM</h2>
+  <p>No compiten: SHIM cambia lo que se guarda; GitOps describe cómo se reconcilia.</p>
+  <aside class="notes"><p>~7 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Comparativa</h2>
+  <table class="compact">
+    <tr><th></th><th>GitOps clásico</th><th>Hidratado en la fuente</th></tr>
+    <tr><td>Git guarda</td><td>Intención: charts, overlays, valores</td><td>Intención <strong>y</strong> su traducción, en crudo</td></tr>
+    <tr><td>La traducción ocurre</td><td>En el controlador, al sincronizar</td><td>En CI, antes del merge; resultado commiteado</td></tr>
+    <tr><td>El revisor ve</td><td>El cambio de intención</td><td>El cambio de intención y su efecto exacto</td></tr>
+    <tr><td>"¿Por qué pasó X?"</td><td>Volver a renderizar con el motor de entonces</td><td><code>git log -p</code> sobre el objeto</td></tr>
+    <tr><td>Política</td><td>En la admisión</td><td>Sobre la salida en el PR, y en la admisión</td></tr>
+    <tr><td>Reconciliación</td><td>Agente pull, continuo, autorreparable</td><td>Independiente: push o pull</td></tr>
+    <tr><td>Actualizar el motor</td><td>Cambia todas las aplicaciones a la vez</td><td>Un PR normal con un diff visible</td></tr>
+  </table>
+  <aside class="notes"><p>Recorred la tabla fila a fila; es la diapositiva que la gente fotografía.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Compromisos, con honestidad</h2>
+  <div class="cols">
+    <div class="card ok"><h3>SHIM te da</h3><ul class="small"><li>Revisión del efecto, no de la intención</li><li>Nada renderizado en vuelo</li><li>Trazabilidad completa por campo</li><li>Política antes del despliegue</li><li>Promoción como diff</li><li>Independencia del reconciliador</li></ul></div>
+    <div class="card bad"><h3>SHIM te cuesta</h3><ul class="small"><li>Diffs grandes y PRs ruidosos</li><li>Conflictos de merge en ficheros generados</li><li>Una puerta de integridad que mantener</li><li>Un riesgo de fuga de secretos que vigilar</li><li>Más tiempo de CI</li><li>Lo que solo se conoce al aplicar sigue sin conocerse</li></ul></div>
+  </div>
+  <aside class="notes"><p>Mitigaciones de los costes: CRDs como digest, orden estable de objetos, regenerar ante un conflicto en vez de fusionar a mano, CODEOWNERS en las rutas generadas para que los revisores sepan dónde mirar.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>¿Push o pull con SHIM?</h2>
+  <div class="cols">
+    <div class="card"><h3>SHIM + pull</h3><p>Un agente GitOps sincroniza la ruta <strong>hidratada</strong>, con su propio renderizado desactivado. Conserva la autorreparación; el agente nunca traduce.</p><p class="muted small">Bueno para: flotas de clústeres sin estado.</p></div>
+    <div class="card"><h3>SHIM + push</h3><p>CI aplica el modelo hidratado en el merge con una identidad por entorno; la deriva se detecta de forma programada y se decide en un PR.</p><p class="muted small">Bueno para: infraestructura de nube, recursos con estado, fronteras de identidad estrictas.</p></div>
+  </div>
+  <div class="callout">Elige el reconciliador por clase de recurso. El modelo hidratado es el mismo en ambos casos.</div>
+  <aside class="notes"><p>La parte 2 explica por qué una plataforma eligió push para todo, incluido Kubernetes, y qué sacrificó.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Familias de herramientas (ejemplos neutrales)</h2>
+  <table class="compact">
+    <tr><th>Familia</th><th>Ejemplos</th><th>Papel en un SHIM</th></tr>
+    <tr><td>Configuración como datos</td><td>kpt (paquetes dry/wet), Kustomize, Jsonnet, CUE</td><td>Traductores cuya salida se commitea</td></tr>
+    <tr><td>Motores de plantillas</td><td><code>helm template</code>, Timoni, cdk8s</td><td>Renderizar en CI con versión fijada</td></tr>
+    <tr><td>Generadores de IaC</td><td>Terramate, CDK for Terraform, programas Pulumi</td><td>Generar IaC commiteado desde una intención de más alto nivel</td></tr>
+    <tr><td>Herramientas de release que renderizan una vez</td><td>Gestores de releases que renderizan por destino y promocionan la release</td><td>El mismo principio, fuera de git</td></tr>
+    <tr><td>Política sin clúster</td><td><code>gator</code>, conftest, kubeconform, Kyverno CLI</td><td>Pasar la salida hidratada por puertas en el PR</td></tr>
+    <tr><td>Reconciliadores</td><td>Argo CD, Flux (sin renderizado), <code>apply</code> en CI, apply de IaC</td><td>Aplicar lo hidratado</td></tr>
+  </table>
+  <aside class="notes"><p>No implica ninguna recomendación. Cualquiera puede participar; lo único que importa es si la salida se commitea y pasa por puertas.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>¿Repo húmedo aparte, o el mismo commit?</h2>
+  <div class="cols">
+    <div class="card"><h3>Repositorio húmedo aparte</h3><ul class="small"><li>El repo seco sigue pequeño y legible</li><li>El repo húmedo puede ser la fuente del agente pull</li><li class="muted">Dos PRs, un bot de sincronización, y revisores que ven el efecto solo después de fusionar la intención</li></ul></div>
+    <div class="card acc"><h3>El mismo commit</h3><ul class="small"><li>Un PR: intención y efecto revisados juntos</li><li>Un historial: <code>git log</code> lo responde todo</li><li class="muted">Repositorio más grande; las rutas generadas necesitan CODEOWNERS y filtros de diff</li></ul></div>
+  </div>
+  <aside class="notes"><p>Si empezáis hoy, empezad con el mismo commit. Separad más adelante solo si el tamaño llega a ser un problema real.</p></aside>
+</section>
+
+<!-- 7 -->
+<section class="slide section">
+  <div class="num">07</div>
+  <h2>Adoptarlo sin hacerse daño</h2>
+  <p>Un camino mínimo viable y los antipatrones que lo hacen fracasar.</p>
+  <aside class="notes"><p>~6 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Un camino mínimo viable</h2>
+  <ol>
+    <li><strong>Fijar los traductores</strong> — versiones de motor y de API destino en un único manifiesto de herramientas.</li>
+    <li><strong>Renderizar en CI</strong> en una ruta predecible junto a cada unidad, con orden estable de objetos.</li>
+    <li><strong>Commitear y poner puerta</strong> — re-render igual a lo commiteado; cero ficheros renderizados falla.</li>
+    <li><strong>Proteger los secretos</strong> — un Secret renderizado con datos hace fallar el renderizado.</li>
+    <li><strong>Política sobre la salida</strong> — ejecutar las reglas de admisión sin clúster en el PR.</li>
+    <li><strong>Comparar tras aplicar</strong> — lo aplicado debe igualar lo renderizado, salvo los valores tardíos con nombre.</li>
+  </ol>
+  <aside class="notes"><p>Los pasos 1–4 se hacen en una semana. El 5 depende de cuántas políticas tengáis. El 6 es lo que lo hace fiable.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Antipatrones</h2>
+  <div class="cols">
+    <div class="card bad"><h3>Fusionar a mano lo generado</h3><p>Ante un conflicto, volver a renderizar desde la intención fusionada. Una salida fusionada a mano pasa la puerta solo por casualidad.</p></div>
+    <div class="card bad"><h3>Mocks que parecen reales</h3><p>Una IP o un ID falsos en la salida commiteada no se distinguen de uno real. Usad marcas con nombre.</p></div>
+    <div class="card bad"><h3>Puertas silenciosas</h3><p>Globs que no casan nada, ejecuciones de políticas que evalúan cero reglas, bucles sobre listas vacías — todos salen con 0.</p></div>
+    <div class="card bad"><h3>Motores sin fijar</h3><p>"latest" en CI y otra versión en la herramienta de despliegue significan renderizado ≠ aplicado.</p></div>
+  </div>
+  <aside class="notes"><p>Todos se han visto en la práctica. La puerta silenciosa es la más común y la más peligrosa.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Hacer revisables los diffs grandes</h2>
+  <ul>
+    <li><strong>Orden estable</strong>: ordenar objetos por kind, namespace y nombre — si no, cada renderizado los baraja.</li>
+    <li><strong>Separar por tipo</strong>: manifiestos, hooks y digests de CRDs en ficheros distintos.</li>
+    <li><strong>Propiedad</strong>: CODEOWNERS en las rutas generadas; plataforma revisa las subidas de motor.</li>
+    <li><strong>Herramientas de diff</strong>: marcar las rutas generadas para que la interfaz de revisión las pliegue por defecto, y resumir los cambios por objeto en un comentario del PR.</li>
+  </ul>
+  <div class="callout">El objetivo no es leer cada línea cada vez. Es que cada línea <em>se pueda</em> leer, y que las inusuales se lean.</div>
+  <aside class="notes"><p>Un comentario de bot del tipo "3 objetos cambiados: ClusterRole (+2 reglas), Webhook (failurePolicy), Deployment (imagen)" da casi todo el valor con poca lectura.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Cuándo SHIM <em>no</em> compensa</h2>
+  <ul>
+    <li>Un solo equipo, unas pocas aplicaciones, sin requisitos de cumplimiento, charts propios que rara vez se suben.</li>
+    <li>Salida muy dinámica que depende por diseño del estado en ejecución.</li>
+    <li>Equipos sin disciplina para mantener las puertas en verde — una puerta roja que todos ignoran es peor que no tenerla.</li>
+  </ul>
+  <div class="callout ok">Compensa con la escala: muchos entornos, charts de terceros, auditores, e incidentes donde "¿qué cambió?" debe responderse rápido.</div>
+  <aside class="notes"><p>Sed pragmáticos. SHIM es un coste que se paga por adelantado para que los incidentes y las auditorías salgan baratos.</p></aside>
+</section>
+
+<!-- 8 -->
+<section class="slide section">
+  <div class="num">08</div>
+  <h2>Conclusiones</h2>
+  <aside class="notes"><p>~2 minutos, y después preguntas.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Cinco cosas para recordar</h2>
+  <ol>
+    <li>GitOps versiona la <em>intención</em>; SHIM versiona también el <em>efecto</em>.</li>
+    <li>Push frente a pull es <strong>quién reconcilia</strong>; la hidratación es <strong>qué se guarda</strong>. Decisiones independientes.</li>
+    <li>Poned puertas a la salida hidratada: re-render = commiteado, política sobre la salida, aplicado = revisado.</li>
+    <li>Nunca hidratar secretos; nombrar los valores tardíos; resumir lo voluminoso en digests.</li>
+    <li>Cada puerta debe demostrar que evaluó algo.</li>
+  </ol>
+  <aside class="notes"><p>Si solo se recuerda una: "revisa el efecto, no el número de versión".</p></aside>
+</section>
+
+<section class="slide title">
+  <div class="kicker">Preguntas</div>
+  <h1>Gracias</h1>
+  <div class="sub">Siguiente: <strong>Parte 2 — una plataforma multinube como modelo hidratado en la fuente</strong>: cómo encajan en la práctica la intención, la traducción, las puertas y la entrega push.</div>
+  <aside class="notes"><p>Preguntas para arrancar si la sala está callada: "¿Esto sustituye a Argo/Flux?" (no — cambia lo que sincronizan). "¿Cuánto crecen los repos?" (los digests de CRDs lo mantienen manejable). "¿Y los hooks de Helm?" (se renderizan aparte; parte 2).</p></aside>
+</section>
+
+</div>
+<div id="progress"></div>
+<div id="help">← → · N notas · O vista general · F completa · P imprimir</div>
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('section.slide'));
+  const bar = document.getElementById('progress');
+  const total = slides.length;
+  let cur = 0, presenter = null, started = null;
+  slides.forEach((s, i) => s.dataset.n = (i + 1) + ' / ' + total);
+
+  function fit() {
+    if (document.body.classList.contains('overview')) return;
+    const k = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
+    stage.style.transformOrigin = 'center center';
+  }
+  function title(s) { const h = s && s.querySelector('h1, h2'); return h ? h.textContent.trim() : ''; }
+  function notes(s) { const n = s && s.querySelector('aside.notes'); return n ? n.innerHTML : '<i>Sin notas.</i>'; }
+
+  function go(i, push) {
+    cur = Math.max(0, Math.min(total - 1, i));
+    slides.forEach((s, j) => s.classList.toggle('active', j === cur));
+    bar.style.width = ((cur + 1) / total * 100) + '%';
+    if (push !== false) history.replaceState(null, '', '#' + (cur + 1));
+    renderPresenter();
+  }
+  function fromHash() { const n = parseInt(location.hash.slice(1), 10); return isNaN(n) ? 0 : n - 1; }
+
+  function renderPresenter() {
+    if (!presenter || presenter.closed) return;
+    const d = presenter.document;
+    d.getElementById('cur').textContent = (cur + 1) + ' / ' + total + ' — ' + title(slides[cur]);
+    d.getElementById('next').textContent = cur + 1 < total ? 'Siguiente: ' + title(slides[cur + 1]) : 'Última diapositiva';
+    d.getElementById('notes').innerHTML = notes(slides[cur]);
+  }
+  function openPresenter() {
+    presenter = window.open('', 'presenter', 'width=900,height=650');
+    if (!presenter) return;
+    started = started || Date.now();
+    const d = presenter.document;
+    d.open();
+    d.write('<!doctype html><meta charset="utf-8"><title>Ponente — ' + document.title + '</title>' +
+      '<style>body{background:#0f1419;color:#e8edf2;font:18px/1.5 system-ui,sans-serif;margin:0;padding:20px 28px}' +
+      '#cur{font-size:22px;font-weight:600}#next{color:#9aabbc;margin:6px 0 14px}#clock{float:right;font:600 28px ui-monospace,monospace;color:#6cb4ff}' +
+      '#notes{font-size:22px;line-height:1.5;border-top:1px solid #2e3d4c;padding-top:14px}#notes p{margin:0 0 12px}code{background:#1e2a36;padding:1px 5px;border-radius:4px}' +
+      '.hint{color:#6b7d8f;font-size:14px;margin-top:20px}</style>' +
+      '<div id="clock">00:00</div><div id="cur"></div><div id="next"></div><div id="notes"></div>' +
+      '<div class="hint">←/→ para avanzar (desde cualquiera de las dos ventanas) · el cronómetro arranca al abrir esta ventana</div>');
+    d.close();
+    d.addEventListener('keydown', key);
+    const tick = () => {
+      if (presenter.closed) return;
+      const s = Math.floor((Date.now() - started) / 1000);
+      d.getElementById('clock').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      setTimeout(tick, 1000);
+    };
+    tick();
+    renderPresenter();
+  }
+  function toggleOverview() {
+    const on = document.body.classList.toggle('overview');
+    if (on) { stage.style.transform = 'none'; slides[cur].scrollIntoView({ block: 'center' }); } else fit();
+  }
+  function key(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(total - 1);
+    else if (k === 'n' || k === 'N') openPresenter();
+    else if (k === 'o' || k === 'O' || k === 'Escape') toggleOverview();
+    else if (k === 'p' || k === 'P') window.print();
+    else if (k === 'f' || k === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  }
+  slides.forEach((s, i) => s.addEventListener('click', () => {
+    if (document.body.classList.contains('overview')) { toggleOverview(); go(i); }
+  }));
+  document.addEventListener('keydown', key);
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => go(fromHash(), false));
+  fit();
+  go(fromHash(), false);
+  if (new URLSearchParams(location.search).has('print')) setTimeout(() => window.print(), 300);
+})();
+
+</script>
+</body>
+</html>
