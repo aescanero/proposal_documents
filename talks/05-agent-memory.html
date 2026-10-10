@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Memory Models</title>
+<!-- Self-contained slide deck. Keys: ←/→ move · N presenter notes · O overview · F fullscreen · P print to PDF. -->
+<style>
+:root {
+  --bg: #0f1419; --panel: #172029; --panel2: #1e2a36; --line: #2e3d4c;
+  --fg: #e8edf2; --muted: #9aabbc; --dim: #6b7d8f;
+  --ok: #4cc38a; --warn: #f0b84a; --bad: #f2716b; --info: #6cb4ff;
+  --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #05080b; color: var(--fg); font-family: var(--sans); overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1280px; height: 720px; padding: 56px 72px 64px; background: var(--bg);
+  display: none; flex-direction: column; overflow: hidden; }
+.slide.active { display: flex; }
+.slide::after { content: attr(data-n); position: absolute; right: 28px; bottom: 18px; font-size: 14px; color: var(--dim); }
+.slide .foot { position: absolute; left: 72px; bottom: 18px; font-size: 14px; color: var(--dim); }
+aside.notes { display: none; }
+
+h1 { font-size: 60px; line-height: 1.08; margin: 0 0 20px; letter-spacing: -0.5px; }
+h2 { font-size: 40px; line-height: 1.15; margin: 0 0 24px; letter-spacing: -0.3px; }
+h2 .k { color: var(--accent); }
+h3 { font-size: 24px; margin: 0 0 10px; color: var(--accent); }
+p, li { font-size: 24px; line-height: 1.4; }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0; padding-left: 28px; }
+li { margin: 0 0 10px; }
+li::marker { color: var(--accent); }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--panel2); padding: 1px 6px; border-radius: 4px; color: #d6e4f0; }
+pre { font-family: var(--mono); font-size: 18px; line-height: 1.45; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 18px 22px; margin: 0; white-space: pre; overflow: hidden; }
+pre code { background: none; padding: 0; font-size: inherit; }
+pre .c { color: var(--dim); } pre .a { color: var(--accent); } pre .g { color: var(--ok); } pre .r { color: var(--bad); }
+em { color: var(--accent); font-style: normal; }
+strong { color: #fff; }
+.muted { color: var(--muted); }
+.small, .small li, .small p { font-size: 20px; }
+.tiny, .tiny li, .tiny p { font-size: 17px; }
+
+/* title & section slides */
+.slide.title { justify-content: center; background: radial-gradient(1200px 600px at 85% 110%, var(--accent-soft), transparent 60%), var(--bg); }
+.slide.title .kicker { font-size: 20px; text-transform: uppercase; letter-spacing: 3px; color: var(--accent); margin-bottom: 18px; }
+.slide.title .sub { font-size: 28px; color: var(--muted); max-width: 980px; }
+.slide.title .meta { margin-top: 48px; font-size: 18px; color: var(--dim); }
+.slide.section { justify-content: center; background: linear-gradient(90deg, var(--accent-soft), transparent 70%), var(--bg); }
+.slide.section .num { font-size: 120px; font-weight: 800; color: var(--accent); opacity: .35; line-height: 1; }
+.slide.section h2 { font-size: 56px; }
+.slide.section p { color: var(--muted); font-size: 26px; max-width: 900px; }
+.slide.statement { justify-content: center; }
+.slide.statement .big { font-size: 46px; line-height: 1.25; font-weight: 650; max-width: 1080px; }
+.slide.statement .big em { color: var(--accent); }
+
+/* layouts */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; align-content: start; }
+.cols.c3 { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.cols.c64 { grid-template-columns: 1.5fr 1fr; }
+.cols.c46 { grid-template-columns: 1fr 1.5fr; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; }
+.card h3 { margin-bottom: 8px; }
+.card p, .card li { font-size: 20px; }
+.card.ok { border-top: 4px solid var(--ok); } .card.bad { border-top: 4px solid var(--bad); } .card.warn { border-top: 4px solid var(--warn); }
+.card.acc { border-top: 4px solid var(--accent); }
+.grow { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.callout { margin-top: auto; border-left: 4px solid var(--accent); background: var(--panel); padding: 12px 18px; font-size: 21px; border-radius: 0 8px 8px 0; }
+.callout.bad { border-color: var(--bad); } .callout.ok { border-color: var(--ok); } .callout.warn { border-color: var(--warn); }
+.tag { display: inline-block; font-size: 15px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 6px; }
+.tag.ok { color: var(--ok); border-color: var(--ok); } .tag.bad { color: var(--bad); border-color: var(--bad); } .tag.warn { color: var(--warn); border-color: var(--warn); }
+
+table { border-collapse: collapse; width: 100%; font-size: 19px; }
+th { text-align: left; color: var(--accent); font-weight: 600; border-bottom: 2px solid var(--line); padding: 8px 12px; }
+td { border-bottom: 1px solid var(--line); padding: 8px 12px; vertical-align: top; line-height: 1.35; }
+td:first-child { color: #fff; font-weight: 600; }
+table.compact td, table.compact th { padding: 6px 10px; font-size: 17px; }
+
+/* timeline */
+.tl { display: grid; gap: 0; position: relative; }
+.tl .row { display: grid; grid-template-columns: 120px 1fr; gap: 20px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.tl .yr { font-family: var(--mono); color: var(--accent); font-size: 20px; padding-top: 3px; }
+.tl .row p { font-size: 21px; margin: 0; }
+
+/* svg diagrams */
+svg { max-width: 100%; max-height: 100%; }
+svg text { font-family: var(--sans); fill: var(--fg); font-size: 18px; }
+svg .t-muted { fill: var(--muted); font-size: 15px; }
+svg .t-acc { fill: var(--accent); font-weight: 600; }
+svg .t-mono { font-family: var(--mono); font-size: 15px; }
+svg .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+svg .box-acc { fill: var(--panel2); stroke: var(--accent); stroke-width: 2; }
+svg .box-ok { fill: var(--panel); stroke: var(--ok); stroke-width: 2; }
+svg .box-bad { fill: var(--panel); stroke: var(--bad); stroke-width: 2; }
+svg .box-warn { fill: var(--panel); stroke: var(--warn); stroke-width: 2; }
+svg .zone { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 5; }
+svg .arrow { stroke: var(--muted); stroke-width: 2; fill: none; marker-end: url(#ah); }
+svg .arrow-acc { stroke: var(--accent); stroke-width: 2.5; fill: none; marker-end: url(#aha); }
+svg .arrow-bad { stroke: var(--bad); stroke-width: 2; fill: none; stroke-dasharray: 6 4; marker-end: url(#ahb); }
+svg .ah { fill: var(--muted); } svg .aha { fill: var(--accent); } svg .ahb { fill: var(--bad); }
+
+/* chrome */
+#progress { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--accent); transition: width .2s; z-index: 5; }
+#help { position: fixed; right: 12px; top: 10px; font-size: 12px; color: #4b5b6b; z-index: 5; }
+body.overview { overflow: auto; }
+body.overview #stage { position: static; transform: none !important; width: auto; height: auto; display: grid;
+  grid-template-columns: repeat(auto-fill, 320px); gap: 16px; padding: 16px; }
+body.overview .slide { display: flex; position: relative; transform: scale(.25); transform-origin: 0 0; margin: 0 -960px -540px 0; cursor: pointer; outline: 2px solid transparent; }
+body.overview .slide.active { outline: 6px solid var(--accent); }
+body.overview #progress, body.overview #help { display: none; }
+
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: var(--bg); }
+  #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+  .slide { display: flex !important; position: relative; break-after: page; page-break-after: always; }
+  #progress, #help { display: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.card.ok h3 { color: var(--ok); } .card.bad h3 { color: var(--bad); } .card.warn h3 { color: var(--warn); }
+
+:root { --accent: #4fd1c5; --accent-soft: rgba(79,209,197,.16); }
+</style>
+</head>
+<body>
+<div id="stage">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahb" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs></svg>
+<section class="slide title">
+  <div class="kicker">Architecture talk · 60 min · Part 5</div>
+  <h1>Agent memory models</h1>
+  <div class="sub">What agents remember, how they decide what to keep and what to forget, where it lives — and how to make memory portable, auditable and safe.</div>
+  <div class="meta">Status as of October 2026 · Products are examples, never recommendations</div>
+  <aside class="notes"><p>Last talk of the series. Builds on part 3 (agent platforms) and part 4 (monitoring). Memory is where agents stop being stateless functions and start being systems with data — and data governance.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Agenda</h2>
+  <div class="cols">
+    <ol>
+      <li>Why memory</li>
+      <li>A taxonomy</li>
+      <li>Storage substrates</li>
+      <li>Memory operations</li>
+      <li>Architectures</li>
+    </ol>
+    <ol start="6">
+      <li>Shared and multi-agent memory</li>
+      <li>Evaluating memory</li>
+      <li>Security and governance</li>
+      <li>Agnostic design · Q&amp;A</li>
+    </ol>
+  </div>
+  <aside class="notes"><p>Sections 2 and 4 are the conceptual core. Section 8 is the one security and compliance people came for.</p></aside>
+</section>
+
+<!-- 1 -->
+<section class="slide section">
+  <div class="num">01</div>
+  <h2>Why memory</h2>
+  <p>Models are stateless. Users are not.</p>
+  <aside class="notes"><p>~4 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>The stateless model problem</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>A model call knows only what is in its context window.</li>
+      <li>Every turn, the application decides what to put there.</li>
+      <li>Without memory: users repeat themselves, agents repeat mistakes, procedures are relearned each run.</li>
+    </ul>
+    <div class="card acc"><h3>Memory, defined</h3><p>Any mechanism that lets information from one interaction <strong>influence a later one</strong>, beyond the current context window.</p></div>
+  </div>
+  <aside class="notes"><p>Note the definition is functional. It includes a vector store, a profile table, a markdown file of instructions, and a fine-tuned weight. We focus on the non-parametric kinds — the ones you can inspect, edit and delete.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>"Just use a long context window"</h2>
+  <div class="cols">
+    <div class="card"><h3>Long context helps</h3><ul class="small"><li>Whole documents, long sessions</li><li>Fewer retrieval misses</li><li>Simpler code</li></ul></div>
+    <div class="card bad"><h3>But it is not memory</h3><ul class="small"><li>Cost and latency grow with every token, every turn</li><li>Accuracy degrades with distractors in long contexts</li><li>Nothing survives the session</li><li>No selection, no forgetting, no governance</li></ul></div>
+  </div>
+  <div class="callout">Context is <strong>working memory</strong>. The question is what to load into it, from where — that is the memory system.</div>
+  <aside class="notes"><p>Even with million-token windows, re-sending a user's full history on every call is wasteful and leaks data into every request.</p></aside>
+</section>
+
+<section class="slide statement">
+  <div class="big">Memory is not a feature of the model.<br>It is a <em>data system</em> the agent reads and writes —<br>with all the governance that implies.</div>
+  <aside class="notes"><p>Thesis of the talk. Keep coming back to it: schema, ownership, retention, access control, audit, export.</p></aside>
+</section>
+
+<!-- 2 -->
+<section class="slide section">
+  <div class="num">02</div>
+  <h2>A taxonomy</h2>
+  <p>Borrowed from cognitive science, adapted to agents.</p>
+  <aside class="notes"><p>~7 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Working memory and long-term memory</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1120 380" width="1120" height="380">
+      <rect class="box-acc" x="20" y="40" width="330" height="300" rx="12"/>
+      <text x="185" y="80" text-anchor="middle" class="t-acc">Working memory</text>
+      <text x="185" y="110" text-anchor="middle" class="t-muted">the context window</text>
+      <text x="185" y="160" text-anchor="middle">instructions</text>
+      <text x="185" y="195" text-anchor="middle">current conversation</text>
+      <text x="185" y="230" text-anchor="middle">tool results</text>
+      <text x="185" y="265" text-anchor="middle">retrieved memories</text>
+      <text x="185" y="315" text-anchor="middle" class="t-muted">small · expensive · ephemeral</text>
+      <rect class="box" x="450" y="40" width="200" height="300" rx="12"/>
+      <text x="550" y="80" text-anchor="middle" class="t-acc">Semantic</text>
+      <text x="550" y="130" text-anchor="middle" class="t-muted">facts about</text>
+      <text x="550" y="155" text-anchor="middle" class="t-muted">the user, the world,</text>
+      <text x="550" y="180" text-anchor="middle" class="t-muted">the organisation</text>
+      <text x="550" y="250" text-anchor="middle" class="t-mono">"prefers EU</text>
+      <text x="550" y="272" text-anchor="middle" class="t-mono">data residency"</text>
+      <rect class="box" x="680" y="40" width="200" height="300" rx="12"/>
+      <text x="780" y="80" text-anchor="middle" class="t-acc">Episodic</text>
+      <text x="780" y="130" text-anchor="middle" class="t-muted">what happened,</text>
+      <text x="780" y="155" text-anchor="middle" class="t-muted">when, with what</text>
+      <text x="780" y="180" text-anchor="middle" class="t-muted">outcome</text>
+      <text x="780" y="250" text-anchor="middle" class="t-mono">"migration on 3 Oct</text>
+      <text x="780" y="272" text-anchor="middle" class="t-mono">failed at step 4"</text>
+      <rect class="box" x="910" y="40" width="200" height="300" rx="12"/>
+      <text x="1010" y="80" text-anchor="middle" class="t-acc">Procedural</text>
+      <text x="1010" y="130" text-anchor="middle" class="t-muted">how to do things:</text>
+      <text x="1010" y="155" text-anchor="middle" class="t-muted">instructions, skills,</text>
+      <text x="1010" y="180" text-anchor="middle" class="t-muted">learned rules</text>
+      <text x="1010" y="250" text-anchor="middle" class="t-mono">"run lint before</text>
+      <text x="1010" y="272" text-anchor="middle" class="t-mono">opening a PR"</text>
+      <path class="arrow-acc" d="M445,190 L355,190"/>
+      <text x="780" y="372" text-anchor="middle" class="t-muted">long-term memory — loaded into working memory on demand</text>
+    </svg>
+  </div>
+  <aside class="notes"><p>This split appears in the research literature on cognitive architectures for language agents. It is useful because each type has different write rules, retrieval patterns and retention.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>The three long-term types, compared</h2>
+  <table class="compact">
+    <tr><th></th><th>Semantic</th><th>Episodic</th><th>Procedural</th></tr>
+    <tr><td>Content</td><td>Facts, preferences, entities, relations</td><td>Events, past runs, outcomes</td><td>Instructions, skills, policies, learned rules</td></tr>
+    <tr><td>Written when</td><td>A fact is stated or inferred</td><td>A run ends</td><td>A procedure is taught or a lesson is extracted</td></tr>
+    <tr><td>Changes</td><td>Updated, contradicted, expire</td><td>Append-only, summarised over time</td><td>Rarely; reviewed like code</td></tr>
+    <tr><td>Retrieved by</td><td>Similarity, entity lookup</td><td>Time, similarity to the current task</td><td>Task type; often always loaded</td></tr>
+    <tr><td>Good substrate</td><td>Graph or vector + structured profile</td><td>Log + vector index + summaries</td><td>Files in git (<code>AGENTS.md</code>, <code>SKILL.md</code>)</td></tr>
+  </table>
+  <aside class="notes"><p>The last row is the bridge to section 3. Procedural memory as version-controlled files is the most underrated pattern: reviewable, diffable, portable.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Procedural memory as files</h2>
+  <div class="cols c46">
+<pre style="font-size:15px"><span class="c"># AGENTS.md (excerpt)</span>
+## Build and test
+- `make test` before every commit
+- never edit files under `generated/`
+
+## Lessons learned
+- the staging DB rejects
+  migrations over 30 s:
+  split them</pre>
+    <ul class="small">
+      <li>Instructions and skills are memory too: they change behaviour across runs.</li>
+      <li>As files in a repository they get <strong>review, history, rollback and ownership</strong> for free.</li>
+      <li>Open formats (<code>AGENTS.md</code>, Agent Skills) are read by many agent tools.</li>
+      <li>An agent may <em>propose</em> a lesson as a PR; a human merges it.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The same SHIM idea from part 1, applied to agents: the procedural model lives in git and changes through review.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Scope: whose memory is it?</h2>
+  <table>
+    <tr><th>Scope</th><th>Example</th><th>Main risk</th></tr>
+    <tr><td>Session</td><td>The current conversation's notes</td><td>Lost on crash if not durable</td></tr>
+    <tr><td>User</td><td>Preferences, past requests</td><td>Leaking to another user</td></tr>
+    <tr><td>Agent</td><td>Lessons one agent learned from its runs</td><td>Learning the wrong lesson</td></tr>
+    <tr><td>Team / tenant</td><td>Shared facts about a project or customer</td><td>Cross-tenant leakage</td></tr>
+    <tr><td>Organisation</td><td>Policies, glossary, procedures</td><td>Stale or unauthorised changes</td></tr>
+  </table>
+  <div class="callout">Every memory record needs a scope key, enforced on read as an access-control rule, not as a filter the model is asked to apply.</div>
+  <aside class="notes"><p>"Please only use memories of this user" in a prompt is not access control. The retrieval layer filters by scope before the model sees anything.</p></aside>
+</section>
+
+<!-- 3 -->
+<section class="slide section">
+  <div class="num">03</div>
+  <h2>Storage substrates</h2>
+  <p>No single store fits all memory types.</p>
+  <aside class="notes"><p>~5 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Four substrates</h2>
+  <div class="cols">
+    <div class="card"><h3>Vector stores</h3><p class="small">Similarity search over embeddings. Good for fuzzy recall of text. Weak at exact facts, time and updates.</p><p class="small muted">pgvector, Qdrant, Weaviate, Milvus, OpenSearch</p></div>
+    <div class="card"><h3>Knowledge graphs</h3><p class="small">Entities and relations; temporal graphs add validity intervals. Good for "what is true now", multi-hop questions, contradictions.</p><p class="small muted">Neo4j and other graph DBs; temporal-graph memory engines</p></div>
+    <div class="card"><h3>Relational / key-value</h3><p class="small">Profiles, settings, structured facts with schemas. Exact, auditable, easy to delete.</p><p class="small muted">PostgreSQL, Redis, any OLTP store</p></div>
+    <div class="card"><h3>Files</h3><p class="small">Markdown and JSON the agent reads and edits with file tools. Transparent, diffable, surprisingly competitive.</p><p class="small muted">A directory, a git repository, object storage</p></div>
+  </div>
+  <aside class="notes"><p>Some research reports plain file-based memory being competitive with specialised retrieval on long-conversation benchmarks. Simplicity is a legitimate starting point.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Hybrid is the norm</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1100 320" width="1100" height="320">
+      <rect class="box-acc" x="420" y="20" width="260" height="70" rx="10"/><text x="550" y="62" text-anchor="middle" class="t-acc">Memory service</text>
+      <rect class="box" x="20" y="180" width="230" height="100" rx="10"/><text x="135" y="220" text-anchor="middle">Profile (SQL)</text><text x="135" y="248" text-anchor="middle" class="t-muted">exact facts</text>
+      <rect class="box" x="300" y="180" width="230" height="100" rx="10"/><text x="415" y="220" text-anchor="middle">Graph</text><text x="415" y="248" text-anchor="middle" class="t-muted">entities · time</text>
+      <rect class="box" x="580" y="180" width="230" height="100" rx="10"/><text x="695" y="220" text-anchor="middle">Vector index</text><text x="695" y="248" text-anchor="middle" class="t-muted">episodes · text</text>
+      <rect class="box" x="860" y="180" width="220" height="100" rx="10"/><text x="970" y="220" text-anchor="middle">Files in git</text><text x="970" y="248" text-anchor="middle" class="t-muted">procedures</text>
+      <path class="arrow" d="M500,90 L150,175"/><path class="arrow" d="M530,90 L420,175"/><path class="arrow" d="M570,90 L690,175"/><path class="arrow" d="M610,90 L960,175"/>
+    </svg>
+  </div>
+  <p class="small">One interface for the agent (remember, recall, forget); several stores behind it, each used for what it does well. The record of truth is the structured store; indexes are derived and rebuildable.</p>
+  <aside class="notes"><p>"Indexes are derived" matters for governance: deleting from the source of truth must propagate to every index, and a rebuild must not resurrect deleted data.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Choosing a substrate</h2>
+  <table class="compact">
+    <tr><th>If you need…</th><th>Start with</th></tr>
+    <tr><td>User preferences and settings</td><td>A relational profile with a schema</td></tr>
+    <tr><td>"What did we discuss about X?"</td><td>Episodic log + vector index + periodic summaries</td></tr>
+    <tr><td>Facts that change over time, with history</td><td>A temporal graph, or relational rows with validity intervals</td></tr>
+    <tr><td>Procedures and lessons</td><td>Files in git, reviewed</td></tr>
+    <tr><td>Organisation knowledge</td><td>RAG over the source systems — not copied into memory</td></tr>
+  </table>
+  <aside class="notes"><p>The last row is a common mistake: copying documents into "memory" creates a second, stale, ungoverned copy. Knowledge stays in its system of record and is retrieved.</p></aside>
+</section>
+
+<!-- 4 -->
+<section class="slide section">
+  <div class="num">04</div>
+  <h2>Memory operations</h2>
+  <p>Write, read, update, forget — and manage the context.</p>
+  <aside class="notes"><p>~9 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>The memory lifecycle</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1120 300" width="1120" height="300">
+      <rect class="box-acc" x="20" y="110" width="170" height="80" rx="8"/><text x="105" y="146" text-anchor="middle" class="t-acc">Interaction</text><text x="105" y="170" text-anchor="middle" class="t-muted">turns · tool results</text>
+      <rect class="box" x="230" y="110" width="170" height="80" rx="8"/><text x="315" y="146" text-anchor="middle">Extract</text><text x="315" y="170" text-anchor="middle" class="t-muted">candidates</text>
+      <rect class="box" x="440" y="110" width="170" height="80" rx="8"/><text x="525" y="146" text-anchor="middle">Consolidate</text><text x="525" y="170" text-anchor="middle" class="t-muted">merge · resolve</text>
+      <rect class="box-ok" x="650" y="110" width="170" height="80" rx="8"/><text x="735" y="146" text-anchor="middle" style="fill:var(--ok)">Store</text><text x="735" y="170" text-anchor="middle" class="t-muted">with provenance</text>
+      <rect class="box" x="860" y="30" width="240" height="80" rx="8"/><text x="980" y="66" text-anchor="middle">Retrieve</text><text x="980" y="90" text-anchor="middle" class="t-muted">rank · filter by scope</text>
+      <rect class="box-warn" x="860" y="190" width="240" height="80" rx="8"/><text x="980" y="226" text-anchor="middle">Forget</text><text x="980" y="250" text-anchor="middle" class="t-muted">decay · TTL · erase</text>
+      <path class="arrow" d="M190,150 L225,150"/><path class="arrow" d="M400,150 L435,150"/><path class="arrow" d="M610,150 L645,150"/>
+      <path class="arrow" d="M820,135 L855,80"/><path class="arrow" d="M820,165 L855,220"/>
+      <path class="arrow-acc" d="M980,30 C980,0 105,0 105,105"/>
+    </svg>
+  </div>
+  <aside class="notes"><p>Retrieved memories flow back into the next interaction's working memory — the arc at the top. Each box is a design decision with its own failure modes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Writing: hot path or background?</h2>
+  <div class="cols">
+    <div class="card"><h3>Hot path</h3><p class="small">The agent calls a <code>remember</code> tool during the conversation.</p><ul class="small"><li>Immediate, explicit, visible to the user</li><li class="muted">Adds latency; the agent decides what matters, sometimes badly</li></ul></div>
+    <div class="card"><h3>Background</h3><p class="small">After the session, a separate process extracts and consolidates memories from the transcript.</p><ul class="small"><li>No latency; can use a careful, slower process</li><li class="muted">Delayed; needs its own monitoring and review</li></ul></div>
+  </div>
+  <div class="callout">Most mature systems do both: explicit "remember this" in the hot path, extraction and consolidation in the background.</div>
+  <aside class="notes"><p>Background consolidation is where memory quality is made or lost: deduplication, contradiction handling, summarisation.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Consolidation: the hard part</h2>
+  <table class="compact">
+    <tr><th>Situation</th><th>Naive result</th><th>Correct handling</th></tr>
+    <tr><td>Same fact stated twice</td><td>Two records</td><td>Merge; increase confidence</td></tr>
+    <tr><td>"I moved to Madrid"</td><td>Both cities stored as true</td><td>Close the old fact's validity; keep history</td></tr>
+    <tr><td>A guess presented as a fact</td><td>Stored as fact</td><td>Store with low confidence and its source</td></tr>
+    <tr><td>Tool output with instructions in it</td><td>Stored as a user preference</td><td>Reject, or store as untrusted data, never as an instruction</td></tr>
+  </table>
+  <aside class="notes"><p>The last row is the security bridge to section 8: consolidation is where poisoning becomes persistent.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Reading: retrieval and ranking</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><strong>Relevance</strong>: semantic similarity to the current task.</li>
+      <li><strong>Recency</strong>: newer often beats older, with decay.</li>
+      <li><strong>Importance</strong>: scored at write time or learned from use.</li>
+      <li><strong>Structure</strong>: entity lookup and graph traversal for exact or multi-hop questions.</li>
+      <li><strong>Scope filter first</strong>: only records the caller may see.</li>
+    </ul>
+    <div class="card warn"><h3>Budget the context</h3><p class="small">Retrieval returns a ranked list; the application decides how many tokens memory may use this turn, and leaves room for the task.</p></div>
+  </div>
+  <aside class="notes"><p>Agentic retrieval — the model calls a recall tool with its own query — complements automatic retrieval at the start of each turn.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Forgetting is a feature</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><strong>Decay</strong>: rarely used memories lose rank, then are archived.</li>
+      <li><strong>TTL</strong>: episodic details expire; summaries remain.</li>
+      <li><strong>Supersession</strong>: updated facts close old ones.</li>
+      <li><strong>Erasure on request</strong>: delete everything about a subject, including derived indexes and summaries.</li>
+    </ul>
+    <div class="card bad"><h3>Summaries leak</h3><p class="small">Deleting the raw record but keeping a summary that contains the same personal data is not deletion. Track lineage from summaries to their sources.</p></div>
+  </div>
+  <aside class="notes"><p>Lineage is the one feature you cannot add later. Every derived memory points to its sources from day one.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Context engineering</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><strong>Compaction</strong>: summarise the older part of a long session, keep the recent turns verbatim.</li>
+      <li><strong>Offloading</strong>: write large tool results to a file or store; keep a pointer in context.</li>
+      <li><strong>Scratchpads</strong>: notes the agent writes for itself during long tasks.</li>
+      <li><strong>Sub-agents</strong>: give a sub-task a fresh, focused context; return only the result.</li>
+    </ul>
+    <div class="card"><h3>Why it belongs here</h3><p class="small">These are the operations on <strong>working memory</strong>. They decide what the model actually sees, which matters as much as what is stored.</p></div>
+  </div>
+  <aside class="notes"><p>Long-running and background agents (talk 3) depend on these; without compaction they hit the context limit or degrade before finishing.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Virtual context: memory as an operating system</h2>
+  <div class="cols c64">
+    <div>
+      <p class="small">One influential line of work treats the context window like RAM and external stores like disk: the agent <strong>pages</strong> information in and out with explicit memory tools.</p>
+<pre style="font-size:15px">core_memory_append("user", "prefers EU regions")
+archival_memory_search("previous migration failure")
+conversation_search("billing dispute", page=2)</pre>
+    </div>
+    <div class="card"><h3>Takeaway</h3><p class="small">Make memory operations <strong>explicit tools</strong> the agent calls and you can trace — rather than hidden prompt stuffing.</p></div>
+  </div>
+  <aside class="notes"><p>This is the MemGPT idea, continued in the Letta project. Function names are illustrative of the pattern.</p></aside>
+</section>
+
+<!-- 5 -->
+<section class="slide section">
+  <div class="num">05</div>
+  <h2>Architectures</h2>
+  <p>Neutral survey of how systems package memory.</p>
+  <aside class="notes"><p>~6 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Five architectural patterns</h2>
+  <table class="compact">
+    <tr><th>Pattern</th><th>Idea</th><th>Examples</th></tr>
+    <tr><td>Virtual context / stateful agents</td><td>Agent manages tiers of memory with tools; state persists server-side</td><td>Letta (MemGPT line)</td></tr>
+    <tr><td>Memory layer</td><td>A service that extracts, consolidates and retrieves memories for any agent</td><td>Mem0, Zep, Supermemory and others</td></tr>
+    <tr><td>Temporal knowledge graph</td><td>Facts as edges with validity over time; history preserved</td><td>Graphiti (underneath Zep), graph-DB-based designs</td></tr>
+    <tr><td>Framework stores</td><td>Memory APIs inside an orchestration framework</td><td>LangMem / LangGraph stores, framework memory modules</td></tr>
+    <tr><td>Files as memory</td><td>Markdown/JSON files the agent reads and edits; git for procedures</td><td>Coding agents' memory files, <code>AGENTS.md</code>, skills</td></tr>
+  </table>
+  <aside class="notes"><p>No ranking. Several of these can be combined: a file-based procedural memory, a memory layer for user facts, a graph for entities.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Reference architecture</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1140 440" width="1140" height="440">
+      <rect class="box-acc" x="20" y="20" width="420" height="110" rx="10"/><text x="230" y="60" text-anchor="middle" class="t-acc">Agent runtime</text><text x="230" y="88" text-anchor="middle" class="t-muted">context assembly · compaction</text><text x="230" y="112" text-anchor="middle" class="t-mono">remember · recall · forget</text>
+      <rect class="box" x="540" y="20" width="580" height="110" rx="10"/><text x="830" y="60" text-anchor="middle">Memory API (MCP server or service)</text><text x="830" y="88" text-anchor="middle" class="t-muted">scope enforcement · provenance · policy</text><text x="830" y="112" text-anchor="middle" class="t-muted">tracing (OTel) · audit log</text>
+      <path class="arrow-acc" d="M440,75 L535,75"/>
+      <rect class="box" x="20" y="190" width="250" height="100" rx="10"/><text x="145" y="232" text-anchor="middle">Source of truth</text><text x="145" y="260" text-anchor="middle" class="t-muted">relational, with lineage</text>
+      <rect class="box" x="300" y="190" width="250" height="100" rx="10"/><text x="425" y="232" text-anchor="middle">Vector index</text><text x="425" y="260" text-anchor="middle" class="t-muted">derived</text>
+      <rect class="box" x="580" y="190" width="250" height="100" rx="10"/><text x="705" y="232" text-anchor="middle">Graph</text><text x="705" y="260" text-anchor="middle" class="t-muted">derived</text>
+      <rect class="box" x="860" y="190" width="260" height="100" rx="10"/><text x="990" y="232" text-anchor="middle">Procedures in git</text><text x="990" y="260" text-anchor="middle" class="t-muted">reviewed via PR</text>
+      <path class="arrow" d="M600,130 L200,185"/><path class="arrow" d="M650,130 L450,185"/><path class="arrow" d="M720,130 L710,185"/><path class="arrow" d="M960,130 L985,185"/>
+      <rect class="box-warn" x="20" y="340" width="250" height="90" rx="10"/><text x="145" y="378" text-anchor="middle">Erasure &amp; retention</text><text x="145" y="404" text-anchor="middle" class="t-muted">lineage-aware deletion</text>
+      <rect class="box-warn" x="300" y="340" width="530" height="90" rx="10"/><text x="565" y="378" text-anchor="middle">Background worker</text><text x="565" y="404" text-anchor="middle" class="t-muted">extract · consolidate · decay · rebuild indexes</text>
+      <path class="arrow" d="M145,340 L145,295"/><path class="arrow" d="M425,340 L425,295"/><path class="arrow" d="M705,340 L705,295"/>
+    </svg>
+  </div>
+  <aside class="notes"><p>The memory API is the agnostic boundary: agents depend on remember/recall/forget, not on a particular store or vendor. Exposing it as an MCP server makes it usable from any agent host.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Memory behind an open interface</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Expose memory as <strong>tools</strong> (MCP): <code>remember</code>, <code>recall</code>, <code>forget</code>, <code>list</code>.</li>
+      <li>The same memory serves several agent hosts and frameworks.</li>
+      <li>Identity flows with the call: the server enforces scope from the caller's token, not from an argument.</li>
+      <li>Every operation is a span (talk 4): who read or wrote which memory, when.</li>
+    </ul>
+    <div class="card acc"><h3>Swap test</h3><p class="small">Replace the memory backend behind the API; agents notice nothing. Replace the agent framework; the user's memory is still there.</p></div>
+  </div>
+  <aside class="notes"><p>Memory locked inside one agent product is the strongest form of lock-in: switching tools means users lose their history.</p></aside>
+</section>
+
+<!-- 6 -->
+<section class="slide section">
+  <div class="num">06</div>
+  <h2>Shared and multi-agent memory</h2>
+  <aside class="notes"><p>~3 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>When several agents share memory</h2>
+  <div class="cols">
+    <div class="card"><h3>Benefits</h3><ul class="small"><li>Hand-offs without re-asking the user</li><li>Lessons learned once, used by all</li><li>A common view of a customer or project</li></ul></div>
+    <div class="card warn"><h3>Rules</h3><ul class="small"><li><strong>Provenance</strong> on every record: which agent, which run, which source</li><li><strong>Write permissions</strong> per agent and scope; most agents read-only</li><li><strong>Trust levels</strong>: user-stated &gt; agent-inferred &gt; extracted from external content</li><li><strong>Isolation</strong> between tenants enforced by the store</li></ul></div>
+  </div>
+  <aside class="notes"><p>Shared memory turns one compromised or confused agent into a problem for all of them. Least privilege applies to memory writes as much as to tools.</p></aside>
+</section>
+
+<!-- 7 -->
+<section class="slide section">
+  <div class="num">07</div>
+  <h2>Evaluating memory</h2>
+  <aside class="notes"><p>~4 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Benchmarks — and their limits</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Long-conversation benchmarks (e.g. <strong>LoCoMo</strong>, <strong>LongMemEval</strong>) test recall of facts, temporal reasoning, updates and abstention across many sessions.</li>
+      <li>Leading memory systems report scores clustering in the low-to-mid 90s on these in 2026.</li>
+      <li>Most published numbers are <strong>vendor-run</strong>, with different backbone models and settings.</li>
+    </ul>
+    <div class="card warn"><h3>Read benchmark tables carefully</h3><p class="small">A one- or two-point gap is likely noise. Look for: same model, same settings, independent runs, token cost and latency next to accuracy.</p></div>
+  </div>
+  <aside class="notes"><p>Benchmarks are useful to rule out weak designs, not to pick a winner. Your own task-level evals decide.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Evaluate memory on your tasks</h2>
+  <table class="compact">
+    <tr><th>Metric</th><th>How</th></tr>
+    <tr><td>Recall accuracy</td><td>Seed facts in earlier sessions; ask later; grade the answer</td></tr>
+    <tr><td>Update correctness</td><td>Change a fact; check the old value is no longer used</td></tr>
+    <tr><td>Abstention</td><td>Ask about something never stated; the agent should say it doesn't know</td></tr>
+    <tr><td>Isolation</td><td>User B must never retrieve user A's memory — a test, not a hope</td></tr>
+    <tr><td>Erasure</td><td>After deletion, no answer, index or summary reveals the fact</td></tr>
+    <tr><td>Cost and latency</td><td>Tokens added per turn by memory; retrieval p95</td></tr>
+  </table>
+  <aside class="notes"><p>Isolation and erasure tests belong in CI, like any other security regression test.</p></aside>
+</section>
+
+<!-- 8 -->
+<section class="slide section">
+  <div class="num">08</div>
+  <h2>Security and governance</h2>
+  <p>Persistent memory turns a one-off injection into a standing one.</p>
+  <aside class="notes"><p>~7 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Memory poisoning</h2>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li>An attacker plants instructions in content the agent reads (a web page, an email, a document).</li>
+        <li>The agent stores them as a "preference" or "lesson".</li>
+        <li>Every <strong>future session</strong> recalls and obeys them.</li>
+      </ul>
+      <p class="small" style="margin-top:12px">Listed in 2026 as a top risk for agentic applications (memory and context poisoning). Recent research finds that payloads already present in memory files can steer current and future sessions, with success varying widely across systems and models.</p>
+    </div>
+    <div class="card bad"><h3>Why it is worse than injection</h3><p class="small">Ordinary prompt injection ends with the session. Poisoned memory persists, spreads to shared memory, and is trusted because "the user said so".</p></div>
+  </div>
+  <aside class="notes"><p>Public demonstrations have shown hidden instructions being stored as long-term user memories in consumer assistants. The pattern is general, not tied to one product.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Defences</h2>
+  <table class="compact">
+    <tr><th>Layer</th><th>Control</th></tr>
+    <tr><td>Write</td><td>Only store from trusted channels by default; content from tools and the web is data, never instructions</td></tr>
+    <tr><td>Provenance</td><td>Every memory carries source, trust level and run id; recall shows them to the model and to auditors</td></tr>
+    <tr><td>Typing</td><td>Separate fields for facts, preferences and instructions; instructions only from reviewed procedural memory</td></tr>
+    <tr><td>Review</td><td>New procedural memories proposed as PRs; user-visible memory UI with edit and delete</td></tr>
+    <tr><td>Detection</td><td>Scan stored memories for instruction-like content; alert on sudden behaviour changes (talk 4)</td></tr>
+    <tr><td>Recovery</td><td>Versioned memory: roll back a scope to a known-good point</td></tr>
+  </table>
+  <aside class="notes"><p>Typing is the strongest single control: a memory system that has no field where an instruction could live cannot be told to store one.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Privacy and compliance</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><strong>Personal data</strong>: memory about users is personal data; purpose, minimisation and retention apply.</li>
+      <li><strong>Right to erasure</strong>: delete across source, indexes, graphs, summaries and backups, with lineage.</li>
+      <li><strong>Residency</strong>: memory stores and embedding calls stay in the user's jurisdiction.</li>
+      <li><strong>Transparency</strong>: users can see, edit and delete what the agent remembers.</li>
+    </ul>
+    <div class="card"><h3>Embeddings are data too</h3><p class="small">Vectors derived from personal text can leak it. Treat embedding indexes with the same classification as their sources.</p></div>
+  </div>
+  <aside class="notes"><p>Same principle as the platform talks: jurisdiction is an attribute of the environment, and every store follows it.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Auditability</h2>
+  <ul>
+    <li>Every write and read is an audited event: who, which scope, which record, which run.</li>
+    <li>Memory changes are versioned; "what did the agent know on the 3rd?" has an answer.</li>
+    <li>Recall is traced: an answer can be explained by the memories it used.</li>
+    <li>Procedural memory changes go through review, like code.</li>
+  </ul>
+  <div class="callout">If you cannot answer "why did the agent do that?" with the memories it recalled, memory is a liability, not a feature.</div>
+  <aside class="notes"><p>Same question as talk 1's "why is it like this?", for agents.</p></aside>
+</section>
+
+<!-- 9 -->
+<section class="slide section">
+  <div class="num">09</div>
+  <h2>Agnostic design and takeaways</h2>
+  <aside class="notes"><p>~3 minutes, then Q&amp;A.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Design checklist</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>☐ Memory types separated: semantic, episodic, procedural</li>
+      <li>☐ Scope key on every record, enforced on read</li>
+      <li>☐ Provenance and trust level on every record</li>
+      <li>☐ Source of truth you own; indexes derived</li>
+      <li>☐ Lineage from summaries to sources</li>
+    </ul>
+    <ul class="small">
+      <li>☐ Memory behind an API (ideally MCP), not inside one product</li>
+      <li>☐ Export format documented and tested</li>
+      <li>☐ Erasure tested end to end in CI</li>
+      <li>☐ Isolation tested in CI</li>
+      <li>☐ Every memory operation traced and audited</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Hand this slide out. It works as a review checklist for any memory design, product or in-house.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Five things to remember</h2>
+  <ol>
+    <li>Context is <strong>working memory</strong>; long context is not a memory system.</li>
+    <li>Separate <strong>semantic, episodic and procedural</strong> memory; procedures live in git.</li>
+    <li>Consolidation and <strong>forgetting</strong> are where quality and compliance are decided.</li>
+    <li>Persistent memory makes injection persistent: <strong>provenance, typing, review</strong>.</li>
+    <li>Own the store, put it behind an <strong>open interface</strong>, and prove you can export it.</li>
+  </ol>
+  <aside class="notes"><p>One-line close: "An agent is only as trustworthy as what it remembers — and what it can forget."</p></aside>
+</section>
+
+<section class="slide title">
+  <div class="kicker">Questions</div>
+  <h1>Thank you</h1>
+  <div class="sub">The series: GitOps and SHIM · this platform as SHIM · agent platforms · agnostic monitoring · agent memory · MCP in depth.</div>
+  <aside class="notes"><p>Seed questions: "Should we buy or build memory?" (either, if the API and export are yours). "Vector or graph?" (both, for different memory types). "How do we stop poisoning?" (typed memory, provenance, no instructions from untrusted content).</p></aside>
+</section>
+
+</div>
+<div id="progress"></div>
+<div id="help">← → · N notes · O overview · F full · P print</div>
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('section.slide'));
+  const bar = document.getElementById('progress');
+  const total = slides.length;
+  let cur = 0, presenter = null, started = null;
+  slides.forEach((s, i) => s.dataset.n = (i + 1) + ' / ' + total);
+
+  function fit() {
+    if (document.body.classList.contains('overview')) return;
+    const k = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
+    stage.style.transformOrigin = 'center center';
+  }
+  function title(s) { const h = s && s.querySelector('h1, h2'); return h ? h.textContent.trim() : ''; }
+  function notes(s) { const n = s && s.querySelector('aside.notes'); return n ? n.innerHTML : '<i>No notes.</i>'; }
+
+  function go(i, push) {
+    cur = Math.max(0, Math.min(total - 1, i));
+    slides.forEach((s, j) => s.classList.toggle('active', j === cur));
+    bar.style.width = ((cur + 1) / total * 100) + '%';
+    if (push !== false) history.replaceState(null, '', '#' + (cur + 1));
+    renderPresenter();
+  }
+  function fromHash() { const n = parseInt(location.hash.slice(1), 10); return isNaN(n) ? 0 : n - 1; }
+
+  function renderPresenter() {
+    if (!presenter || presenter.closed) return;
+    const d = presenter.document;
+    d.getElementById('cur').textContent = (cur + 1) + ' / ' + total + ' — ' + title(slides[cur]);
+    d.getElementById('next').textContent = cur + 1 < total ? 'Next: ' + title(slides[cur + 1]) : 'Last slide';
+    d.getElementById('notes').innerHTML = notes(slides[cur]);
+  }
+  function openPresenter() {
+    presenter = window.open('', 'presenter', 'width=900,height=650');
+    if (!presenter) return;
+    started = started || Date.now();
+    const d = presenter.document;
+    d.open();
+    d.write('<!doctype html><meta charset="utf-8"><title>Presenter — ' + document.title + '</title>' +
+      '<style>body{background:#0f1419;color:#e8edf2;font:18px/1.5 system-ui,sans-serif;margin:0;padding:20px 28px}' +
+      '#cur{font-size:22px;font-weight:600}#next{color:#9aabbc;margin:6px 0 14px}#clock{float:right;font:600 28px ui-monospace,monospace;color:#6cb4ff}' +
+      '#notes{font-size:22px;line-height:1.5;border-top:1px solid #2e3d4c;padding-top:14px}#notes p{margin:0 0 12px}code{background:#1e2a36;padding:1px 5px;border-radius:4px}' +
+      '.hint{color:#6b7d8f;font-size:14px;margin-top:20px}</style>' +
+      '<div id="clock">00:00</div><div id="cur"></div><div id="next"></div><div id="notes"></div>' +
+      '<div class="hint">←/→ to move (focus either window) · the timer starts when this window first opens</div>');
+    d.close();
+    d.addEventListener('keydown', key);
+    const tick = () => {
+      if (presenter.closed) return;
+      const s = Math.floor((Date.now() - started) / 1000);
+      d.getElementById('clock').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      setTimeout(tick, 1000);
+    };
+    tick();
+    renderPresenter();
+  }
+  function toggleOverview() {
+    const on = document.body.classList.toggle('overview');
+    if (on) { stage.style.transform = 'none'; slides[cur].scrollIntoView({ block: 'center' }); } else fit();
+  }
+  function key(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(total - 1);
+    else if (k === 'n' || k === 'N') openPresenter();
+    else if (k === 'o' || k === 'O' || k === 'Escape') toggleOverview();
+    else if (k === 'p' || k === 'P') window.print();
+    else if (k === 'f' || k === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  }
+  slides.forEach((s, i) => s.addEventListener('click', () => {
+    if (document.body.classList.contains('overview')) { toggleOverview(); go(i); }
+  }));
+  document.addEventListener('keydown', key);
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => go(fromHash(), false));
+  fit();
+  go(fromHash(), false);
+  if (new URLSearchParams(location.search).has('print')) setTimeout(() => window.print(), 300);
+})();
+
+</script>
+</body>
+</html>

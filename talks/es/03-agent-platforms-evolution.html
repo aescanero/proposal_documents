@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolución de las plataformas de agentes</title>
+<!-- Self-contained slide deck. Keys: ←/→ move · N presenter notes · O overview · F fullscreen · P print to PDF. -->
+<style>
+:root {
+  --bg: #0f1419; --panel: #172029; --panel2: #1e2a36; --line: #2e3d4c;
+  --fg: #e8edf2; --muted: #9aabbc; --dim: #6b7d8f;
+  --ok: #4cc38a; --warn: #f0b84a; --bad: #f2716b; --info: #6cb4ff;
+  --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #05080b; color: var(--fg); font-family: var(--sans); overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1280px; height: 720px; padding: 56px 72px 64px; background: var(--bg);
+  display: none; flex-direction: column; overflow: hidden; }
+.slide.active { display: flex; }
+.slide::after { content: attr(data-n); position: absolute; right: 28px; bottom: 18px; font-size: 14px; color: var(--dim); }
+.slide .foot { position: absolute; left: 72px; bottom: 18px; font-size: 14px; color: var(--dim); }
+aside.notes { display: none; }
+
+h1 { font-size: 60px; line-height: 1.08; margin: 0 0 20px; letter-spacing: -0.5px; }
+h2 { font-size: 40px; line-height: 1.15; margin: 0 0 24px; letter-spacing: -0.3px; }
+h2 .k { color: var(--accent); }
+h3 { font-size: 24px; margin: 0 0 10px; color: var(--accent); }
+p, li { font-size: 24px; line-height: 1.4; }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0; padding-left: 28px; }
+li { margin: 0 0 10px; }
+li::marker { color: var(--accent); }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--panel2); padding: 1px 6px; border-radius: 4px; color: #d6e4f0; }
+pre { font-family: var(--mono); font-size: 18px; line-height: 1.45; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 18px 22px; margin: 0; white-space: pre; overflow: hidden; }
+pre code { background: none; padding: 0; font-size: inherit; }
+pre .c { color: var(--dim); } pre .a { color: var(--accent); } pre .g { color: var(--ok); } pre .r { color: var(--bad); }
+em { color: var(--accent); font-style: normal; }
+strong { color: #fff; }
+.muted { color: var(--muted); }
+.small, .small li, .small p { font-size: 20px; }
+.tiny, .tiny li, .tiny p { font-size: 17px; }
+
+/* title & section slides */
+.slide.title { justify-content: center; background: radial-gradient(1200px 600px at 85% 110%, var(--accent-soft), transparent 60%), var(--bg); }
+.slide.title .kicker { font-size: 20px; text-transform: uppercase; letter-spacing: 3px; color: var(--accent); margin-bottom: 18px; }
+.slide.title .sub { font-size: 28px; color: var(--muted); max-width: 980px; }
+.slide.title .meta { margin-top: 48px; font-size: 18px; color: var(--dim); }
+.slide.section { justify-content: center; background: linear-gradient(90deg, var(--accent-soft), transparent 70%), var(--bg); }
+.slide.section .num { font-size: 120px; font-weight: 800; color: var(--accent); opacity: .35; line-height: 1; }
+.slide.section h2 { font-size: 56px; }
+.slide.section p { color: var(--muted); font-size: 26px; max-width: 900px; }
+.slide.statement { justify-content: center; }
+.slide.statement .big { font-size: 46px; line-height: 1.25; font-weight: 650; max-width: 1080px; }
+.slide.statement .big em { color: var(--accent); }
+
+/* layouts */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; align-content: start; }
+.cols.c3 { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.cols.c64 { grid-template-columns: 1.5fr 1fr; }
+.cols.c46 { grid-template-columns: 1fr 1.5fr; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; }
+.card h3 { margin-bottom: 8px; }
+.card p, .card li { font-size: 20px; }
+.card.ok { border-top: 4px solid var(--ok); } .card.bad { border-top: 4px solid var(--bad); } .card.warn { border-top: 4px solid var(--warn); }
+.card.acc { border-top: 4px solid var(--accent); }
+.grow { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.callout { margin-top: auto; border-left: 4px solid var(--accent); background: var(--panel); padding: 12px 18px; font-size: 21px; border-radius: 0 8px 8px 0; }
+.callout.bad { border-color: var(--bad); } .callout.ok { border-color: var(--ok); } .callout.warn { border-color: var(--warn); }
+.tag { display: inline-block; font-size: 15px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 6px; }
+.tag.ok { color: var(--ok); border-color: var(--ok); } .tag.bad { color: var(--bad); border-color: var(--bad); } .tag.warn { color: var(--warn); border-color: var(--warn); }
+
+table { border-collapse: collapse; width: 100%; font-size: 19px; }
+th { text-align: left; color: var(--accent); font-weight: 600; border-bottom: 2px solid var(--line); padding: 8px 12px; }
+td { border-bottom: 1px solid var(--line); padding: 8px 12px; vertical-align: top; line-height: 1.35; }
+td:first-child { color: #fff; font-weight: 600; }
+table.compact td, table.compact th { padding: 6px 10px; font-size: 17px; }
+
+/* timeline */
+.tl { display: grid; gap: 0; position: relative; }
+.tl .row { display: grid; grid-template-columns: 120px 1fr; gap: 20px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.tl .yr { font-family: var(--mono); color: var(--accent); font-size: 20px; padding-top: 3px; }
+.tl .row p { font-size: 21px; margin: 0; }
+
+/* svg diagrams */
+svg { max-width: 100%; max-height: 100%; }
+svg text { font-family: var(--sans); fill: var(--fg); font-size: 18px; }
+svg .t-muted { fill: var(--muted); font-size: 15px; }
+svg .t-acc { fill: var(--accent); font-weight: 600; }
+svg .t-mono { font-family: var(--mono); font-size: 15px; }
+svg .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+svg .box-acc { fill: var(--panel2); stroke: var(--accent); stroke-width: 2; }
+svg .box-ok { fill: var(--panel); stroke: var(--ok); stroke-width: 2; }
+svg .box-bad { fill: var(--panel); stroke: var(--bad); stroke-width: 2; }
+svg .box-warn { fill: var(--panel); stroke: var(--warn); stroke-width: 2; }
+svg .zone { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 5; }
+svg .arrow { stroke: var(--muted); stroke-width: 2; fill: none; marker-end: url(#ah); }
+svg .arrow-acc { stroke: var(--accent); stroke-width: 2.5; fill: none; marker-end: url(#aha); }
+svg .arrow-bad { stroke: var(--bad); stroke-width: 2; fill: none; stroke-dasharray: 6 4; marker-end: url(#ahb); }
+svg .ah { fill: var(--muted); } svg .aha { fill: var(--accent); } svg .ahb { fill: var(--bad); }
+
+/* chrome */
+#progress { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--accent); transition: width .2s; z-index: 5; }
+#help { position: fixed; right: 12px; top: 10px; font-size: 12px; color: #4b5b6b; z-index: 5; }
+body.overview { overflow: auto; }
+body.overview #stage { position: static; transform: none !important; width: auto; height: auto; display: grid;
+  grid-template-columns: repeat(auto-fill, 320px); gap: 16px; padding: 16px; }
+body.overview .slide { display: flex; position: relative; transform: scale(.25); transform-origin: 0 0; margin: 0 -960px -540px 0; cursor: pointer; outline: 2px solid transparent; }
+body.overview .slide.active { outline: 6px solid var(--accent); }
+body.overview #progress, body.overview #help { display: none; }
+
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: var(--bg); }
+  #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+  .slide { display: flex !important; position: relative; break-after: page; page-break-after: always; }
+  #progress, #help { display: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.card.ok h3 { color: var(--ok); } .card.bad h3 { color: var(--bad); } .card.warn h3 { color: var(--warn); }
+
+:root { --accent: #c792ea; --accent-soft: rgba(199,146,234,.16); }
+</style>
+</head>
+<body>
+<div id="stage">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahb" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs></svg>
+<section class="slide title">
+  <div class="kicker">Charla de arquitectura · 60 min</div>
+  <h1>De los prompts a las plataformas de agentes</h1>
+  <div class="sub">Una historia agnóstica de cómo las aplicaciones con LLM se convirtieron en plataformas de agentes — y sobre qué interfaces construir para que el próximo modelo, framework o proveedor sea un cambio de configuración, no una reescritura.</div>
+  <div class="meta">Estado a octubre de 2026 · Los productos son ejemplos, nunca recomendaciones</div>
+  <aside class="notes"><p>Encuadre: el campo cambia cada mes. Lo que perdura son los patrones y las interfaces. Cada producto citado es un ejemplo entre varios; nada de esto es una recomendación.</p><p>Siguientes charlas de la serie: monitorización agnóstica de agentes, y modelos de memoria de agentes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Agenda</h2>
+  <div class="cols">
+    <ol>
+      <li>Antes de los agentes (2017–2022)</li>
+      <li>Las herramientas se vuelven API (2023)</li>
+      <li>Frameworks y orquestación (2023–2025)</li>
+      <li>Protocolos y estándares (2024–2026)</li>
+    </ol>
+    <ol start="5">
+      <li>Capacidades que cambiaron el juego</li>
+      <li>Una arquitectura de referencia agnóstica</li>
+      <li>Riesgos y gobierno</li>
+      <li>Lo que viene · preguntas</li>
+    </ol>
+  </div>
+  <aside class="notes"><p>Secciones 1–3: ~20 min de historia, a buen ritmo. La 4 y la 6 son el núcleo (~25 min). La 7–8: ~10 min.</p></aside>
+</section>
+
+<section class="slide statement">
+  <div class="big">Los modelos cambian cada pocos meses.<br>Los frameworks cambian cada año.<br>Sobre las <em>interfaces</em> se puede construir una plataforma.</div>
+  <aside class="notes"><p>La tesis de la charla. Juzgaremos cada época por la interfaz que dejó.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Qué entendemos por "agente"</h2>
+  <div class="cols c64">
+    <div>
+      <p>Un <em>agente</em> es un modelo que funciona en bucle: decide la siguiente acción, llama a una herramienta, observa el resultado y repite hasta cumplir un objetivo o alcanzar un límite.</p>
+<pre style="font-size:17px">while not done and steps &lt; limit:
+    action = model(goal, context, observations)
+    result = tools[action.name](action.args)
+    observations.append(result)</pre>
+    </div>
+    <div class="card"><h3>Una plataforma de agentes añade</h3><ul class="small"><li>Acceso a modelos y enrutado</li><li>Herramientas con identidad y permisos</li><li>Estado, memoria, durabilidad</li><li>Observabilidad y evaluación</li><li>Política y guardarraíles</li></ul></div>
+  </div>
+  <aside class="notes"><p>Definición mínima. "Agéntico" es un espectro: desde una sola llamada a una herramienta hasta trabajo autónomo de varios días.</p></aside>
+</section>
+
+<!-- 1 -->
+<section class="slide section">
+  <div class="num">01</div>
+  <h2>Antes de los agentes</h2>
+  <p>2017–2022: de una arquitectura nueva a una ventana de chat.</p>
+  <aside class="notes"><p>~6 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Los cimientos</h2>
+  <div class="tl">
+    <div class="row"><div class="yr">2017</div><p><strong>El Transformer</strong> — una arquitectura basada solo en atención; la base de todos los modelos posteriores.</p></div>
+    <div class="row"><div class="yr">2018–19</div><p><strong>Modelos de lenguaje preentrenados</strong> (GPT-1/2, BERT) — se preentrena una vez y se adapta a muchas tareas.</p></div>
+    <div class="row"><div class="yr">2020</div><p><strong>GPT-3 y el prompting con pocos ejemplos</strong> — la tarea se describe en el prompt; sin ajuste fino. Nace el "prompt engineering".</p></div>
+    <div class="row"><div class="yr">2021</div><p><strong>Modelos de código e investigación con navegación</strong> — modelos que escriben código, y primeros trabajos con modelos que buscan en la web y citan fuentes.</p></div>
+  </div>
+  <div class="callout">Interfaz que dejó: <strong>texto que entra, texto que sale</strong>, por una API HTTP de completado.</div>
+  <aside class="notes"><p>La API de completado es la primera interfaz duradera: casi todas las APIs posteriores son variantes estructuradas de ella.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>2022: razonar y actuar, dentro del prompt</h2>
+  <div class="cols">
+    <div class="card acc"><h3>Instruction tuning y RLHF</h3><p>Modelos entrenados para seguir instrucciones y preferencias. Los hace utilizables sin prompts elaborados.</p></div>
+    <div class="card acc"><h3>Cadena de pensamiento</h3><p>"Piensa paso a paso": escribir el razonamiento intermedio mejora las respuestas de varios pasos.</p></div>
+    <div class="card acc"><h3>ReAct</h3><p>Intercalar <em>razonar</em> y <em>actuar</em>: pensamiento → llamada a herramienta → observación → pensamiento. La plantilla del bucle de agente.</p></div>
+    <div class="card acc"><h3>Interfaces de chat (nov. 2022)</h3><p>Un producto de chat lleva los LLM al gran público; la lista de mensajes se convierte en la forma de API de facto.</p></div>
+  </div>
+  <aside class="notes"><p>ReAct es el antepasado conceptual de todo bucle de agente. En 2022 se implementaba analizando texto como "Action: search[...]" en la salida del modelo — frágil, pero funcionaba.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>La era del análisis de texto</h2>
+  <div class="cols c64">
+<pre style="font-size:16px">Thought: I need the current price.
+Action: search["ACME share price"]
+<span class="c">--- la app analiza el texto y ejecuta ---</span>
+Observation: 42.10 USD
+Thought: Now I can answer.
+Final Answer: 42.10 USD</pre>
+    <div class="card bad"><h3>Por qué dolía</h3><ul class="small"><li>Expresiones regulares sobre texto libre</li><li>Los modelos se salían del formato</li><li>Sin tipos para los argumentos</li><li>Cada librería inventaba su sintaxis</li></ul></div>
+  </div>
+  <div class="callout">Lección: cuando dos sistemas hablan en prosa, hace falta un contrato. La era siguiente lo convirtió en uno.</div>
+  <aside class="notes"><p>La misma lección que en infraestructura: una interfaz implícita acaba siendo un esquema explícito.</p></aside>
+</section>
+
+<!-- 2 -->
+<section class="slide section">
+  <div class="num">02</div>
+  <h2>Las herramientas se vuelven API</h2>
+  <p>2023: function calling, recuperación y los primeros bucles autónomos.</p>
+  <aside class="notes"><p>~6 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>2023, trimestre a trimestre</h2>
+  <div class="tl">
+    <div class="row"><div class="yr">T1</div><p><strong>Modelos que aprenden a usar herramientas</strong> (investigación), <strong>plugins de chat</strong> (productos), y los primeros proyectos open source de <strong>agentes autónomos</strong> se hacen virales.</p></div>
+    <div class="row"><div class="yr">T2</div><p><strong>Function calling</strong> en las APIs de modelos: herramientas declaradas con JSON Schema y llamadas devueltas como JSON estructurado. Simulaciones de "agentes generativos" con memoria y reflexión.</p></div>
+    <div class="row"><div class="yr">T3</div><p>Los <strong>modelos de pesos abiertos</strong> son ya lo bastante competitivos para aplicaciones reales; aparecen frameworks de conversación multiagente.</p></div>
+    <div class="row"><div class="yr">T4</div><p><strong>APIs de asistentes alojados</strong> con hilos, recuperación y ejecución de código del lado del proveedor.</p></div>
+  </div>
+  <aside class="notes"><p>El function calling es el hito: desde entonces la interfaz de herramientas es un esquema, no una convención de prompt. Todos los grandes proveedores y runtimes de pesos abiertos convergieron en JSON Schema para definir herramientas.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Function calling: el primer contrato real</h2>
+  <div class="cols">
+<pre style="font-size:15px">{
+  "name": "get_weather",
+  "description": "Current weather for a city",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "city": { "type": "string" },
+      "unit": { "enum": ["c", "f"] }
+    },
+    "required": ["city"]
+  }
+}</pre>
+    <ul class="small">
+      <li>Herramientas declaradas con <strong>JSON Schema</strong>.</li>
+      <li>El modelo devuelve una llamada estructurada; la aplicación la ejecuta.</li>
+      <li>Después: <strong>salidas estructuradas</strong> — respuestas garantizadas conforme a un esquema.</li>
+      <li>Todavía por proveedor: cada API envuelve el esquema de forma algo distinta.</li>
+    </ul>
+  </div>
+  <div class="callout">Lección agnóstica: mantén las definiciones de herramientas como JSON Schema plano en tu código; adáptalas a cada proveedor en el borde.</div>
+  <aside class="notes"><p>Los adaptadores finos por proveedor son baratos; las definiciones incrustadas en los tipos del SDK de un proveedor no lo son.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Generación aumentada por recuperación (RAG)</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1100 300" width="1100" height="300">
+      <rect class="box" x="20" y="40" width="180" height="70" rx="8"/><text x="110" y="82" text-anchor="middle">Documentos</text>
+      <rect class="box" x="250" y="40" width="180" height="70" rx="8"/><text x="340" y="82" text-anchor="middle">Trocear + embeber</text>
+      <rect class="box-acc" x="480" y="40" width="200" height="70" rx="8"/><text x="580" y="82" text-anchor="middle" class="t-acc">Índice vectorial</text>
+      <rect class="box" x="20" y="190" width="180" height="70" rx="8"/><text x="110" y="232" text-anchor="middle">Pregunta</text>
+      <rect class="box" x="250" y="190" width="180" height="70" rx="8"/><text x="340" y="232" text-anchor="middle">Recuperar top-k</text>
+      <rect class="box" x="480" y="190" width="200" height="70" rx="8"/><text x="580" y="232" text-anchor="middle">Prompt + contexto</text>
+      <rect class="box-ok" x="730" y="190" width="180" height="70" rx="8"/><text x="820" y="232" text-anchor="middle">Modelo</text>
+      <rect class="box" x="950" y="190" width="130" height="70" rx="8"/><text x="1015" y="232" text-anchor="middle">Respuesta</text>
+      <path class="arrow" d="M200,75 L245,75"/><path class="arrow" d="M430,75 L475,75"/>
+      <path class="arrow" d="M200,225 L245,225"/><path class="arrow" d="M430,225 L475,225"/><path class="arrow" d="M680,225 L725,225"/><path class="arrow" d="M910,225 L945,225"/>
+      <path class="arrow-acc" d="M560,110 L360,185"/>
+    </svg>
+  </div>
+  <p class="small">Ancla las respuestas en tus datos sin reentrenar. Evoluciona después a <em>recuperación agéntica</em>: el modelo decide cuándo y qué buscar, como una herramienta más.</p>
+  <aside class="notes"><p>Almacenes vectoriales como ejemplo: pgvector, Qdrant, Weaviate, Milvus, OpenSearch — y muchos buscadores añadieron soporte vectorial. La memoria, en la charla siguiente, se apoya en la misma maquinaria.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Los primeros bucles autónomos — y por qué se estancaron</h2>
+  <div class="cols">
+    <div class="card"><h3>La promesa</h3><p>Das un objetivo; el agente planifica, crea subtareas, llama a herramientas e itera hasta terminar.</p></div>
+    <div class="card bad"><h3>Lo que pasó</h3><ul class="small"><li>Bucles que nunca convergían</li><li>Costes que crecían en cada paso</li><li>Errores que se acumulaban entre pasos</li><li>Ninguna forma de medir "mejor"</li></ul></div>
+  </div>
+  <div class="callout warn">Lo que faltaba no era ingenio: <strong>evaluación, observabilidad, estado y límites</strong>. El resto de la historia trata de añadirlos.</div>
+  <aside class="notes"><p>Con un 90 % de fiabilidad por paso, diez pasos salen bien aproximadamente un tercio de las veces. La fiabilidad por paso, y la recuperación, importan más que la autonomía.</p></aside>
+</section>
+
+<!-- 3 -->
+<section class="slide section">
+  <div class="num">03</div>
+  <h2>Frameworks y orquestación</h2>
+  <p>2023–2025: de cadenas a grafos y a flujos duraderos.</p>
+  <aside class="notes"><p>~7 minutos. Varios ejemplos por categoría, sin ranking.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Tres generaciones de orquestación</h2>
+  <div class="cols c3">
+    <div class="card"><h3>Cadenas</h3><p>Secuencias fijas de prompts y herramientas; abstracciones sobre prompts, recuperadores y parsers.</p><p class="muted small">Ejemplos: LangChain, LlamaIndex, Haystack, Semantic Kernel</p></div>
+    <div class="card"><h3>Grafos y máquinas de estados</h3><p>Estado explícito, nodos y aristas; bucles, ramas, puntos de control con una persona en el bucle.</p><p class="muted small">Ejemplos: LangGraph, workflows de LlamaIndex, Google ADK, grafos de Pydantic AI</p></div>
+    <div class="card"><h3>Multiagente</h3><p>Varios agentes especializados que conversan o se pasan el trabajo; un supervisor o un protocolo entre ellos.</p><p class="muted small">Ejemplos: AutoGen / Microsoft Agent Framework, CrewAI, SDKs de agentes de los proveedores</p></div>
+  </div>
+  <div class="callout">La tendencia: de abstracciones "mágicas" a un <strong>flujo de control explícito</strong> que se puede probar y depurar.</div>
+  <aside class="notes"><p>Muchos equipos pasaron de frameworks pesados a poco código propio alrededor de un cliente de modelo. Un framework se gana su sitio con el estado, los puntos de control y la observabilidad, no con las plantillas de prompt.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Workflows frente a agentes</h2>
+  <div class="cols">
+    <div class="card ok"><h3>Workflow</h3><p>El <strong>código</strong> decide el camino; el modelo rellena los pasos (clasificar, extraer, resumir, enrutar).</p><p class="small muted">Predecible, barato, comprobable. Úsalo primero.</p></div>
+    <div class="card warn"><h3>Agente</h3><p>El <strong>modelo</strong> decide el camino; el código aporta herramientas y límites.</p><p class="small muted">Flexible para tareas abiertas; necesita evaluación, presupuestos y guardarraíles.</p></div>
+  </div>
+  <div class="callout">La mayoría de los sistemas en producción son workflows con uno o dos pasos agénticos. Empieza por lo más simple que funcione.</div>
+  <aside class="notes"><p>Patrones habituales: encadenar prompts, enrutar, paralelizar, orquestador–trabajadores, evaluador–optimizador. Todos independientes del framework.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Ejecución duradera: los agentes son procesos de larga duración</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Una ejecución de agente puede durar de minutos a días, esperar a personas y llamar a herramientas poco fiables.</li>
+      <li>Una caída no puede significar "empezar otra vez y volver a pagar".</li>
+      <li>Los motores de ejecución duradera guardan cada paso y reanudan tras un fallo.</li>
+    </ul>
+    <div class="card"><h3>Ejemplos</h3><p class="small">Temporal, Restate, DBOS, servicios de workflow de las nubes, y checkpointers de frameworks respaldados por una base de datos.</p><p class="small muted">La misma idea que cualquier workflow de negocio: pasos idempotentes, reintentos, timeouts, compensación.</p></div>
+  </div>
+  <aside class="notes"><p>Visión de plataforma: un agente es una carga con estado. Tratadlo como tal — reintentos, claves de idempotencia, presupuestos, y un sitio donde inspeccionar una ejecución atascada.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>SDKs de agentes de los proveedores y runtimes alojados</h2>
+  <div class="cols">
+    <div>
+      <p class="small">Desde 2025, los proveedores de modelos y las nubes publican sus propios SDKs de agentes y runtimes gestionados: llamadas a herramientas, traspasos, trazas, sesiones, herramientas alojadas (búsqueda, código, navegador).</p>
+      <p class="small muted">Ejemplos: SDKs de agentes de los proveedores, constructores y motores de agentes de cada hiperescalar, plataformas de agentes empresariales en suites SaaS.</p>
+    </div>
+    <div class="card warn"><h3>Comprobación de dependencia</h3><ul class="small"><li>¿Las herramientas se exponen por un protocolo abierto?</li><li>¿Las trazas se exportan en un formato abierto?</li><li>¿Otro modelo puede ejecutar el mismo agente?</li><li>¿Dónde viven el estado y la memoria, y se pueden exportar?</li></ul></div>
+  </div>
+  <aside class="notes"><p>Los runtimes alojados son cómodos y a menudo la elección correcta. La pregunta agnóstica no es "alojado o no" sino "qué me puedo llevar".</p></aside>
+</section>
+
+<!-- 4 -->
+<section class="slide section">
+  <div class="num">04</div>
+  <h2>Protocolos y estándares</h2>
+  <p>2024–2026: las interfaces que hacen sustituible la pila.</p>
+  <aside class="notes"><p>~10 minutos. La sección más importante para una arquitectura agnóstica.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>El problema N × M</h2>
+  <div class="cols">
+    <div class="grow">
+      <svg viewBox="0 0 480 300" width="480" height="300">
+        <rect class="box" x="20" y="20" width="120" height="50" rx="6"/><text x="80" y="51" text-anchor="middle">App A</text>
+        <rect class="box" x="20" y="125" width="120" height="50" rx="6"/><text x="80" y="156" text-anchor="middle">App B</text>
+        <rect class="box" x="20" y="230" width="120" height="50" rx="6"/><text x="80" y="261" text-anchor="middle">App C</text>
+        <rect class="box" x="340" y="20" width="120" height="50" rx="6"/><text x="400" y="51" text-anchor="middle">Herram. 1</text>
+        <rect class="box" x="340" y="125" width="120" height="50" rx="6"/><text x="400" y="156" text-anchor="middle">Herram. 2</text>
+        <rect class="box" x="340" y="230" width="120" height="50" rx="6"/><text x="400" y="261" text-anchor="middle">Herram. 3</text>
+        <g stroke="var(--bad)" stroke-width="1.5" opacity=".8">
+          <line x1="140" y1="45" x2="340" y2="45"/><line x1="140" y1="45" x2="340" y2="150"/><line x1="140" y1="45" x2="340" y2="255"/>
+          <line x1="140" y1="150" x2="340" y2="45"/><line x1="140" y1="150" x2="340" y2="150"/><line x1="140" y1="150" x2="340" y2="255"/>
+          <line x1="140" y1="255" x2="340" y2="45"/><line x1="140" y1="255" x2="340" y2="150"/><line x1="140" y1="255" x2="340" y2="255"/>
+        </g>
+      </svg>
+    </div>
+    <div class="grow">
+      <svg viewBox="0 0 480 300" width="480" height="300">
+        <rect class="box" x="20" y="20" width="120" height="50" rx="6"/><text x="80" y="51" text-anchor="middle">App A</text>
+        <rect class="box" x="20" y="125" width="120" height="50" rx="6"/><text x="80" y="156" text-anchor="middle">App B</text>
+        <rect class="box" x="20" y="230" width="120" height="50" rx="6"/><text x="80" y="261" text-anchor="middle">App C</text>
+        <rect class="box-acc" x="190" y="110" width="100" height="80" rx="8"/><text x="240" y="156" text-anchor="middle" class="t-acc" style="font-size:15px">Protocolo</text>
+        <rect class="box" x="340" y="20" width="120" height="50" rx="6"/><text x="400" y="51" text-anchor="middle">Herram. 1</text>
+        <rect class="box" x="340" y="125" width="120" height="50" rx="6"/><text x="400" y="156" text-anchor="middle">Herram. 2</text>
+        <rect class="box" x="340" y="230" width="120" height="50" rx="6"/><text x="400" y="261" text-anchor="middle">Herram. 3</text>
+        <g stroke="var(--ok)" stroke-width="1.5">
+          <line x1="140" y1="45" x2="190" y2="130"/><line x1="140" y1="150" x2="190" y2="150"/><line x1="140" y1="255" x2="190" y2="170"/>
+          <line x1="290" y1="130" x2="340" y2="45"/><line x1="290" y1="150" x2="340" y2="150"/><line x1="290" y1="170" x2="340" y2="255"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <p class="small">Cada aplicación integrando cada herramienta: N × M adaptadores. Un protocolo compartido: N + M. El mismo movimiento que LSP entre editores y servidores de lenguaje.</p>
+  <aside class="notes"><p>La analogía con el Language Server Protocol es acertada y conocida: antes de LSP cada editor integraba cada lenguaje; después, cada lado implementa el protocolo una vez.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Model Context Protocol (MCP)</h2>
+  <div class="cols c64">
+    <div>
+      <ul class="small">
+        <li>Protocolo abierto, publicado en <strong>noviembre de 2024</strong>, que conecta aplicaciones de IA (clientes) con herramientas y datos (servidores).</li>
+        <li>Mensajes JSON-RPC; transportes local (stdio) y remoto (HTTP).</li>
+        <li>Primitivas del servidor: <strong>tools</strong>, <strong>resources</strong>, <strong>prompts</strong>. Entre las funciones del cliente, <strong>elicitation</strong> (preguntar al usuario).</li>
+        <li>Autorización para servidores remotos basada en <strong>OAuth 2.1</strong>.</li>
+        <li>Adoptado durante 2025 por los grandes proveedores de modelos, IDEs y herramientas de agentes.</li>
+      </ul>
+    </div>
+    <div class="card acc"><h3>Gobierno</h3><p>Pasó a un hogar neutral en <strong>diciembre de 2025</strong>: la <strong>Agentic AI Foundation</strong> (AAIF) de la Linux Foundation, junto a otros proyectos de agentes.</p></div>
+  </div>
+  <aside class="notes"><p>La importancia del gobierno neutral: las empresas adoptan estándares que no les obligan a apostar a que un único proveedor los mantenga vivos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>MCP en 2026: la revisión sin estado</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>La especificación <strong>2026-07-28</strong> es la mayor revisión desde el lanzamiento.</li>
+      <li><strong>Núcleo sin estado</strong>: sin handshake de inicialización ni sesiones de protocolo; cada petición lleva lo que el servidor necesita — los servidores remotos escalan detrás de balanceadores normales.</li>
+      <li>Un modelo formal de <strong>extensiones</strong>: las <strong>Tasks</strong> de larga duración y las <strong>MCP Apps</strong> interactivas salen del núcleo.</li>
+      <li>Requisitos OAuth más estrictos, contexto de traza, política de obsolescencia.</li>
+    </ul>
+    <div class="card warn"><h3>Impacto en la plataforma</h3><p>Cambios incompatibles para los implementadores: fijad la versión del protocolo por servidor, probad los clientes contra ambas, y tratad el SDK de MCP como cualquier dependencia con un plan de actualización.</p></div>
+  </div>
+  <aside class="notes"><p>La charla 6 entra en detalle. La dirección es clara: MCP se está convirtiendo en infraestructura HTTP corriente y escalable horizontalmente.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>De agente a agente: A2A</h2>
+  <div class="cols c64">
+    <div>
+      <ul class="small">
+        <li>MCP conecta un agente con <strong>herramientas</strong>; A2A conecta un agente con <strong>otros agentes</strong> que pueden ser opacos y correr en otro sitio, de otro equipo o empresa.</li>
+        <li>Anunciado en <strong>abril de 2025</strong>; las <strong>Agent Cards</strong> describen las habilidades y el endpoint de un agente; tareas con ciclo de vida y actualizaciones en streaming.</li>
+        <li>Cedido a la Linux Foundation en <strong>junio de 2025</strong>; en <strong>agosto de 2026</strong> se informó de su incorporación a la AAIF junto a MCP.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Regla práctica</h3><p><strong>Herramienta</strong> si la controlas y es determinista. <strong>Agente</strong> si tiene su propio razonamiento, estado y responsable.</p></div>
+  </div>
+  <aside class="notes"><p>Hubo otras propuestas de comunicación entre agentes (por ejemplo ACP); en buena parte han convergido hacia A2A. Esperad consolidación en vez de apostar por un protocolo de nicho.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Instrucciones como ficheros: <code>AGENTS.md</code> y skills</h2>
+  <div class="cols">
+    <div class="card acc"><h3><code>AGENTS.md</code></h3><p>Un fichero Markdown en el repositorio que explica a los agentes de código cómo compilar, probar y seguir las convenciones. Introducido en 2025; forma parte de la AAIF.</p></div>
+    <div class="card acc"><h3>Agent Skills (<code>SKILL.md</code>)</h3><p>Una carpeta con instrucciones, scripts y recursos que el agente carga cuando los necesita. Publicado como especificación abierta en diciembre de 2025; adoptado por decenas de herramientas de agentes a mediados de 2026.</p></div>
+  </div>
+  <div class="callout">Victoria agnóstica: el conocimiento y los procedimientos viven en <strong>texto versionado</strong>, no en la pantalla de configuración de un proveedor.</div>
+  <aside class="notes"><p>La portabilidad no es perfecta — el nivel de soporte varía entre herramientas — pero el formato son ficheros planos, así que cambiar cuesta poco.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Estándar de observabilidad: OpenTelemetry GenAI</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Convenciones semánticas para llamadas a modelos, uso de tokens, llamadas a herramientas y <strong>spans de agente</strong> (crear e invocar agente, ejecutar herramienta).</li>
+      <li>Cualquier backend compatible con OTLP las recibe; muchos frameworks y gateways de agentes las emiten.</li>
+      <li>Estado en octubre de 2026: todavía <strong>Development</strong>, no Stable — los nombres de atributos pueden cambiar.</li>
+    </ul>
+    <div class="card warn"><h3>Consejo práctico</h3><p>Emitid OTel ya, fijad la versión de las convenciones que emitís y mantened una capa de mapeo en el collector. Es la charla siguiente.</p></div>
+  </div>
+  <aside class="notes"><p>Referencia cruzada: la charla "Monitorización agnóstica de agentes" se apoya entera en esto.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Gobierno neutral, en una tabla</h2>
+  <table>
+    <tr><th>Estándar</th><th>Interfaz</th><th>Hogar (oct. 2026)</th></tr>
+    <tr><td>MCP</td><td>Agente ↔ herramientas y datos</td><td>Linux Foundation · AAIF (desde dic. 2025)</td></tr>
+    <tr><td>A2A</td><td>Agente ↔ agente</td><td>Linux Foundation (desde jun. 2025); se informó de su paso a la AAIF en ago. 2026</td></tr>
+    <tr><td><code>AGENTS.md</code></td><td>Repositorio → agente de código</td><td>AAIF</td></tr>
+    <tr><td>Agent Skills</td><td>Procedimientos empaquetados</td><td>Especificación abierta</td></tr>
+    <tr><td>OTel GenAI</td><td>Telemetría</td><td>OpenTelemetry (CNCF) — estado Development</td></tr>
+    <tr><td>OAuth 2.1 / OIDC</td><td>Identidad para herramientas y agentes</td><td>IETF / OpenID Foundation</td></tr>
+  </table>
+  <aside class="notes"><p>Revisad esta tabla antes de cada exposición; es la parte que más rápido cambia.</p></aside>
+</section>
+
+<!-- 5 -->
+<section class="slide section">
+  <div class="num">05</div>
+  <h2>Capacidades que cambiaron el juego</h2>
+  <p>2024–2026: lo que los modelos y los runtimes pueden hacer ahora.</p>
+  <aside class="notes"><p>~6 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Seis cambios de capacidad</h2>
+  <div class="cols c3">
+    <div class="card acc"><h3>Modelos de razonamiento</h3><p>Dedican cómputo a pensar antes de responder (desde finales de 2024; abiertos desde 2025). Menos andamiaje.</p></div>
+    <div class="card acc"><h3>Contexto largo</h3><p>De cientos de miles a millones de tokens. Cambia RAG; no sustituye a la memoria.</p></div>
+    <div class="card acc"><h3>Uso de ordenador y navegador</h3><p>Agentes que manejan interfaces con capturas y acciones: cualquier app es una herramienta, lenta y frágil.</p></div>
+    <div class="card acc"><h3>Agentes de código</h3><p>En terminal, IDE y CI: leen repos, ejecutan tests y abren PRs. El primer uso masivo.</p></div>
+    <div class="card acc"><h3>Sandboxes</h3><p>Entornos efímeros y aislados para el código de los agentes: micro-VMs, gVisor, contenedores sin credenciales.</p></div>
+    <div class="card acc"><h3>Agentes en segundo plano</h3><p>Disparados por eventos o calendarios; trabajan durante horas e informan.</p></div>
+  </div>
+  <aside class="notes"><p>Los agentes de código son el caso de referencia porque el dominio trae su propio evaluador: los tests y la CI. Los dominios sin evaluador adoptan agentes más despacio.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Por qué los agentes de código llegaron primero</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><strong>Resultados verificables</strong>: tests, comprobadores de tipos, linters, CI.</li>
+      <li><strong>Un entorno de texto</strong>: ficheros, comandos, diffs.</li>
+      <li><strong>Revisión incorporada</strong>: pull requests, code owners.</li>
+      <li><strong>Marcha atrás incorporada</strong>: control de versiones.</li>
+    </ul>
+    <div class="card ok"><h3>El patrón que copiar</h3><p>Dad a los agentes un entorno con un <strong>verificador</strong>, una <strong>puerta de revisión</strong> y <strong>reversibilidad</strong>. Donde no se pueda, mantened a una persona en el bucle.</p></div>
+  </div>
+  <aside class="notes"><p>Enlaza con la infraestructura: la revisión y las puertas al estilo GitOps hacen de la infraestructura un buen dominio para agentes — el agente propone un PR; las puertas y las personas deciden.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Modelos de pesos abiertos y locales</h2>
+  <div class="cols">
+    <div class="card"><h3>Por qué importan para ser agnóstico</h3><ul class="small"><li>Residencia de datos y despliegues aislados</li><li>Control de costes en pasos de mucho volumen</li><li>Una alternativa creíble si un proveedor cambia sus condiciones</li></ul></div>
+    <div class="card"><h3>Capa de servicio</h3><p class="small">Los servidores de inferencia con una API <strong>compatible con OpenAI</strong> se han convertido en estándar de facto: vLLM, SGLang, llama.cpp, Ollama, TGI y endpoints gestionados.</p></div>
+  </div>
+  <div class="callout">Lección agnóstica: enruta por un único gateway de modelos; combina modelos alojados y propios según el paso.</div>
+  <aside class="notes"><p>"Compatible con OpenAI" es aquí un formato de cable, no una elección de proveedor: la mayoría de proveedores y runtimes abiertos lo aceptan, y eso lo convierte en el mínimo común práctico.</p></aside>
+</section>
+
+<!-- 6 -->
+<section class="slide section">
+  <div class="num">06</div>
+  <h2>Una arquitectura de referencia agnóstica</h2>
+  <p>Depender de interfaces; que cada capa supere la prueba de sustitución.</p>
+  <aside class="notes"><p>~10 minutos. La siguiente diapositiva es la que la gente querrá fotografiar.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Las capas</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1140 470" width="1140" height="470">
+      <rect class="box-acc" x="20" y="10" width="1100" height="60" rx="8"/><text x="570" y="47" text-anchor="middle" class="t-acc">Canales · UI · APIs · eventos · calendarios</text>
+      <rect class="box" x="20" y="90" width="760" height="110" rx="8"/><text x="400" y="128" text-anchor="middle">Runtime de agentes</text><text x="400" y="156" text-anchor="middle" class="t-muted">bucle · workflows · estado · checkpoints · ejecución duradera</text><text x="400" y="182" text-anchor="middle" class="t-muted">instrucciones como ficheros (AGENTS.md, skills)</text>
+      <rect class="box" x="800" y="90" width="320" height="110" rx="8"/><text x="960" y="128" text-anchor="middle">Otros agentes</text><text x="960" y="156" text-anchor="middle" class="t-mono">A2A</text>
+      <rect class="box" x="20" y="220" width="360" height="100" rx="8"/><text x="200" y="258" text-anchor="middle">Gateway de modelos</text><text x="200" y="285" text-anchor="middle" class="t-mono">API de chat compatible</text>
+      <rect class="box" x="400" y="220" width="360" height="100" rx="8"/><text x="580" y="258" text-anchor="middle">Capa de herramientas</text><text x="580" y="285" text-anchor="middle" class="t-mono">servidores MCP · sandboxes</text>
+      <rect class="box" x="780" y="220" width="340" height="100" rx="8"/><text x="950" y="258" text-anchor="middle">Memoria y conocimiento</text><text x="950" y="285" text-anchor="middle" class="t-muted">vectorial · grafo · documentos</text>
+      <rect class="box-warn" x="20" y="340" width="270" height="110" rx="8"/><text x="155" y="380" text-anchor="middle">Observabilidad</text><text x="155" y="408" text-anchor="middle" class="t-mono">OTel GenAI</text>
+      <rect class="box-warn" x="305" y="340" width="270" height="110" rx="8"/><text x="440" y="380" text-anchor="middle">Evaluación</text><text x="440" y="408" text-anchor="middle" class="t-muted">datasets · evaluadores · CI</text>
+      <rect class="box-warn" x="590" y="340" width="270" height="110" rx="8"/><text x="725" y="380" text-anchor="middle">Política y guardarraíles</text><text x="725" y="408" text-anchor="middle" class="t-muted">entrada · herramienta · salida</text>
+      <rect class="box-warn" x="875" y="340" width="245" height="110" rx="8"/><text x="997" y="380" text-anchor="middle">Identidad y secretos</text><text x="997" y="408" text-anchor="middle" class="t-mono">OAuth 2.1 · OIDC</text>
+    </svg>
+  </div>
+  <aside class="notes"><p>Arriba: cómo llega el trabajo. En medio: el runtime y lo que llama. Abajo (ámbar): aspectos transversales a los que toda capa informa o que la restringen. Las siguientes diapositivas recorren cada capa.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Cada capa: interfaz, ejemplos, prueba de sustitución</h2>
+  <table class="compact">
+    <tr><th>Capa</th><th>Depender de</th><th>Ejemplos</th><th>Prueba de sustitución</th></tr>
+    <tr><td>Acceso a modelos</td><td>Una API de chat compatible tras un gateway</td><td>LiteLLM, Envoy AI Gateway, agentgateway, gateways de las nubes</td><td>Cambiar de proveedor en un paso por configuración</td></tr>
+    <tr><td>Herramientas</td><td>MCP</td><td>Servidores propios; de proveedores y de la comunidad</td><td>La misma herramienta desde dos hosts de agentes distintos</td></tr>
+    <tr><td>Agentes</td><td>A2A</td><td>Agentes internos y de socios</td><td>Sustituir un subagente sin tocar al que lo llama</td></tr>
+    <tr><td>Runtime</td><td>Código propio + ejecución duradera</td><td>Frameworks de grafos, SDKs de agentes, motores de workflow</td><td>Portar un agente a otro framework en días</td></tr>
+    <tr><td>Instrucciones</td><td>Ficheros en git</td><td><code>AGENTS.md</code>, <code>SKILL.md</code></td><td>Otra herramienta de agentes lee los mismos ficheros</td></tr>
+    <tr><td>Telemetría</td><td>OTel GenAI sobre OTLP</td><td>Cualquier backend OTLP, herramientas de observabilidad de LLM</td><td>Cambiar de backend sin reinstrumentar</td></tr>
+  </table>
+  <aside class="notes"><p>La prueba de sustitución es la definición operativa de "agnóstico". Ejecutadla de verdad una vez por capa — un game day trimestral basta.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>El gateway de modelos</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Un único endpoint para todos los modelos: alojados, en la nube y propios.</li>
+      <li>Enrutado por paso: un modelo barato para clasificar, uno potente para planificar.</li>
+      <li>Alternativas, reintentos, límites de ritmo, presupuestos por equipo o agente.</li>
+      <li>Un sitio central para claves, logs, redacción de datos personales y telemetría.</li>
+    </ul>
+    <div class="card"><h3>Antipatrón</h3><p>Nombres de modelos y SDKs de proveedores repartidos por el código de las aplicaciones. Cambiar de modelo se convierte en un cambio de código en cada servicio.</p></div>
+  </div>
+  <aside class="notes"><p>Es la victoria agnóstica más barata: una tarde para poner un gateway delante, y la elección de modelo pasa a ser configuración.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>La capa de herramientas</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Exponer los sistemas internos como <strong>servidores MCP</strong> propiedad del equipo de cada sistema.</li>
+      <li>Servidores remotos detrás del ingress habitual, con OAuth y ámbitos por herramienta.</li>
+      <li>Un <strong>registro</strong> de servidores y versiones aprobados; fijadlos.</li>
+      <li>Ejecutar código solo en <strong>sandboxes</strong> sin credenciales ambientales.</li>
+    </ul>
+    <div class="card warn"><h3>Mínimo privilegio por herramienta</h3><p>Un agente debe tener los permisos de la <em>tarea</em>, no los de la persona o servicio que lo lanzó. Preferid herramientas de lectura; que las escrituras sean explícitas y revisables.</p></div>
+  </div>
+  <aside class="notes"><p>Los gateways MCP (proxies delante de muchos servidores MCP) dan un único sitio para autenticación, auditoría y listas de permitidos — agentgateway es un ejemplo abierto.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Estado, memoria y conocimiento</h2>
+  <div class="cols c3">
+    <div class="card"><h3>Estado de la ejecución</h3><p>En qué punto de su tarea está el agente. Checkpoints, ejecución duradera.</p></div>
+    <div class="card"><h3>Memoria</h3><p>Lo que aprendió entre ejecuciones: hechos, preferencias, episodios.</p></div>
+    <div class="card"><h3>Conocimiento</h3><p>Los documentos y datos de tu organización, recuperados cuando hacen falta.</p></div>
+  </div>
+  <div class="callout">Mantened los tres en almacenes que sean <strong>vuestros</strong> y que podáis exportar. Los modelos de memoria tienen una charla propia.</div>
+  <aside class="notes"><p>Avance de la charla de memoria: corto y largo plazo, memoria semántica, episódica y procedimental, políticas de escritura, olvido, y por qué la memoria es un problema de gobierno de datos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>La evaluación es el volante</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><strong>Datasets</strong> de tareas reales con resultados esperados, versionados con el código.</li>
+      <li><strong>Evaluadores</strong>: primero comprobaciones deterministas, después jueces basados en modelos, y personas para calibrar.</li>
+      <li>Ejecutados en <strong>CI</strong> con cada cambio de prompt, herramienta o modelo — actualizar un modelo es un PR con un informe de evaluación.</li>
+      <li>Seguid el coste y la latencia junto a la calidad.</li>
+    </ul>
+    <div class="card"><h3>Ejemplos</h3><p class="small">promptfoo, Inspect, DeepEval, Ragas, evaluaciones nativas de los frameworks, plataformas de observabilidad de LLM con evaluación.</p></div>
+  </div>
+  <aside class="notes"><p>Sin evaluación, "agnóstico" es teoría: no se puede cambiar de modelo si no se puede medir si el nuevo es igual de bueno.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo: la prueba de sustitución en la práctica</h2>
+  <ol class="small">
+    <li>Un agente de soporte usa el modelo A a través del gateway, tres herramientas MCP y un fichero de skill.</li>
+    <li>Sale un modelo B más barato. Se añade a la configuración del gateway; se enruta el 5 % del paso de clasificación.</li>
+    <li>Las evaluaciones de CI ejecutan ambos sobre el dataset de tareas: calidad, coste y latencia lado a lado.</li>
+    <li>Las trazas en el backend OTel comparan patrones de llamadas a herramientas y fallos.</li>
+    <li>Se promociona por configuración. Sin cambios en herramientas, skills ni runtime.</li>
+  </ol>
+  <div class="callout ok">Si algún paso exige cambiar código en más de un sitio, ahí está tu dependencia del proveedor.</div>
+  <aside class="notes"><p>Recorredlo despacio; es el resumen práctico de la sección de arquitectura.</p></aside>
+</section>
+
+<!-- 7 -->
+<section class="slide section">
+  <div class="num">07</div>
+  <h2>Riesgos y gobierno</h2>
+  <aside class="notes"><p>~5 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Los riesgos que importan</h2>
+  <div class="cols">
+    <div class="card bad"><h3>Inyección de prompt</h3><p>Cualquier texto que lee un agente — una web, un correo, un ticket, el resultado de una herramienta — puede llevar instrucciones. Contenido no fiable más herramientas potentes es el riesgo central.</p></div>
+    <div class="card bad"><h3>Exceso de autonomía</h3><p>Herramientas con permisos amplios, escrituras sin confirmación, credenciales heredadas del usuario.</p></div>
+    <div class="card warn"><h3>Exposición de datos</h3><p>El contexto que se envía a modelos y herramientas cruza fronteras de residencia y de contrato.</p></div>
+    <div class="card warn"><h3>Costes desbocados</h3><p>Bucles, reintentos y contextos largos multiplican el gasto sin que nadie lo note.</p></div>
+  </div>
+  <aside class="notes"><p>Listas de referencia: el OWASP Top 10 para aplicaciones con LLM y su continuación para aplicaciones agénticas. Las mitigaciones son de arquitectura, no de redacción del prompt.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Controles, por capa</h2>
+  <table class="compact">
+    <tr><th>Capa</th><th>Control</th></tr>
+    <tr><td>Gateway</td><td>Presupuestos y límites de ritmo por agente; enrutado por clasificación de datos (qué modelos pueden ver qué datos); redacción</td></tr>
+    <tr><td>Herramientas</td><td>OAuth con ámbitos por herramienta; solo lectura por defecto; confirmación humana en escrituras irreversibles; ejecución en sandbox</td></tr>
+    <tr><td>Runtime</td><td>Límites de pasos y de tiempo; separar el contenido no fiable de las instrucciones; revisar el plan en tareas de alto impacto</td></tr>
+    <tr><td>Telemetría</td><td>Cada llamada a herramienta trazada con la identidad que usó; alertas ante patrones inusuales</td></tr>
+    <tr><td>Proceso</td><td>Los agentes proponen; las puertas y las personas aprueban — el mismo modelo de PR que la infraestructura</td></tr>
+  </table>
+  <aside class="notes"><p>La última fila enlaza con las charlas anteriores de la serie: la revisión y las puertas son como las plataformas ya controlan el cambio. Los agentes pasan a ser un autor más de cambios, no una excepción.</p></aside>
+</section>
+
+<!-- 8 -->
+<section class="slide section">
+  <div class="num">08</div>
+  <h2>Lo que viene</h2>
+  <aside class="notes"><p>~3 minutos, y después preguntas.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Tendencias a seguir</h2>
+  <ul>
+    <li><strong>Consolidación de protocolos</strong> en fundaciones neutrales; transportes HTTP nativos y sin estado.</li>
+    <li><strong>Identidad de agentes</strong>: agentes como principales de primera clase, con sus propias credenciales y trazas de auditoría.</li>
+    <li><strong>Convenciones de telemetría estables</strong> para agentes, que permitan monitorizar sin depender de un proveedor.</li>
+    <li><strong>La memoria como infraestructura</strong>: compartida, gobernada, exportable.</li>
+    <li><strong>Agentes en el proceso de cambio</strong>: proponiendo PRs de código e infraestructura, tras las mismas puertas que las personas.</li>
+  </ul>
+  <aside class="notes"><p>Las dos primeras están en hojas de ruta públicas (la de MCP incluye la identidad de agentes y un transporte HTTP nativo entre sus prioridades). Las demás son direcciones, no compromisos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Cinco cosas para recordar</h2>
+  <ol>
+    <li>Construid sobre <strong>interfaces</strong>: API de modelo compatible, MCP, A2A, OTel, ficheros en git.</li>
+    <li>Preferid <strong>workflows</strong>; añadid autonomía donde compense.</li>
+    <li>Poned un <strong>gateway</strong> delante de modelos y herramientas.</li>
+    <li>Ningún cambio sin <strong>evaluación</strong>; ningún agente sin <strong>trazas</strong>.</li>
+    <li>Ejecutad la <strong>prueba de sustitución</strong> por capa, de verdad.</li>
+  </ol>
+  <aside class="notes"><p>Cierre en una línea: "Elegid modelos para este trimestre; elegid interfaces para esta década."</p></aside>
+</section>
+
+<section class="slide title">
+  <div class="kicker">Preguntas</div>
+  <h1>Gracias</h1>
+  <div class="sub">Siguientes en la serie: <strong>Monitorización agnóstica de agentes y modelos</strong> · <strong>Modelos de memoria de agentes</strong> · <strong>MCP en profundidad</strong>.</div>
+  <aside class="notes"><p>Preguntas para arrancar: "¿Qué framework usamos?" (el que pase vuestra prueba de sustitución; y fino). "¿Es seguro MCP?" (tan seguro como la autenticación y los ámbitos que le pongáis). "¿Runtime alojado o propio?" (cualquiera, si las herramientas, las trazas y la memoria siguen siendo portables).</p></aside>
+</section>
+
+</div>
+<div id="progress"></div>
+<div id="help">← → · N notas · O vista general · F completa · P imprimir</div>
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('section.slide'));
+  const bar = document.getElementById('progress');
+  const total = slides.length;
+  let cur = 0, presenter = null, started = null;
+  slides.forEach((s, i) => s.dataset.n = (i + 1) + ' / ' + total);
+
+  function fit() {
+    if (document.body.classList.contains('overview')) return;
+    const k = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
+    stage.style.transformOrigin = 'center center';
+  }
+  function title(s) { const h = s && s.querySelector('h1, h2'); return h ? h.textContent.trim() : ''; }
+  function notes(s) { const n = s && s.querySelector('aside.notes'); return n ? n.innerHTML : '<i>Sin notas.</i>'; }
+
+  function go(i, push) {
+    cur = Math.max(0, Math.min(total - 1, i));
+    slides.forEach((s, j) => s.classList.toggle('active', j === cur));
+    bar.style.width = ((cur + 1) / total * 100) + '%';
+    if (push !== false) history.replaceState(null, '', '#' + (cur + 1));
+    renderPresenter();
+  }
+  function fromHash() { const n = parseInt(location.hash.slice(1), 10); return isNaN(n) ? 0 : n - 1; }
+
+  function renderPresenter() {
+    if (!presenter || presenter.closed) return;
+    const d = presenter.document;
+    d.getElementById('cur').textContent = (cur + 1) + ' / ' + total + ' — ' + title(slides[cur]);
+    d.getElementById('next').textContent = cur + 1 < total ? 'Siguiente: ' + title(slides[cur + 1]) : 'Última diapositiva';
+    d.getElementById('notes').innerHTML = notes(slides[cur]);
+  }
+  function openPresenter() {
+    presenter = window.open('', 'presenter', 'width=900,height=650');
+    if (!presenter) return;
+    started = started || Date.now();
+    const d = presenter.document;
+    d.open();
+    d.write('<!doctype html><meta charset="utf-8"><title>Ponente — ' + document.title + '</title>' +
+      '<style>body{background:#0f1419;color:#e8edf2;font:18px/1.5 system-ui,sans-serif;margin:0;padding:20px 28px}' +
+      '#cur{font-size:22px;font-weight:600}#next{color:#9aabbc;margin:6px 0 14px}#clock{float:right;font:600 28px ui-monospace,monospace;color:#6cb4ff}' +
+      '#notes{font-size:22px;line-height:1.5;border-top:1px solid #2e3d4c;padding-top:14px}#notes p{margin:0 0 12px}code{background:#1e2a36;padding:1px 5px;border-radius:4px}' +
+      '.hint{color:#6b7d8f;font-size:14px;margin-top:20px}</style>' +
+      '<div id="clock">00:00</div><div id="cur"></div><div id="next"></div><div id="notes"></div>' +
+      '<div class="hint">←/→ para avanzar (desde cualquiera de las dos ventanas) · el cronómetro arranca al abrir esta ventana</div>');
+    d.close();
+    d.addEventListener('keydown', key);
+    const tick = () => {
+      if (presenter.closed) return;
+      const s = Math.floor((Date.now() - started) / 1000);
+      d.getElementById('clock').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      setTimeout(tick, 1000);
+    };
+    tick();
+    renderPresenter();
+  }
+  function toggleOverview() {
+    const on = document.body.classList.toggle('overview');
+    if (on) { stage.style.transform = 'none'; slides[cur].scrollIntoView({ block: 'center' }); } else fit();
+  }
+  function key(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(total - 1);
+    else if (k === 'n' || k === 'N') openPresenter();
+    else if (k === 'o' || k === 'O' || k === 'Escape') toggleOverview();
+    else if (k === 'p' || k === 'P') window.print();
+    else if (k === 'f' || k === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  }
+  slides.forEach((s, i) => s.addEventListener('click', () => {
+    if (document.body.classList.contains('overview')) { toggleOverview(); go(i); }
+  }));
+  document.addEventListener('keydown', key);
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => go(fromHash(), false));
+  fit();
+  go(fromHash(), false);
+  if (new URLSearchParams(location.search).has('print')) setTimeout(() => window.print(), 300);
+})();
+
+</script>
+</body>
+</html>
