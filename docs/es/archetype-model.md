@@ -552,7 +552,6 @@ bindings:
   event-bus:           { archetype: kafka,                version: 2.0.0, stack_id: gcp-demos-kafka }
   database-platform:   { archetype: postgres-cloudsql,    version: 0.1.0, stack_id: gcp-demos-postgres-cloudsql }
   # cada tenant de demo obtiene su propia instancia gestionada: datos nunca co-ubicados (ver abajo)
-  # Ver la nota más abajo.
 
 network:
   cidr: 10.4.0.0/17

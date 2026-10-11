@@ -1,0 +1,529 @@
+<section class="slide title">
+  <div class="kicker">Charla de arquitectura · 60 min · Parte 5</div>
+  <h1>Modelos de memoria de agentes</h1>
+  <div class="sub">Qué recuerdan los agentes, cómo deciden qué guardar y qué olvidar, dónde vive — y cómo hacer la memoria portable, auditable y segura.</div>
+  <div class="meta">Estado a octubre de 2026 · Los productos son ejemplos, nunca recomendaciones</div>
+  <aside class="notes"><p>Se apoya en la parte 3 (plataformas de agentes) y la parte 4 (monitorización). La memoria es donde los agentes dejan de ser funciones sin estado y pasan a ser sistemas con datos — y con gobierno del dato.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Agenda</h2>
+  <div class="cols">
+    <ol>
+      <li>Por qué memoria</li>
+      <li>Una taxonomía</li>
+      <li>Sustratos de almacenamiento</li>
+      <li>Operaciones de memoria</li>
+      <li>Arquitecturas</li>
+    </ol>
+    <ol start="6">
+      <li>Memoria compartida y multiagente</li>
+      <li>Evaluar la memoria</li>
+      <li>Seguridad y gobierno</li>
+      <li>Diseño agnóstico · preguntas</li>
+    </ol>
+  </div>
+  <aside class="notes"><p>Las secciones 2 y 4 son el núcleo conceptual. La 8 es la que interesa a los equipos de seguridad y cumplimiento.</p></aside>
+</section>
+
+<!-- 1 -->
+<section class="slide section">
+  <div class="num">01</div>
+  <h2>Por qué memoria</h2>
+  <p>Los modelos no tienen estado. Los usuarios sí.</p>
+  <aside class="notes"><p>~4 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>El problema del modelo sin estado</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Una llamada al modelo solo sabe lo que hay en su ventana de contexto.</li>
+      <li>En cada turno, la aplicación decide qué poner ahí.</li>
+      <li>Sin memoria: los usuarios se repiten, los agentes repiten errores, los procedimientos se reaprenden en cada ejecución.</li>
+    </ul>
+    <div class="card acc"><h3>Memoria, definida</h3><p>Cualquier mecanismo que permite que la información de una interacción <strong>influya en otra posterior</strong>, más allá de la ventana de contexto actual.</p></div>
+  </div>
+  <aside class="notes"><p>La definición es funcional. Incluye un almacén vectorial, una tabla de perfil, un fichero markdown de instrucciones y un peso ajustado por fine-tuning. Nos centramos en las no paramétricas — las que se pueden inspeccionar, editar y borrar.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>"Basta con una ventana de contexto larga"</h2>
+  <div class="cols">
+    <div class="card"><h3>El contexto largo ayuda</h3><ul class="small"><li>Documentos enteros, sesiones largas</li><li>Menos fallos de recuperación</li><li>Código más simple</li></ul></div>
+    <div class="card bad"><h3>Pero no es memoria</h3><ul class="small"><li>El coste y la latencia crecen con cada token, en cada turno</li><li>La precisión baja con distractores en contextos largos</li><li>Nada sobrevive a la sesión</li><li>Sin selección, sin olvido, sin gobierno</li></ul></div>
+  </div>
+  <div class="callout">El contexto es la <strong>memoria de trabajo</strong>. La pregunta es qué cargar en él, y de dónde — eso es el sistema de memoria.</div>
+  <aside class="notes"><p>Incluso con ventanas de un millón de tokens, reenviar todo el historial de un usuario en cada llamada es un derroche y filtra datos en cada petición.</p></aside>
+</section>
+
+<section class="slide statement">
+  <div class="big">La memoria no es una función del modelo.<br>Es un <em>sistema de datos</em> que el agente lee y escribe —<br>con todo el gobierno que eso implica.</div>
+  <aside class="notes"><p>La tesis de la charla. Volved a ella una y otra vez: esquema, propiedad, retención, control de acceso, auditoría, exportación.</p></aside>
+</section>
+
+<!-- 2 -->
+<section class="slide section">
+  <div class="num">02</div>
+  <h2>Una taxonomía</h2>
+  <p>Tomada de las ciencias cognitivas, adaptada a los agentes.</p>
+  <aside class="notes"><p>~7 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Memoria de trabajo y memoria a largo plazo</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1120 380" width="1120" height="380">
+      <rect class="box-acc" x="20" y="40" width="330" height="300" rx="12"/>
+      <text x="185" y="80" text-anchor="middle" class="t-acc">Memoria de trabajo</text>
+      <text x="185" y="110" text-anchor="middle" class="t-muted">la ventana de contexto</text>
+      <text x="185" y="160" text-anchor="middle">instrucciones</text>
+      <text x="185" y="195" text-anchor="middle">conversación actual</text>
+      <text x="185" y="230" text-anchor="middle">resultados de herramientas</text>
+      <text x="185" y="265" text-anchor="middle">memorias recuperadas</text>
+      <text x="185" y="315" text-anchor="middle" class="t-muted">pequeña · cara · efímera</text>
+      <rect class="box" x="450" y="40" width="200" height="300" rx="12"/>
+      <text x="550" y="80" text-anchor="middle" class="t-acc">Semántica</text>
+      <text x="550" y="130" text-anchor="middle" class="t-muted">hechos sobre</text>
+      <text x="550" y="155" text-anchor="middle" class="t-muted">el usuario, el mundo,</text>
+      <text x="550" y="180" text-anchor="middle" class="t-muted">la organización</text>
+      <text x="550" y="250" text-anchor="middle" class="t-mono">"prefiere datos</text>
+      <text x="550" y="272" text-anchor="middle" class="t-mono">en la UE"</text>
+      <rect class="box" x="680" y="40" width="200" height="300" rx="12"/>
+      <text x="780" y="80" text-anchor="middle" class="t-acc">Episódica</text>
+      <text x="780" y="130" text-anchor="middle" class="t-muted">qué pasó,</text>
+      <text x="780" y="155" text-anchor="middle" class="t-muted">cuándo, con qué</text>
+      <text x="780" y="180" text-anchor="middle" class="t-muted">resultado</text>
+      <text x="780" y="250" text-anchor="middle" class="t-mono">"la migración del 3</text>
+      <text x="780" y="272" text-anchor="middle" class="t-mono">oct. falló en el paso 4"</text>
+      <rect class="box" x="910" y="40" width="200" height="300" rx="12"/>
+      <text x="1010" y="80" text-anchor="middle" class="t-acc">Procedimental</text>
+      <text x="1010" y="130" text-anchor="middle" class="t-muted">cómo hacer las cosas:</text>
+      <text x="1010" y="155" text-anchor="middle" class="t-muted">instrucciones, skills,</text>
+      <text x="1010" y="180" text-anchor="middle" class="t-muted">reglas aprendidas</text>
+      <text x="1010" y="250" text-anchor="middle" class="t-mono">"pasa el lint antes</text>
+      <text x="1010" y="272" text-anchor="middle" class="t-mono">de abrir un PR"</text>
+      <path class="arrow-acc" d="M445,190 L355,190"/>
+      <text x="780" y="372" text-anchor="middle" class="t-muted">memoria a largo plazo — se carga en la memoria de trabajo cuando hace falta</text>
+    </svg>
+  </div>
+  <aside class="notes"><p>Esta división aparece en la literatura sobre arquitecturas cognitivas para agentes de lenguaje. Es útil porque cada tipo tiene reglas de escritura, patrones de recuperación y retención distintos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Los tres tipos a largo plazo, comparados</h2>
+  <table class="compact">
+    <tr><th></th><th>Semántica</th><th>Episódica</th><th>Procedimental</th></tr>
+    <tr><td>Contenido</td><td>Hechos, preferencias, entidades, relaciones</td><td>Eventos, ejecuciones pasadas, resultados</td><td>Instrucciones, skills, políticas, reglas aprendidas</td></tr>
+    <tr><td>Se escribe cuando</td><td>Se afirma o se infiere un hecho</td><td>Termina una ejecución</td><td>Se enseña un procedimiento o se extrae una lección</td></tr>
+    <tr><td>Cambios</td><td>Se actualiza, se contradice, caduca</td><td>Solo se añade; se resume con el tiempo</td><td>Rara vez; se revisa como código</td></tr>
+    <tr><td>Se recupera por</td><td>Similitud, búsqueda de entidad</td><td>Tiempo, similitud con la tarea actual</td><td>Tipo de tarea; a menudo siempre cargada</td></tr>
+    <tr><td>Buen sustrato</td><td>Grafo o vectorial + perfil estructurado</td><td>Log + índice vectorial + resúmenes</td><td>Ficheros en git (<code>AGENTS.md</code>, <code>SKILL.md</code>)</td></tr>
+  </table>
+  <aside class="notes"><p>La última fila es el puente con la sección 3. La memoria procedimental como ficheros versionados es el patrón más infravalorado: revisable, comparable, portable.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Memoria procedimental como ficheros</h2>
+  <div class="cols c46">
+<pre style="font-size:15px"><span class="c"># AGENTS.md (extracto)</span>
+## Build and test
+- `make test` before every commit
+- never edit files under `generated/`
+
+## Lessons learned
+- the staging DB rejects
+  migrations over 30 s:
+  split them</pre>
+    <ul class="small">
+      <li>Las instrucciones y las skills también son memoria: cambian el comportamiento entre ejecuciones.</li>
+      <li>Como ficheros en un repositorio obtienen gratis <strong>revisión, historial, marcha atrás y propietario</strong>.</li>
+      <li>Los formatos abiertos (<code>AGENTS.md</code>, Agent Skills) los leen muchas herramientas de agentes.</li>
+      <li>Un agente puede <em>proponer</em> una lección como PR; una persona la fusiona.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>La misma idea de SHIM de la parte 1, aplicada a los agentes: el modelo procedimental vive en git y cambia mediante revisión.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Ámbito: ¿de quién es la memoria?</h2>
+  <table>
+    <tr><th>Ámbito</th><th>Ejemplo</th><th>Riesgo principal</th></tr>
+    <tr><td>Sesión</td><td>Las notas de la conversación actual</td><td>Se pierden en una caída si no son duraderas</td></tr>
+    <tr><td>Usuario</td><td>Preferencias, peticiones anteriores</td><td>Filtrarse a otro usuario</td></tr>
+    <tr><td>Agente</td><td>Lecciones que un agente aprendió de sus ejecuciones</td><td>Aprender la lección equivocada</td></tr>
+    <tr><td>Equipo / tenant</td><td>Hechos compartidos sobre un proyecto o cliente</td><td>Fuga entre tenants</td></tr>
+    <tr><td>Organización</td><td>Políticas, glosario, procedimientos</td><td>Contenido obsoleto o cambios no autorizados</td></tr>
+  </table>
+  <div class="callout">Cada registro de memoria necesita una clave de ámbito, aplicada al leer como regla de control de acceso, no como un filtro que se le pide al modelo.</div>
+  <aside class="notes"><p>"Usa solo las memorias de este usuario" en un prompt no es control de acceso. La capa de recuperación filtra por ámbito antes de que el modelo vea nada.</p></aside>
+</section>
+
+<!-- 3 -->
+<section class="slide section">
+  <div class="num">03</div>
+  <h2>Sustratos de almacenamiento</h2>
+  <p>Ningún almacén sirve para todos los tipos de memoria.</p>
+  <aside class="notes"><p>~5 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Cuatro sustratos</h2>
+  <div class="cols">
+    <div class="card"><h3>Almacenes vectoriales</h3><p class="small">Similitud sobre embeddings. Buenos para recordar texto de forma difusa; flojos con hechos exactos, tiempo y cambios.</p><p class="small muted">pgvector, Qdrant, Weaviate, Milvus, OpenSearch</p></div>
+    <div class="card"><h3>Grafos de conocimiento</h3><p class="small">Entidades y relaciones; los temporales añaden validez en el tiempo. Buenos para "qué es cierto ahora" y contradicciones.</p><p class="small muted">Neo4j y otras bases de grafos; grafos temporales</p></div>
+    <div class="card"><h3>Relacional / clave-valor</h3><p class="small">Perfiles, ajustes, hechos estructurados con esquema. Exactos, auditables, fáciles de borrar.</p><p class="small muted">PostgreSQL, Redis, cualquier almacén OLTP</p></div>
+    <div class="card"><h3>Ficheros</h3><p class="small">Markdown y JSON que el agente lee y edita. Transparentes, comparables, sorprendentemente competitivos.</p><p class="small muted">Un directorio, un repositorio git, almacenamiento de objetos</p></div>
+  </div>
+  <aside class="notes"><p>Algunos trabajos muestran que la memoria basada en ficheros planos compite con la recuperación especializada en benchmarks de conversaciones largas. Lo simple es un punto de partida legítimo.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Lo normal es lo híbrido</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1100 320" width="1100" height="320">
+      <rect class="box-acc" x="420" y="20" width="260" height="70" rx="10"/><text x="550" y="62" text-anchor="middle" class="t-acc">Servicio de memoria</text>
+      <rect class="box" x="20" y="180" width="230" height="100" rx="10"/><text x="135" y="220" text-anchor="middle">Perfil (SQL)</text><text x="135" y="248" text-anchor="middle" class="t-muted">hechos exactos</text>
+      <rect class="box" x="300" y="180" width="230" height="100" rx="10"/><text x="415" y="220" text-anchor="middle">Grafo</text><text x="415" y="248" text-anchor="middle" class="t-muted">entidades · tiempo</text>
+      <rect class="box" x="580" y="180" width="230" height="100" rx="10"/><text x="695" y="220" text-anchor="middle">Índice vectorial</text><text x="695" y="248" text-anchor="middle" class="t-muted">episodios · texto</text>
+      <rect class="box" x="860" y="180" width="220" height="100" rx="10"/><text x="970" y="220" text-anchor="middle">Ficheros en git</text><text x="970" y="248" text-anchor="middle" class="t-muted">procedimientos</text>
+      <path class="arrow" d="M500,90 L150,175"/><path class="arrow" d="M530,90 L420,175"/><path class="arrow" d="M570,90 L690,175"/><path class="arrow" d="M610,90 L960,175"/>
+    </svg>
+  </div>
+  <p class="small">Una interfaz para el agente (recordar, recuperar, olvidar); varios almacenes detrás, cada uno para lo que hace bien. El registro de verdad es el almacén estructurado; los índices son derivados y reconstruibles.</p>
+  <aside class="notes"><p>"Los índices son derivados" importa para el gobierno: borrar de la fuente de verdad debe propagarse a todos los índices, y una reconstrucción no debe resucitar datos borrados.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Elegir sustrato</h2>
+  <table class="compact">
+    <tr><th>Si necesitas…</th><th>Empieza por</th></tr>
+    <tr><td>Preferencias y ajustes del usuario</td><td>Un perfil relacional con esquema</td></tr>
+    <tr><td>"¿Qué hablamos sobre X?"</td><td>Log episódico + índice vectorial + resúmenes periódicos</td></tr>
+    <tr><td>Hechos que cambian con el tiempo, con historial</td><td>Un grafo temporal, o filas relacionales con intervalos de validez</td></tr>
+    <tr><td>Procedimientos y lecciones</td><td>Ficheros en git, revisados</td></tr>
+    <tr><td>Conocimiento de la organización</td><td>RAG sobre los sistemas de origen — sin copiarlo a la memoria</td></tr>
+  </table>
+  <aside class="notes"><p>La última fila es un error habitual: copiar documentos a la "memoria" crea una segunda copia, obsoleta y sin gobierno. El conocimiento se queda en su sistema de registro y se recupera.</p></aside>
+</section>
+
+<!-- 4 -->
+<section class="slide section">
+  <div class="num">04</div>
+  <h2>Operaciones de memoria</h2>
+  <p>Escribir, leer, actualizar, olvidar — y gestionar el contexto.</p>
+  <aside class="notes"><p>~9 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>El ciclo de vida de la memoria</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1120 300" width="1120" height="300">
+      <rect class="box-acc" x="20" y="110" width="170" height="80" rx="8"/><text x="105" y="146" text-anchor="middle" class="t-acc">Interacción</text><text x="105" y="170" text-anchor="middle" class="t-muted">turnos · resultados</text>
+      <rect class="box" x="230" y="110" width="170" height="80" rx="8"/><text x="315" y="146" text-anchor="middle">Extraer</text><text x="315" y="170" text-anchor="middle" class="t-muted">candidatos</text>
+      <rect class="box" x="440" y="110" width="170" height="80" rx="8"/><text x="525" y="146" text-anchor="middle">Consolidar</text><text x="525" y="170" text-anchor="middle" class="t-muted">fusionar · resolver</text>
+      <rect class="box-ok" x="650" y="110" width="170" height="80" rx="8"/><text x="735" y="146" text-anchor="middle" style="fill:var(--ok)">Guardar</text><text x="735" y="170" text-anchor="middle" class="t-muted">con procedencia</text>
+      <rect class="box" x="860" y="30" width="240" height="80" rx="8"/><text x="980" y="66" text-anchor="middle">Recuperar</text><text x="980" y="90" text-anchor="middle" class="t-muted">ordenar · filtrar por ámbito</text>
+      <rect class="box-warn" x="860" y="190" width="240" height="80" rx="8"/><text x="980" y="226" text-anchor="middle">Olvidar</text><text x="980" y="250" text-anchor="middle" class="t-muted">decaimiento · TTL · borrado</text>
+      <path class="arrow" d="M190,150 L225,150"/><path class="arrow" d="M400,150 L435,150"/><path class="arrow" d="M610,150 L645,150"/>
+      <path class="arrow" d="M820,135 L855,80"/><path class="arrow" d="M820,165 L855,220"/>
+      <path class="arrow-acc" d="M980,30 C980,0 105,0 105,105"/>
+    </svg>
+  </div>
+  <aside class="notes"><p>Las memorias recuperadas vuelven a la memoria de trabajo de la siguiente interacción — el arco de arriba. Cada caja es una decisión de diseño con sus propios modos de fallo.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Escribir: ¿en el camino crítico o en segundo plano?</h2>
+  <div class="cols">
+    <div class="card"><h3>En el camino crítico</h3><p class="small">El agente llama a una herramienta <code>remember</code> durante la conversación.</p><ul class="small"><li>Inmediato, explícito, visible para el usuario</li><li class="muted">Añade latencia; el agente decide qué importa, a veces mal</li></ul></div>
+    <div class="card"><h3>En segundo plano</h3><p class="small">Tras la sesión, otro proceso extrae y consolida memorias de la transcripción.</p><ul class="small"><li>Sin latencia; puede usar un proceso más lento y cuidadoso</li><li class="muted">Con retraso; necesita su propia monitorización y revisión</li></ul></div>
+  </div>
+  <div class="callout">Los sistemas maduros hacen las dos cosas: "recuerda esto" explícito en el camino crítico, extracción y consolidación en segundo plano.</div>
+  <aside class="notes"><p>La consolidación en segundo plano es donde se gana o se pierde la calidad de la memoria: deduplicación, contradicciones, resumen.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Consolidar: la parte difícil</h2>
+  <table class="compact">
+    <tr><th>Situación</th><th>Resultado ingenuo</th><th>Tratamiento correcto</th></tr>
+    <tr><td>El mismo hecho dicho dos veces</td><td>Dos registros</td><td>Fusionar; aumentar la confianza</td></tr>
+    <tr><td>"Me he mudado a Madrid"</td><td>Ambas ciudades guardadas como ciertas</td><td>Cerrar la validez del hecho antiguo; conservar el historial</td></tr>
+    <tr><td>Una suposición presentada como hecho</td><td>Guardada como hecho</td><td>Guardar con baja confianza y su origen</td></tr>
+    <tr><td>Resultado de herramienta con instrucciones dentro</td><td>Guardado como preferencia del usuario</td><td>Rechazar, o guardar como dato no fiable, nunca como instrucción</td></tr>
+  </table>
+  <aside class="notes"><p>La última fila es el puente con la seguridad de la sección 8: la consolidación es donde el envenenamiento se vuelve persistente.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Leer: recuperación y ordenación</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><strong>Relevancia</strong>: similitud semántica con la tarea actual.</li>
+      <li><strong>Recencia</strong>: lo nuevo suele ganar a lo viejo, con decaimiento.</li>
+      <li><strong>Importancia</strong>: puntuada al escribir o aprendida con el uso.</li>
+      <li><strong>Estructura</strong>: búsqueda de entidades y recorrido de grafo para preguntas exactas o de varios saltos.</li>
+      <li><strong>Filtro de ámbito primero</strong>: solo los registros que el llamante puede ver.</li>
+    </ul>
+    <div class="card warn"><h3>Presupuestar el contexto</h3><p class="small">La recuperación devuelve una lista ordenada; la aplicación decide cuántos tokens puede usar la memoria en este turno, y deja sitio para la tarea.</p></div>
+  </div>
+  <aside class="notes"><p>La recuperación agéntica — el modelo llama a una herramienta de recuerdo con su propia consulta — complementa la recuperación automática al inicio de cada turno.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Olvidar es una funcionalidad</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><strong>Decaimiento</strong>: las memorias poco usadas pierden rango y después se archivan.</li>
+      <li><strong>TTL</strong>: los detalles episódicos caducan; los resúmenes quedan.</li>
+      <li><strong>Sustitución</strong>: los hechos actualizados cierran los antiguos.</li>
+      <li><strong>Borrado a petición</strong>: borrar todo lo de una persona, incluidos índices derivados y resúmenes.</li>
+    </ul>
+    <div class="card bad"><h3>Los resúmenes filtran</h3><p class="small">Borrar el registro original pero conservar un resumen con los mismos datos personales no es borrar. Seguid el linaje de los resúmenes hasta sus fuentes.</p></div>
+  </div>
+  <aside class="notes"><p>El linaje es lo único que no se puede añadir después. Cada memoria derivada apunta a sus fuentes desde el primer día.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Ingeniería de contexto</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><strong>Compactación</strong>: resumir la parte antigua de una sesión larga, mantener literales los turnos recientes.</li>
+      <li><strong>Descarga</strong>: escribir los resultados grandes de herramientas en un fichero o almacén; dejar un puntero en el contexto.</li>
+      <li><strong>Notas de trabajo</strong>: notas que el agente escribe para sí mismo en tareas largas.</li>
+      <li><strong>Subagentes</strong>: dar a una subtarea un contexto nuevo y enfocado; devolver solo el resultado.</li>
+    </ul>
+    <div class="card"><h3>Por qué va aquí</h3><p class="small">Son las operaciones sobre la <strong>memoria de trabajo</strong>. Deciden lo que de verdad ve el modelo, que importa tanto como lo que se guarda.</p></div>
+  </div>
+  <aside class="notes"><p>Los agentes de larga duración y en segundo plano (charla 3) dependen de esto; sin compactación chocan con el límite de contexto o se degradan antes de terminar.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Contexto virtual: la memoria como sistema operativo</h2>
+  <div class="cols c64">
+    <div>
+      <p class="small">Una línea de trabajo influyente trata la ventana de contexto como la RAM y los almacenes externos como el disco: el agente <strong>pagina</strong> información dentro y fuera con herramientas de memoria explícitas.</p>
+<pre style="font-size:15px">core_memory_append("user", "prefers EU regions")
+archival_memory_search("previous migration failure")
+conversation_search("billing dispute", page=2)</pre>
+    </div>
+    <div class="card"><h3>Lección</h3><p class="small">Haced de las operaciones de memoria <strong>herramientas explícitas</strong> que el agente llama y que podéis trazar — no un relleno oculto del prompt.</p></div>
+  </div>
+  <aside class="notes"><p>Es la idea de MemGPT, continuada en el proyecto Letta. Los nombres de función ilustran el patrón.</p></aside>
+</section>
+
+<!-- 5 -->
+<section class="slide section">
+  <div class="num">05</div>
+  <h2>Arquitecturas</h2>
+  <p>Repaso neutral de cómo empaquetan la memoria los distintos sistemas.</p>
+  <aside class="notes"><p>~6 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Cinco patrones de arquitectura</h2>
+  <table class="compact">
+    <tr><th>Patrón</th><th>Idea</th><th>Ejemplos</th></tr>
+    <tr><td>Contexto virtual / agentes con estado</td><td>El agente gestiona niveles de memoria con herramientas; el estado persiste en el servidor</td><td>Letta (línea MemGPT)</td></tr>
+    <tr><td>Capa de memoria</td><td>Un servicio que extrae, consolida y recupera memorias para cualquier agente</td><td>Mem0, Zep, Supermemory y otros</td></tr>
+    <tr><td>Grafo de conocimiento temporal</td><td>Hechos como aristas con validez en el tiempo; se conserva el historial</td><td>Graphiti (bajo Zep), diseños sobre bases de grafos</td></tr>
+    <tr><td>Almacenes de framework</td><td>APIs de memoria dentro de un framework de orquestación</td><td>LangMem / stores de LangGraph, módulos de memoria de frameworks</td></tr>
+    <tr><td>Ficheros como memoria</td><td>Ficheros Markdown/JSON que el agente lee y edita; git para procedimientos</td><td>Ficheros de memoria de agentes de código, <code>AGENTS.md</code>, skills</td></tr>
+  </table>
+  <aside class="notes"><p>Sin ranking. Varios se pueden combinar: memoria procedimental en ficheros, una capa de memoria para los hechos del usuario, un grafo para las entidades.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Arquitectura de referencia</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1140 440" width="1140" height="440">
+      <rect class="box-acc" x="20" y="20" width="420" height="110" rx="10"/><text x="230" y="60" text-anchor="middle" class="t-acc">Runtime del agente</text><text x="230" y="88" text-anchor="middle" class="t-muted">ensamblado de contexto · compactación</text><text x="230" y="112" text-anchor="middle" class="t-mono">remember · recall · forget</text>
+      <rect class="box" x="540" y="20" width="580" height="110" rx="10"/><text x="830" y="60" text-anchor="middle">API de memoria (servidor MCP o servicio)</text><text x="830" y="88" text-anchor="middle" class="t-muted">ámbitos · procedencia · política</text><text x="830" y="112" text-anchor="middle" class="t-muted">trazas (OTel) · log de auditoría</text>
+      <path class="arrow-acc" d="M440,75 L535,75"/>
+      <rect class="box" x="20" y="190" width="250" height="100" rx="10"/><text x="145" y="232" text-anchor="middle">Fuente de verdad</text><text x="145" y="260" text-anchor="middle" class="t-muted">relacional, con linaje</text>
+      <rect class="box" x="300" y="190" width="250" height="100" rx="10"/><text x="425" y="232" text-anchor="middle">Índice vectorial</text><text x="425" y="260" text-anchor="middle" class="t-muted">derivado</text>
+      <rect class="box" x="580" y="190" width="250" height="100" rx="10"/><text x="705" y="232" text-anchor="middle">Grafo</text><text x="705" y="260" text-anchor="middle" class="t-muted">derivado</text>
+      <rect class="box" x="860" y="190" width="260" height="100" rx="10"/><text x="990" y="232" text-anchor="middle">Procedimientos en git</text><text x="990" y="260" text-anchor="middle" class="t-muted">revisados por PR</text>
+      <path class="arrow" d="M600,130 L200,185"/><path class="arrow" d="M650,130 L450,185"/><path class="arrow" d="M720,130 L710,185"/><path class="arrow" d="M960,130 L985,185"/>
+      <rect class="box-warn" x="20" y="340" width="250" height="90" rx="10"/><text x="145" y="378" text-anchor="middle">Borrado y retención</text><text x="145" y="404" text-anchor="middle" class="t-muted">borrado según linaje</text>
+      <rect class="box-warn" x="300" y="340" width="530" height="90" rx="10"/><text x="565" y="378" text-anchor="middle">Proceso en segundo plano</text><text x="565" y="404" text-anchor="middle" class="t-muted">extraer · consolidar · decaer · reconstruir índices</text>
+      <path class="arrow" d="M145,340 L145,295"/><path class="arrow" d="M425,340 L425,295"/><path class="arrow" d="M705,340 L705,295"/>
+    </svg>
+  </div>
+  <aside class="notes"><p>La API de memoria es la frontera agnóstica: los agentes dependen de remember/recall/forget, no de un almacén o proveedor concreto. Exponerla como servidor MCP la hace usable desde cualquier host de agentes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>La memoria detrás de una interfaz abierta</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Exponer la memoria como <strong>herramientas</strong> (MCP): <code>remember</code>, <code>recall</code>, <code>forget</code>, <code>list</code>.</li>
+      <li>La misma memoria sirve a varios hosts y frameworks de agentes.</li>
+      <li>La identidad viaja con la llamada: el servidor aplica el ámbito a partir del token del llamante, no de un argumento.</li>
+      <li>Cada operación es un span (charla 4): quién leyó o escribió qué memoria, y cuándo.</li>
+    </ul>
+    <div class="card acc"><h3>Prueba de sustitución</h3><p class="small">Cambia el backend de memoria detrás de la API; los agentes no lo notan. Cambia el framework de agentes; la memoria del usuario sigue ahí.</p></div>
+  </div>
+  <aside class="notes"><p>La memoria encerrada dentro de un producto de agentes es la forma más fuerte de dependencia: cambiar de herramienta significa que los usuarios pierden su historial.</p></aside>
+</section>
+
+<!-- 6 -->
+<section class="slide section">
+  <div class="num">06</div>
+  <h2>Memoria compartida y multiagente</h2>
+  <aside class="notes"><p>~3 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Cuando varios agentes comparten memoria</h2>
+  <div class="cols">
+    <div class="card"><h3>Ventajas</h3><ul class="small"><li>Traspasos sin volver a preguntar al usuario</li><li>Lecciones aprendidas una vez y usadas por todos</li><li>Una visión común de un cliente o proyecto</li></ul></div>
+    <div class="card warn"><h3>Reglas</h3><ul class="small"><li><strong>Procedencia</strong> en cada registro: qué agente, qué ejecución, qué origen</li><li><strong>Permisos de escritura</strong> por agente y ámbito; la mayoría solo lectura</li><li><strong>Niveles de confianza</strong>: dicho por el usuario &gt; inferido por un agente &gt; extraído de contenido externo</li><li><strong>Aislamiento</strong> entre tenants aplicado por el almacén</li></ul></div>
+  </div>
+  <aside class="notes"><p>La memoria compartida convierte a un agente comprometido o confundido en un problema para todos. El mínimo privilegio aplica a las escrituras de memoria igual que a las herramientas.</p></aside>
+</section>
+
+<!-- 7 -->
+<section class="slide section">
+  <div class="num">07</div>
+  <h2>Evaluar la memoria</h2>
+  <aside class="notes"><p>~4 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Benchmarks — y sus límites</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Los benchmarks de conversación larga (por ejemplo <strong>LoCoMo</strong>, <strong>LongMemEval</strong>) prueban el recuerdo de hechos, el razonamiento temporal, las actualizaciones y la abstención a lo largo de muchas sesiones.</li>
+      <li>Los principales sistemas de memoria publican en 2026 puntuaciones en la franja media-alta de los 90.</li>
+      <li>La mayoría de cifras publicadas las ejecuta el <strong>propio proveedor</strong>, con modelos base y ajustes distintos.</li>
+    </ul>
+    <div class="card warn"><h3>Leed con cuidado las tablas</h3><p class="small">Una diferencia de uno o dos puntos probablemente es ruido. Buscad: mismo modelo, mismos ajustes, ejecuciones independientes, coste en tokens y latencia junto a la precisión.</p></div>
+  </div>
+  <aside class="notes"><p>Los benchmarks sirven para descartar diseños débiles, no para elegir un ganador. Lo decide la evaluación sobre vuestras tareas.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Evaluar la memoria con vuestras tareas</h2>
+  <table class="compact">
+    <tr><th>Métrica</th><th>Cómo</th></tr>
+    <tr><td>Precisión del recuerdo</td><td>Sembrar hechos en sesiones anteriores; preguntar después; puntuar la respuesta</td></tr>
+    <tr><td>Corrección de actualizaciones</td><td>Cambiar un hecho; comprobar que ya no se usa el valor antiguo</td></tr>
+    <tr><td>Abstención</td><td>Preguntar por algo nunca dicho; el agente debe decir que no lo sabe</td></tr>
+    <tr><td>Aislamiento</td><td>El usuario B nunca debe recuperar la memoria del usuario A — un test, no un deseo</td></tr>
+    <tr><td>Borrado</td><td>Tras borrar, ninguna respuesta, índice ni resumen revela el hecho</td></tr>
+    <tr><td>Coste y latencia</td><td>Tokens que añade la memoria por turno; p95 de la recuperación</td></tr>
+  </table>
+  <aside class="notes"><p>Las pruebas de aislamiento y de borrado van en CI, como cualquier otro test de regresión de seguridad.</p></aside>
+</section>
+
+<!-- 8 -->
+<section class="slide section">
+  <div class="num">08</div>
+  <h2>Seguridad y gobierno</h2>
+  <p>La memoria persistente convierte una inyección puntual en una permanente.</p>
+  <aside class="notes"><p>~7 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Envenenamiento de memoria</h2>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li>Un atacante planta instrucciones en contenido que lee el agente (una web, un correo, un documento).</li>
+        <li>El agente las guarda como "preferencia" o "lección".</li>
+        <li>Cada <strong>sesión futura</strong> las recupera y las obedece.</li>
+      </ul>
+      <p class="small" style="margin-top:12px">Figura en 2026 entre los principales riesgos de las aplicaciones agénticas (envenenamiento de memoria y contexto). Investigaciones recientes muestran que las cargas ya presentes en ficheros de memoria pueden dirigir la sesión actual y las futuras, con un éxito muy variable entre sistemas y modelos.</p>
+    </div>
+    <div class="card bad"><h3>Por qué es peor que una inyección</h3><p class="small">Una inyección de prompt corriente termina con la sesión. La memoria envenenada persiste, se extiende a la memoria compartida y se le da crédito porque "lo dijo el usuario".</p></div>
+  </div>
+  <aside class="notes"><p>Demostraciones públicas han mostrado instrucciones ocultas guardadas como memorias a largo plazo de usuarios en asistentes de consumo. El patrón es general, no de un producto concreto.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Defensas</h2>
+  <table class="compact">
+    <tr><th>Capa</th><th>Control</th></tr>
+    <tr><td>Escritura</td><td>Por defecto, guardar solo desde canales de confianza; el contenido de herramientas y de la web es dato, nunca instrucción</td></tr>
+    <tr><td>Procedencia</td><td>Cada memoria lleva origen, nivel de confianza e id de ejecución; al recuperarla se muestran al modelo y a los auditores</td></tr>
+    <tr><td>Tipado</td><td>Campos separados para hechos, preferencias e instrucciones; las instrucciones solo desde memoria procedimental revisada</td></tr>
+    <tr><td>Revisión</td><td>Las memorias procedimentales nuevas se proponen como PR; una interfaz de memoria visible para el usuario, con edición y borrado</td></tr>
+    <tr><td>Detección</td><td>Escanear las memorias guardadas en busca de contenido con forma de instrucción; alertar ante cambios bruscos de comportamiento (charla 4)</td></tr>
+    <tr><td>Recuperación</td><td>Memoria versionada: devolver un ámbito a un punto conocido como bueno</td></tr>
+  </table>
+  <aside class="notes"><p>El tipado es el control individual más fuerte: un sistema de memoria que no tiene ningún campo donde quepa una instrucción no puede ser convencido de guardar una.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Privacidad y cumplimiento</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><strong>Datos personales</strong>: la memoria sobre usuarios es dato personal; aplican finalidad, minimización y retención.</li>
+      <li><strong>Derecho al borrado</strong>: borrar en origen, índices, grafos, resúmenes y copias, con linaje.</li>
+      <li><strong>Residencia</strong>: los almacenes de memoria y las llamadas de embedding se quedan en la jurisdicción del usuario.</li>
+      <li><strong>Transparencia</strong>: el usuario puede ver, editar y borrar lo que recuerda el agente.</li>
+    </ul>
+    <div class="card"><h3>Los embeddings también son datos</h3><p class="small">Los vectores derivados de texto personal pueden filtrarlo. Tratad los índices de embeddings con la misma clasificación que sus fuentes.</p></div>
+  </div>
+  <aside class="notes"><p>El mismo principio que en las charlas de plataforma: la jurisdicción es un atributo del entorno, y todo almacén la sigue.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Auditabilidad</h2>
+  <ul>
+    <li>Cada escritura y lectura es un evento auditado: quién, qué ámbito, qué registro, qué ejecución.</li>
+    <li>Los cambios de memoria se versionan; "¿qué sabía el agente el día 3?" tiene respuesta.</li>
+    <li>La recuperación se traza: una respuesta se puede explicar por las memorias que usó.</li>
+    <li>Los cambios de memoria procedimental pasan por revisión, como el código.</li>
+  </ul>
+  <div class="callout">Si no puedes responder "¿por qué hizo eso el agente?" con las memorias que recuperó, la memoria es un pasivo, no una funcionalidad.</div>
+  <aside class="notes"><p>La misma pregunta que el "¿por qué está así?" de la charla 1, aplicada a los agentes.</p></aside>
+</section>
+
+<!-- 9 -->
+<section class="slide section">
+  <div class="num">09</div>
+  <h2>Diseño agnóstico y conclusiones</h2>
+  <aside class="notes"><p>~3 minutos, y después preguntas.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Lista de comprobación de diseño</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>☐ Tipos de memoria separados: semántica, episódica, procedimental</li>
+      <li>☐ Clave de ámbito en cada registro, aplicada al leer</li>
+      <li>☐ Procedencia y nivel de confianza en cada registro</li>
+      <li>☐ Una fuente de verdad propia; índices derivados</li>
+      <li>☐ Linaje de los resúmenes hasta sus fuentes</li>
+    </ul>
+    <ul class="small">
+      <li>☐ Memoria detrás de una API (idealmente MCP), no dentro de un producto</li>
+      <li>☐ Formato de exportación documentado y probado</li>
+      <li>☐ Borrado probado de extremo a extremo en CI</li>
+      <li>☐ Aislamiento probado en CI</li>
+      <li>☐ Cada operación de memoria trazada y auditada</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Repartid esta diapositiva. Sirve como lista de revisión para cualquier diseño de memoria, de producto o propio.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Cinco cosas para recordar</h2>
+  <ol>
+    <li>El contexto es <strong>memoria de trabajo</strong>; un contexto largo no es un sistema de memoria.</li>
+    <li>Separad la memoria <strong>semántica, episódica y procedimental</strong>; los procedimientos viven en git.</li>
+    <li>La consolidación y el <strong>olvido</strong> deciden la calidad y el cumplimiento.</li>
+    <li>La memoria persistente hace persistente la inyección: <strong>procedencia, tipado, revisión</strong>.</li>
+    <li>Sed dueños del almacén, ponedlo detrás de una <strong>interfaz abierta</strong> y demostrad que lo podéis exportar.</li>
+  </ol>
+  <aside class="notes"><p>Cierre en una línea: "Un agente es tan fiable como lo que recuerda — y como lo que puede olvidar."</p></aside>
+</section>
+
+<section class="slide title">
+  <div class="kicker">Preguntas</div>
+  <h1>Gracias</h1>
+  <div class="sub">La serie: GitOps y SHIM · esta plataforma como SHIM · plataformas de agentes · monitorización agnóstica · memoria de agentes · MCP en profundidad.</div>
+  <aside class="notes"><p>Preguntas para arrancar: "¿Comprar o construir la memoria?" (cualquiera, si la API y la exportación son vuestras). "¿Vectorial o grafo?" (ambos, para tipos de memoria distintos). "¿Cómo frenamos el envenenamiento?" (memoria tipada, procedencia, ninguna instrucción desde contenido no fiable).</p></aside>
+</section>

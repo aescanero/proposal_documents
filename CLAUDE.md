@@ -194,6 +194,8 @@ docs/en/proposals/, docs/es/proposals/   design proposals for concrete deploymen
 schemas/                JSON Schema, GENERATED from registry/
 registry/               SOURCE OF TRUTH for capabilities, traits, zones, labels
 talks/                  one-hour HTML slide decks, English and Spanish (talks/es/); not specification (talks/README.md)
+talks/src/, talks/tools/   slide sources per language, and the engine and scripts that build and check the decks
+.claude/                agents, skills and settings for Claude Code ("Delegation and model cost")
 .github/workflows/
 ```
 
@@ -289,6 +291,28 @@ Settled there, do not reopen:
 **JVM memory has concrete numbers in §8.3, not a footnote.** Three distinct OOMKill paths, all exit 137 with nothing in the application log: a pre-8u372/11.0.16 JVM on a cgroups v2 node reading the *host's* memory; the 25% default with no flag; and `-Xmx` set to the whole limit leaving nothing for the 250–400 MiB of non-heap.
 
 **The frontend has four details, all found on the first deployment, two of which block it outright** (§10): `nginxinc/nginx-unprivileged` against PSS `restricted` and `readOnlyRootFilesystem`; runtime `env.js` instead of a build-time `VITE_API_URL`, which would produce one image per environment and kill promotion; asymmetric `Cache-Control`; and `try_files $uri /index.html`. The last two deploy successfully and are broken anyway — the worse failure mode.
+
+---
+
+## Delegation and model cost
+
+Repetitive work runs in **agents and skills on lower-cost models — Haiku first**. The main session keeps the work that needs judgement. The configuration lives in `.claude/` and is committed, so it holds in every session and for everyone working here.
+
+| Work | Model | Where |
+|---|---|---|
+| Mechanical and repetitive: en/es parity, the pre-commit leak sweep, building and checking the talks, registry and link validation, inventories ("which files cite DX4") | **`haiku`** | agents `bilingual-checker`, `leak-sweeper`, `deck-verifier`, `repo-checker`; reached through the skills `/bilingual-sync`, `/leak-sweep`, `/repo-validate`, `/talk-deck` |
+| Translating prose en ↔ es once one copy is written and approved | `sonnet` | agent `translator` |
+| Design decisions, security review, risk evaluation, planning a change to a regression-prone document, research, and reviewing what an agent returned | main session | skills `/design-change`, `/ship-pr` |
+
+Rules:
+
+- **Delegate by default.** Before running a parity check, a sweep, a build or a search by hand in the main session, use the skill or agent that does it. Haiku is the default for any delegated task that needs no judgement; a more capable model is chosen only when the task needs it, and the reason is the task, not convenience.
+- **Determinism lives in scripts, not in prompts.** A cheap model runs a script and reports; it does not decide what "parity" or "a leak" means. The scripts are `.claude/skills/bilingual-sync/parity.py`, `.claude/skills/leak-sweep/sweep.sh`, `.claude/skills/repo-validate/links.py`, `.github/scripts/check-registry-enums.py`, and `talks/tools/build-all.sh` and `check-all.sh`. Each fails when it evaluated nothing — the same rule as the gates (traps, "A gate that cannot run").
+- **An agent's report is not evidence.** The main session reads the report, checks any finding before acting on it, and looks at screenshots itself: SVG text is not measured by any script.
+- **Agents never commit, push or write to GitHub.** Shipping is `/ship-pr`, run by the main session when the user asks.
+- **The third repetition becomes a skill.** When a process is run by hand a third time, it becomes a script plus a skill here, in the same pull request as the work that needed it.
+- Configuration names models by alias (`haiku`, `sonnet`), which follows the current version; no full model identifier is written in this repository, in commits or in pull requests.
+- The main session compacts at **500,000 tokens** (`autoCompactWindow` in `.claude/settings.json`), and agents at 200,000. A user setting for the model overrides the file: `/autocompact 500000` restores it.
 
 ---
 

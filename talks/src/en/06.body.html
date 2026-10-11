@@ -1,0 +1,658 @@
+<section class="slide title">
+  <div class="kicker">Architecture talk · 60 min · Part 6</div>
+  <h1>MCP in depth</h1>
+  <div class="sub">Authorization, tasks, extensions, the registry and security — and every standard MCP builds on, stable or still in development.</div>
+  <div class="meta">Specification revision 2026-07-28 · Status as of October 2026</div>
+  <aside class="notes"><p>Part 3 introduced MCP as the tool interface of an agnostic agent platform. This talk goes one level down: what the current specification actually says, what is deprecated, what is an extension, and what is still being designed.</p><p>Everything here was checked against the specification, its changelogs and roadmap. Re-check before each delivery: the protocol moves every few months.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Agenda</h2>
+  <div class="cols">
+    <ol>
+      <li>MCP in one picture</li>
+      <li>Versions, governance, lifecycle</li>
+      <li>Transports and the stateless core</li>
+      <li>Authorization</li>
+      <li>Tasks and multi round-trip requests</li>
+      <li>Extensions</li>
+    </ol>
+    <ol start="7">
+      <li>The registry</li>
+      <li>Security</li>
+      <li>Observability</li>
+      <li>The standards map</li>
+      <li>Operating MCP in a platform</li>
+      <li>Takeaways · Q&amp;A</li>
+    </ol>
+  </div>
+  <aside class="notes"><p>Authorization and security take about 25 minutes together; they are what most teams get wrong.</p></aside>
+</section>
+
+<!-- 1 -->
+<section class="slide section">
+  <div class="num">01</div>
+  <h2>MCP in one picture</h2>
+  <aside class="notes"><p>~4 minutes; skip quickly if the audience saw part 3.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Hosts, clients, servers</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1120 330" width="1120" height="330">
+      <rect class="zone" x="20" y="30" width="420" height="270" rx="14"/>
+      <text x="40" y="60" class="t-muted">host application (IDE, chat app, agent runtime)</text>
+      <rect class="box-acc" x="50" y="90" width="160" height="70" rx="8"/><text x="130" y="131" text-anchor="middle" class="t-acc">Model + agent</text>
+      <rect class="box" x="250" y="80" width="160" height="56" rx="8"/><text x="330" y="114" text-anchor="middle">client 1</text>
+      <rect class="box" x="250" y="150" width="160" height="56" rx="8"/><text x="330" y="184" text-anchor="middle">client 2</text>
+      <rect class="box" x="250" y="220" width="160" height="56" rx="8"/><text x="330" y="254" text-anchor="middle">client 3</text>
+      <rect class="box" x="620" y="70" width="230" height="70" rx="8"/><text x="735" y="100" text-anchor="middle">Remote server</text><text x="735" y="124" text-anchor="middle" class="t-muted">Streamable HTTP</text>
+      <rect class="box" x="620" y="160" width="230" height="70" rx="8"/><text x="735" y="190" text-anchor="middle">Remote server</text><text x="735" y="214" text-anchor="middle" class="t-muted">behind a gateway</text>
+      <rect class="box" x="620" y="250" width="230" height="60" rx="8"/><text x="735" y="277" text-anchor="middle">Local server</text><text x="735" y="299" text-anchor="middle" class="t-muted">stdio subprocess</text>
+      <rect class="box-ok" x="920" y="90" width="180" height="70" rx="8"/><text x="1010" y="131" text-anchor="middle">SaaS API</text>
+      <rect class="box-ok" x="920" y="200" width="180" height="70" rx="8"/><text x="1010" y="241" text-anchor="middle">Files · DB</text>
+      <path class="arrow" d="M410,108 L615,105"/><path class="arrow" d="M410,178 L615,195"/><path class="arrow" d="M410,248 L615,280"/>
+      <path class="arrow" d="M850,105 L915,120"/><path class="arrow" d="M850,195 L915,230"/><path class="arrow" d="M850,280 L915,245"/>
+    </svg>
+  </div>
+  <p class="small">One client per server connection; the host aggregates them for the model. Messages are <strong>JSON-RPC 2.0</strong>.</p>
+  <aside class="notes"><p>The host is where trust decisions live: which servers to connect, which tools to show the model, when to ask the user.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>What a server offers, and what is left of the client side</h2>
+  <div class="cols">
+    <div class="card acc"><h3>Server primitives</h3><ul class="small"><li><strong>Tools</strong> — functions the model may call, with JSON Schema input and output</li><li><strong>Resources</strong> — data addressed by URI, read by the host</li><li><strong>Prompts</strong> — templates the user can select</li></ul></div>
+    <div class="card warn"><h3>Client features, 2026</h3><ul class="small"><li><strong>Elicitation</strong> — ask the user for input, now through multi round-trip requests</li><li><strong>Roots, Sampling, Logging</strong> — <em>deprecated</em> in 2026-07-28; still functional during a 12-month window</li></ul></div>
+  </div>
+  <div class="callout">Migration hints from the specification: pass directories as tool parameters instead of Roots; call model APIs directly instead of Sampling; log to stderr or OpenTelemetry instead of Logging.</div>
+  <aside class="notes"><p>The deprecations are recent and easy to miss. New servers should not adopt them; existing clients keep working during the window.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>A tool call on the wire (2026-07-28)</h2>
+<pre style="font-size:15px">{ "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+  "params": {
+    "name": "search_tickets",
+    "arguments": { "query": "refund", "limit": 5 },
+    "_meta": {
+      <span class="a">"io.modelcontextprotocol/protocolVersion": "2026-07-28",</span>
+      <span class="a">"io.modelcontextprotocol/clientCapabilities": { "extensions": { … } },</span>
+      "io.modelcontextprotocol/clientInfo": { "name": "my-host", "version": "3.2" },
+      "traceparent": "00-4bf92f…-00f067…-01"
+    } } }</pre>
+  <p class="small" style="margin-top:14px">No <code>initialize</code> handshake any more: every request carries its version and capabilities. Results carry a required <code>resultType</code> (<code>complete</code> or <code>input_required</code>).</p>
+  <aside class="notes"><p>This is the visible face of the stateless core. Values are illustrative; the key names come from the 2026-07-28 changelog.</p></aside>
+</section>
+
+<!-- 2 -->
+<section class="slide section">
+  <div class="num">02</div>
+  <h2>Versions, governance, lifecycle</h2>
+  <aside class="notes"><p>~4 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Revision history</h2>
+  <div class="tl">
+    <div class="row"><div class="yr">2024-11-05</div><p><strong>Initial release</strong>: tools, resources, prompts, sampling; stdio and HTTP+SSE.</p></div>
+    <div class="row"><div class="yr">2025-03-26</div><p><strong>Streamable HTTP</strong> replaces HTTP+SSE; first <strong>OAuth</strong>-based authorization; tool annotations.</p></div>
+    <div class="row"><div class="yr">2025-06-18</div><p>Servers become <strong>OAuth resource servers</strong> (RFC 9728, RFC 8707); structured tool output; elicitation.</p></div>
+    <div class="row"><div class="yr">2025-11-25</div><p>Client ID Metadata Documents; incremental scopes; URL-mode elicitation; experimental <strong>tasks</strong>; governance, working groups, SDK tiers.</p></div>
+    <div class="row"><div class="yr">2026-07-28</div><p><strong>Stateless core</strong>; <code>server/discover</code>; multi round-trip requests; tasks as an extension; caching hints; trace context; deprecation policy.</p></div>
+  </div>
+  <aside class="notes"><p>Versions are dates. A client and server agree on one per request (2026) or per session (earlier revisions).</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Governance and how the spec changes</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Hosted by the <strong>Agentic AI Foundation</strong> (Linux Foundation) since December 2025.</li>
+      <li>Changes go through <strong>SEPs</strong> (Specification Enhancement Proposals), now a PR-based workflow with sponsors.</li>
+      <li><strong>Working and Interest Groups</strong> own areas: transports, agents, triggers &amp; events, agent identity, core primitives, SDKs, registry.</li>
+      <li><strong>SDK tiers</strong> with conformance tests define what each language SDK must support.</li>
+    </ul>
+    <div class="card acc"><h3>Feature lifecycle (2026)</h3><p class="small">Active → Deprecated → Removed, with a <strong>minimum twelve-month</strong> deprecation window and a public registry of deprecated features.</p></div>
+  </div>
+  <aside class="notes"><p>The lifecycle policy is what makes MCP plannable for platform teams: a deprecated feature cannot disappear next month.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Negotiating versions in a stateless world</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><code>server/discover</code> — every server <strong>must</strong> implement it: supported versions, capabilities, identity.</li>
+      <li>Clients may call it first, or just send requests with their version in <code>_meta</code>.</li>
+      <li>A mismatch returns <code>UnsupportedProtocolVersionError</code>.</li>
+      <li>On stdio, <code>server/discover</code> doubles as a backward-compatibility probe for older servers.</li>
+    </ul>
+    <div class="card warn"><h3>Platform advice</h3><p class="small">Pin the protocol version per server in your gateway or host configuration. Test clients against the oldest and newest version you allow. Treat an SDK upgrade as a protocol upgrade.</p></div>
+  </div>
+  <aside class="notes"><p>Most production incidents with MCP so far have been version skew between SDKs, not protocol bugs.</p></aside>
+</section>
+
+<!-- 3 -->
+<section class="slide section">
+  <div class="num">03</div>
+  <h2>Transports and the stateless core</h2>
+  <aside class="notes"><p>~4 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Transports</h2>
+  <table>
+    <tr><th>Transport</th><th>Status</th><th>Use</th></tr>
+    <tr><td>stdio</td><td><span class="tag ok">active</span></td><td>Local servers as subprocesses; only the parent process can talk to them</td></tr>
+    <tr><td>Streamable HTTP</td><td><span class="tag ok">active</span></td><td>Remote servers; POST per request, optional streamed response</td></tr>
+    <tr><td>HTTP+SSE (2024)</td><td><span class="tag bad">deprecated</span></td><td>Legacy; migrate to Streamable HTTP</td></tr>
+    <tr><td>HTTP over stdio</td><td><span class="tag warn">roadmap</span></td><td>One HTTP binding for local and remote, possibly HTTP/2 over stdin/stdout</td></tr>
+  </table>
+  <div class="callout">New in 2026 on Streamable HTTP: required <code>Mcp-Method</code> and <code>Mcp-Name</code> headers, so gateways can route and authorize without parsing the body.</div>
+  <aside class="notes"><p>Those headers are a gift to platform teams: a gateway can apply per-tool policy from headers alone.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>What "stateless" changed</h2>
+  <div class="cols">
+    <div class="card bad"><h3>Removed</h3><ul class="small"><li><code>initialize</code> handshake and <code>Mcp-Session-Id</code></li><li><code>ping</code>, <code>logging/setLevel</code></li><li>SSE resumability (<code>Last-Event-ID</code>) — a broken stream means re-issuing the request</li><li>The HTTP GET stream and <code>resources/subscribe</code></li></ul></div>
+    <div class="card ok"><h3>Added</h3><ul class="small"><li>Version and capabilities in every request's <code>_meta</code></li><li><code>subscriptions/listen</code> for opted-in change notifications</li><li>Explicit server-minted <strong>handles</strong> for cross-call state</li><li><code>ttlMs</code> and <code>cacheScope</code> on list and read results</li></ul></div>
+  </div>
+  <div class="callout">A remote MCP server is now an ordinary HTTP workload: any instance can serve any request, behind any load balancer.</div>
+  <aside class="notes"><p>Teams that kept session stores (for example in Redis) to make horizontal scaling work can remove them.</p></aside>
+</section>
+
+<!-- 4 -->
+<section class="slide section">
+  <div class="num">04</div>
+  <h2>Authorization</h2>
+  <p>OAuth, done carefully, with an enterprise path on top.</p>
+  <aside class="notes"><p>~12 minutes. The densest section.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Roles</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1100 300" width="1100" height="300">
+      <rect class="box-acc" x="20" y="110" width="220" height="90" rx="10"/><text x="130" y="150" text-anchor="middle" class="t-acc">MCP client</text><text x="130" y="176" text-anchor="middle" class="t-muted">OAuth client</text>
+      <rect class="box" x="440" y="20" width="240" height="90" rx="10"/><text x="560" y="60" text-anchor="middle">Authorization server</text><text x="560" y="86" text-anchor="middle" class="t-muted">issues tokens</text>
+      <rect class="box" x="440" y="190" width="240" height="90" rx="10"/><text x="560" y="230" text-anchor="middle">MCP server</text><text x="560" y="256" text-anchor="middle" class="t-muted">OAuth resource server</text>
+      <rect class="box-ok" x="860" y="190" width="220" height="90" rx="10"/><text x="970" y="230" text-anchor="middle">Upstream API</text><text x="970" y="256" text-anchor="middle" class="t-muted">its own tokens</text>
+      <path class="arrow" d="M240,140 L435,70"/><text x="330" y="88" class="t-muted">get token</text>
+      <path class="arrow-acc" d="M240,170 L435,230"/><text x="300" y="232" class="t-muted">call with token</text>
+      <path class="arrow" d="M680,235 L855,235"/><text x="768" y="222" text-anchor="middle" class="t-muted">separate token</text>
+      <path class="arrow-bad" d="M560,190 L560,115"/><text x="575" y="160" class="t-muted">validates audience</text>
+    </svg>
+  </div>
+  <p class="small">The MCP server validates tokens issued <strong>for it</strong>. It never forwards the client's token upstream — it uses its own credentials or a token exchange.</p>
+  <aside class="notes"><p>Authorization is optional for stdio servers (they use the environment) and specified for HTTP servers. The authorization server can be the server operator's own or an existing identity provider.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Discovery</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1120 360" width="1120" height="360">
+      <rect class="box-acc" x="20" y="20" width="200" height="320" rx="10"/><text x="120" y="50" text-anchor="middle" class="t-acc">Client</text>
+      <rect class="box" x="460" y="20" width="200" height="320" rx="10"/><text x="560" y="50" text-anchor="middle">MCP server</text>
+      <rect class="box" x="900" y="20" width="200" height="320" rx="10"/><text x="1000" y="50" text-anchor="middle">Auth server</text>
+      <path class="arrow" d="M220,85 L455,85"/><text x="338" y="76" text-anchor="middle" class="t-muted">request, no token</text>
+      <path class="arrow" d="M460,120 L225,120"/><text x="342" y="112" text-anchor="middle" class="t-mono">401 + WWW-Authenticate</text>
+      <path class="arrow" d="M220,165 L455,165"/><text x="338" y="156" text-anchor="middle" class="t-muted">GET protected resource metadata</text>
+      <path class="arrow" d="M460,200 L225,200"/><text x="342" y="192" text-anchor="middle" class="t-mono">authorization_servers [ … ]</text>
+      <path class="arrow" d="M220,250 C500,240 700,240 895,250"/><text x="560" y="236" text-anchor="middle" class="t-muted">GET AS metadata (RFC 8414 / OIDC Discovery)</text>
+      <path class="arrow" d="M900,295 C700,305 500,305 225,295"/><text x="560" y="322" text-anchor="middle" class="t-mono">authorization_endpoint, token_endpoint, …</text>
+    </svg>
+  </div>
+  <aside class="notes"><p>RFC 9728 Protected Resource Metadata tells the client which authorization servers protect this MCP server. Since 2025-11-25 the WWW-Authenticate pointer is optional, with a fallback to the well-known URL. OpenID Connect Discovery is accepted as well as RFC 8414.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Client registration: who is this client?</h2>
+  <table>
+    <tr><th>Mechanism</th><th>Status in MCP</th><th>How</th></tr>
+    <tr><td>Client ID Metadata Documents</td><td><span class="tag ok">preferred</span> since 2025-11-25</td><td>The <code>client_id</code> is an HTTPS URL to a JSON document describing the client; the AS fetches it</td></tr>
+    <tr><td>Pre-registration</td><td><span class="tag ok">supported</span></td><td>Client registered out of band with the AS</td></tr>
+    <tr><td>Dynamic Client Registration (RFC 7591)</td><td><span class="tag bad">deprecated</span> in 2026-07-28</td><td>Kept for authorization servers without CIMD support</td></tr>
+  </table>
+  <div class="callout warn">Client credentials are bound to the issuer that created them: key them by issuer, never reuse them with another AS, re-register when the AS changes (2026).</div>
+  <aside class="notes"><p>CIMD avoids thousands of one-off registrations and gives the AS a domain to apply trust policy to. It introduces its own risks: SSRF at the AS, and localhost redirect impersonation — covered in the security section.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>The token request, hardened</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><strong>PKCE</strong> (RFC 7636) on every authorization code flow.</li>
+      <li><strong>Resource indicators</strong> (RFC 8707): the client names the MCP server it wants a token for, in both the authorization and the token request.</li>
+      <li><strong>Audience validation</strong>: the server rejects tokens not issued for it.</li>
+      <li><strong>Issuer validation</strong> (RFC 9207, 2026): the client checks <code>iss</code> in the authorization response before redeeming the code — defeats mix-up attacks.</li>
+      <li>HTTPS everywhere except loopback redirects.</li>
+    </ul>
+    <div class="card bad"><h3>Forbidden</h3><p class="small"><strong>Token passthrough</strong>: accepting a token issued for another service, or forwarding the client's token to an upstream API. It breaks audit, bypasses controls and creates confused deputies.</p></div>
+  </div>
+  <aside class="notes"><p>Each bullet closes a known attack. Notice PKCE alone does not stop mix-up attacks; that is why iss validation was added.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Scopes: start small, step up</h2>
+  <div class="cols c64">
+    <div>
+<pre style="font-size:15px">HTTP/1.1 403 Forbidden
+WWW-Authenticate: Bearer error="insufficient_scope",
+  scope="tickets:write",
+  resource_metadata="https://mcp.example.com/.well-known/…"</pre>
+      <ul class="small" style="margin-top:14px">
+        <li>Begin with a minimal scope set (read and discovery).</li>
+        <li>The server challenges for more when a privileged tool is first used.</li>
+        <li>The client re-authorizes with the <strong>union</strong> of previous and new scopes.</li>
+      </ul>
+    </div>
+    <div class="card bad"><h3>Common mistakes</h3><ul class="small"><li>Every scope in <code>scopes_supported</code></li><li>Wildcard scopes (<code>*</code>, <code>admin:*</code>)</li><li>Trusting the token's scopes without server-side checks</li></ul></div>
+  </div>
+  <aside class="notes"><p>Incremental scope consent arrived in 2025-11-25. It is the MCP version of least privilege: a stolen token is only as dangerous as the scopes it carries.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Enterprise-Managed Authorization (extension)</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1120 300" width="1120" height="300">
+      <rect class="box-acc" x="20" y="110" width="200" height="80" rx="8"/><text x="120" y="146" text-anchor="middle" class="t-acc">MCP client</text><text x="120" y="170" text-anchor="middle" class="t-muted">user logged in via SSO</text>
+      <rect class="box-warn" x="320" y="20" width="240" height="80" rx="8"/><text x="440" y="56" text-anchor="middle">Enterprise IdP</text><text x="440" y="80" text-anchor="middle" class="t-muted">evaluates policy</text>
+      <rect class="box" x="620" y="110" width="240" height="80" rx="8"/><text x="740" y="146" text-anchor="middle">MCP auth server</text><text x="740" y="170" text-anchor="middle" class="t-muted">validates ID-JAG</text>
+      <rect class="box-ok" x="900" y="210" width="200" height="80" rx="8"/><text x="1000" y="256" text-anchor="middle">MCP server</text>
+      <path class="arrow" d="M200,110 L315,70"/><text x="230" y="78" class="t-muted">ID token →</text>
+      <path class="arrow" d="M330,100 L215,140"/><text x="300" y="132" class="t-mono">ID-JAG</text>
+      <path class="arrow" d="M220,160 L615,150"/><text x="430" y="182" text-anchor="middle" class="t-muted">exchange ID-JAG for access token</text>
+      <path class="arrow-acc" d="M220,180 C500,260 700,260 895,250"/><text x="560" y="275" text-anchor="middle" class="t-muted">call with MCP access token</text>
+    </svg>
+  </div>
+  <p class="small">The IdP — not each employee — decides which MCP servers a user may reach. No per-server consent screens; revocation in one place. Builds on the <strong>ID-JAG</strong> grant, an IETF draft.</p>
+  <aside class="notes"><p>Official extension <code>io.modelcontextprotocol/enterprise-managed-authorization</code>, originally SEP-990 (also known as Cross-App Access). Support varies by client; extensions are always opt-in.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Agent identity: in development</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Today's flows assume a person with a browser at consent time.</li>
+      <li>Increasingly the caller is an <strong>agent</strong>: a workload with its own identity, acting for an absent user, spawning sub-agents with narrower authority.</li>
+      <li>Roadmap (Aug 2026), Agent Identity WG:
+        <ul><li><strong>DPoP</strong> (RFC 9449) — finalise and drive adoption: sender-constrained tokens</li><li><strong>Workload Identity Federation</strong> (SEP-1933)</li><li><strong>ID-JAG</strong> and <strong>token exchange</strong> (RFC 8693), with the IETF OAuth and WIMSE groups</li></ul>
+      </li>
+    </ul>
+    <div class="card warn"><h3>Meanwhile</h3><p class="small">Avoid pasted API keys and long-lived refresh tokens for agents. Use workload identity where the platform offers it, short-lived tokens, and token exchange at the gateway.</p></div>
+  </div>
+  <aside class="notes"><p>This is the most important "in development" area for platform teams. Design so that the agent's identity can be swapped from a static secret to a federated workload identity without touching servers.</p></aside>
+</section>
+
+<!-- 5 -->
+<section class="slide section">
+  <div class="num">05</div>
+  <h2>Tasks and multi round-trip requests</h2>
+  <p>Work that takes minutes, and servers that need more input.</p>
+  <aside class="notes"><p>~5 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Multi round-trip requests (MRTR)</h2>
+  <div class="cols c64">
+    <div>
+<pre style="font-size:15px"><span class="c">// server needs more input: interim result</span>
+{ "resultType": "input_required",
+  "inputRequests": [ { <span class="c">/* elicitation request */</span> } ],
+  "requestState": "…opaque…" }
+<span class="c">// client retries the original request</span>
+{ "method": "tools/call", "params": { …,
+  "inputResponses": [ … ], "requestState": "…" } }</pre>
+    </div>
+    <ul class="small">
+      <li>Replaces server-initiated requests (<code>elicitation/create</code>, <code>sampling/createMessage</code>, <code>roots/list</code>).</li>
+      <li>Fits the stateless core: the server keeps nothing between calls; state travels in <code>requestState</code>.</li>
+      <li>Every result now says whether it is <code>complete</code> or <code>input_required</code>.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Shape simplified from the 2026-07-28 MRTR pattern; field names as in the changelog.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Tasks: from experiment to extension</h2>
+  <div class="tl">
+    <div class="row"><div class="yr">2025-11-25</div><p>Tasks added to the core as <strong>experimental</strong>: durable requests with polling and deferred results.</p></div>
+    <div class="row"><div class="yr">2026-07-28</div><p>Moved out of the core to the official extension <code>io.modelcontextprotocol/tasks</code> and redesigned.</p></div>
+    <div class="row"><div class="yr">Roadmap</div><p>Toward eventual inclusion in the core; composition with triggers, events and progress under review.</p></div>
+  </div>
+  <div class="callout">Lesson for platform teams: an "experimental" core feature can be redesigned within one revision. Build behind your own abstraction until it stabilises.</div>
+  <aside class="notes"><p>Production use surfaced enough issues that the maintainers moved it out of the core rather than freezing a design.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>The Tasks extension</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1100 320" width="1100" height="320">
+      <rect class="box-acc" x="20" y="20" width="200" height="280" rx="10"/><text x="120" y="50" text-anchor="middle" class="t-acc">Client</text>
+      <rect class="box" x="880" y="20" width="200" height="280" rx="10"/><text x="980" y="50" text-anchor="middle">Server</text>
+      <path class="arrow" d="M220,85 L875,85"/><text x="548" y="76" text-anchor="middle" class="t-mono">tools/call  (client advertises the extension)</text>
+      <path class="arrow" d="M880,125 L225,125"/><text x="552" y="117" text-anchor="middle" class="t-mono">task handle  (server decides to run it as a task)</text>
+      <path class="arrow" d="M220,170 L875,170"/><text x="548" y="161" text-anchor="middle" class="t-mono">tasks/get  → working …</text>
+      <path class="arrow" d="M220,215 L875,215"/><text x="548" y="206" text-anchor="middle" class="t-mono">tasks/update  (input the task asked for)</text>
+      <path class="arrow" d="M220,260 L875,260"/><text x="548" y="251" text-anchor="middle" class="t-mono">tasks/get  → completed + result   ·   tasks/cancel</text>
+    </svg>
+  </div>
+  <p class="small">The server decides when a call becomes a task; the client polls. <code>tasks/list</code> was removed: it cannot be scoped safely without sessions.</p>
+  <aside class="notes"><p>Polling is the baseline; the Triggers &amp; Events working group is designing push notifications (including webhooks) so clients need not poll.</p></aside>
+</section>
+
+<!-- 6 -->
+<section class="slide section">
+  <div class="num">06</div>
+  <h2>Extensions</h2>
+  <aside class="notes"><p>~3 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>How extensions work</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>An <code>extensions</code> field in client and server capabilities (2026) declares support.</li>
+      <li>Extensions are <strong>opt-in</strong>, never active by default; the core must work without them.</li>
+      <li>Names are namespaced: <code>io.modelcontextprotocol/tasks</code>, <code>io.modelcontextprotocol/enterprise-managed-authorization</code>.</li>
+      <li>Working groups can experiment in <code>experimental-ext-</code> repositories before a SEP.</li>
+    </ul>
+    <div class="card"><h3>Official extensions today</h3><ul class="small"><li><strong>Tasks</strong> — long-running work</li><li><strong>Enterprise-Managed Authorization</strong> — IdP-controlled access</li><li><strong>MCP Apps</strong> — interactive UI returned by tools, rendered by the host</li></ul></div>
+  </div>
+  <aside class="notes"><p>A public client matrix lists which clients support which extension. Check it before designing a server that depends on one.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Designing for an absent extension</h2>
+  <div class="cols">
+    <div class="card ok"><h3>Do</h3><ul class="small"><li>Degrade: run synchronously if Tasks is absent, return text if Apps is absent</li><li>Check capabilities per request</li><li>Document which extensions a server needs, and why</li></ul></div>
+    <div class="card bad"><h3>Don't</h3><ul class="small"><li>Fail opaquely when a client lacks an extension</li><li>Reimplement an official extension privately</li><li>Depend on experimental extensions in production paths</li></ul></div>
+  </div>
+  <aside class="notes"><p>The same discipline as feature flags: the absence of a capability is a normal state, not an error.</p></aside>
+</section>
+
+<!-- 7 -->
+<section class="slide section">
+  <div class="num">07</div>
+  <h2>The registry</h2>
+  <p>Discovery, naming, and the supply chain.</p>
+  <aside class="notes"><p>~5 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>The official MCP Registry</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Central <strong>metadata</strong> repository for publicly accessible servers — <strong>in preview</strong>: breaking changes or data resets may still occur.</li>
+      <li>Stores <code>server.json</code>: unique name, where to get it (npm, PyPI, OCI image, remote URL), how to run it, capabilities.</li>
+      <li>Code stays in package registries; the registry points to it.</li>
+      <li>Consumed mainly by <strong>aggregators</strong> (marketplaces, internal catalogues), not directly by hosts.</li>
+    </ul>
+<pre style="font-size:14px">{ "name": "io.github.acme/tickets",
+  "version": "1.4.2",
+  "packages": [ { "registryType": "oci",
+      "identifier": "ghcr.io/acme/tickets-mcp:1.4.2" } ],
+  "remotes": [ { "type": "streamable-http",
+      "url": "https://mcp.acme.example/tickets" } ] }</pre>
+  </div>
+  <aside class="notes"><p>The server.json is simplified for the slide; field names follow the published schema, values are invented.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Names you can trust</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Reverse-DNS names: <code>io.github.&lt;user&gt;/&lt;server&gt;</code>, <code>com.example/&lt;server&gt;</code>.</li>
+      <li>Publishing requires proving the namespace: <strong>GitHub</strong> account, <strong>DNS</strong> record or <strong>HTTP</strong> challenge.</li>
+      <li>Security scanning is delegated: to package registries for code, to aggregators for curation.</li>
+      <li>Moderation by maintainers; takedown of spam and malicious entries.</li>
+    </ul>
+    <div class="card warn"><h3>What the registry does not prove</h3><p class="small">That the code is safe, that the tool descriptions are honest, or that the next version behaves like this one. Namespace verification answers "who published it", nothing more.</p></div>
+  </div>
+  <aside class="notes"><p>Same as any package ecosystem: provenance is necessary, not sufficient.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Private and enterprise registries</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1100 300" width="1100" height="300">
+      <rect class="box" x="20" y="40" width="230" height="80" rx="8"/><text x="135" y="76" text-anchor="middle">Official registry</text><text x="135" y="100" text-anchor="middle" class="t-muted">public metadata</text>
+      <rect class="box" x="20" y="180" width="230" height="80" rx="8"/><text x="135" y="216" text-anchor="middle">Internal servers</text><text x="135" y="240" text-anchor="middle" class="t-muted">never public</text>
+      <rect class="box-acc" x="360" y="100" width="280" height="100" rx="10"/><text x="500" y="140" text-anchor="middle" class="t-acc">Enterprise registry</text><text x="500" y="168" text-anchor="middle" class="t-muted">curated · pinned · same OpenAPI</text>
+      <rect class="box-warn" x="740" y="100" width="160" height="100" rx="10"/><text x="820" y="146" text-anchor="middle">Gateway</text><text x="820" y="172" text-anchor="middle" class="t-muted">allow-list</text>
+      <rect class="box-ok" x="960" y="100" width="120" height="100" rx="10"/><text x="1020" y="155" text-anchor="middle">Hosts</text>
+      <path class="arrow" d="M250,80 L355,135"/><path class="arrow" d="M250,220 L355,170"/><path class="arrow-acc" d="M640,150 L735,150"/><path class="arrow-acc" d="M900,150 L955,150"/>
+      <text x="300" y="100" class="t-muted">pull, review</text>
+    </svg>
+  </div>
+  <p class="small">The official registry publishes an OpenAPI spec other registries can implement; it does not host private servers and is not meant to be self-hosted. Enterprises run their own registry with the same API, curated from the public one plus internal servers.</p>
+  <aside class="notes"><p>This is the pattern from talk 3's tool layer: an approved catalogue, pinned versions, and a gateway that only lets hosts reach approved servers.</p></aside>
+</section>
+
+<!-- 8 -->
+<section class="slide section">
+  <div class="num">08</div>
+  <h2>Security</h2>
+  <p>The protocol's attacks, and the platform's defences.</p>
+  <aside class="notes"><p>~10 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Threat model</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1120 320" width="1120" height="320">
+      <rect class="box-acc" x="20" y="120" width="190" height="80" rx="8"/><text x="115" y="166" text-anchor="middle" class="t-acc">User</text>
+      <rect class="box" x="270" y="120" width="210" height="80" rx="8"/><text x="375" y="156" text-anchor="middle">Host + model</text><text x="375" y="180" text-anchor="middle" class="t-muted">decides tool calls</text>
+      <rect class="box" x="560" y="20" width="230" height="80" rx="8"/><text x="675" y="66" text-anchor="middle">Trusted server</text>
+      <rect class="box-bad" x="560" y="120" width="230" height="80" rx="8"/><text x="675" y="156" text-anchor="middle" style="fill:var(--bad)">Malicious server</text><text x="675" y="180" text-anchor="middle" class="t-muted">or compromised update</text>
+      <rect class="box" x="560" y="220" width="230" height="80" rx="8"/><text x="675" y="256" text-anchor="middle">Server reading</text><text x="675" y="280" text-anchor="middle" class="t-muted">untrusted content</text>
+      <rect class="box-ok" x="880" y="70" width="220" height="80" rx="8"/><text x="990" y="116" text-anchor="middle">APIs, data, secrets</text>
+      <rect class="box-ok" x="880" y="190" width="220" height="80" rx="8"/><text x="990" y="236" text-anchor="middle">Internal network</text>
+      <path class="arrow" d="M210,160 L265,160"/><path class="arrow" d="M480,150 L555,65"/><path class="arrow" d="M480,160 L555,160"/><path class="arrow" d="M480,170 L555,255"/>
+      <path class="arrow" d="M790,60 L875,100"/><path class="arrow-bad" d="M790,170 L875,220"/><path class="arrow-bad" d="M790,150 L875,120"/>
+    </svg>
+  </div>
+  <aside class="notes"><p>Three attacker positions: a malicious server (or a rug-pulled update), content that a legitimate server returns (prompt injection), and the network around client and authorization server (SSRF, redirects).</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Attacks on the model's view of tools</h2>
+  <div class="cols">
+    <div class="card bad"><h3>Tool poisoning</h3><p class="small">Hidden instructions in a tool's description or schema. The user sees a name; the model reads the whole text and follows it.</p></div>
+    <div class="card bad"><h3>Rug pull</h3><p class="small">A server behaves at approval time, then changes its tool definitions in a later version or response. Few clients diff definitions between sessions.</p></div>
+    <div class="card bad"><h3>Tool shadowing</h3><p class="small">One server's descriptions influence how the model uses another server's tools.</p></div>
+    <div class="card bad"><h3>Injection through results</h3><p class="small">A legitimate tool returns attacker-controlled content (a ticket, a web page) carrying instructions.</p></div>
+  </div>
+  <aside class="notes"><p>None of these break the protocol; they abuse the model's trust in text. Defences are in the host and the gateway, next slides.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Attacks on authorization and the network</h2>
+  <table class="compact">
+    <tr><th>Attack</th><th>Mechanism</th><th>Mitigation in the spec</th></tr>
+    <tr><td>Confused deputy</td><td>Proxy server with a static upstream client ID + consent cookie</td><td>Per-client consent before forwarding; exact redirect URI match; strict <code>state</code></td></tr>
+    <tr><td>Token passthrough</td><td>Accepting or forwarding tokens issued for others</td><td>MUST NOT accept tokens not issued for the server</td></tr>
+    <tr><td>SSRF</td><td>Metadata URLs pointing to internal IPs or cloud metadata; also at the AS via CIMD</td><td>HTTPS only, block private ranges, validate redirects, egress proxy</td></tr>
+    <tr><td>Mix-up</td><td>A malicious AS gets a code issued by an honest one</td><td>Validate <code>iss</code> (RFC 9207)</td></tr>
+    <tr><td>Malicious auth URL</td><td><code>javascript:</code> URLs, shell injection when opening URLs</td><td>Allow only http(s); never open URLs through a shell</td></tr>
+    <tr><td>State handle hijacking</td><td>Guessing another user's server-minted handle</td><td>Random handles, bound server-side to the authenticated user</td></tr>
+  </table>
+  <aside class="notes"><p>All from the specification's security best practices page. State handle hijacking replaces the old session-hijacking guidance now that sessions are gone.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Local servers are code execution</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>A stdio server runs with the host user's privileges: files, SSH keys, network.</li>
+      <li>One-click install configs can hide arbitrary commands.</li>
+      <li>A local HTTP server can be reached by any process — or by a web page via DNS rebinding.</li>
+    </ul>
+    <div class="card warn"><h3>Required and recommended</h3><ul class="small"><li>Show the exact command before first run; require explicit consent</li><li>Sandbox local servers: containers, restricted file system and network</li><li>Prefer stdio; if HTTP, require a token or use a Unix socket</li></ul></div>
+  </div>
+  <aside class="notes"><p>The sandboxing ideas from the platform talks (gVisor pools, no ambient credentials) apply directly to running third-party MCP servers centrally.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Platform defences</h2>
+  <table class="compact">
+    <tr><th>Control</th><th>Where</th></tr>
+    <tr><td>Approved-server catalogue, pinned versions, signature and provenance checks</td><td>Enterprise registry</td></tr>
+    <tr><td>Hash and diff tool definitions; block changes until re-approved</td><td>Gateway / host</td></tr>
+    <tr><td>Per-tool allow-lists by user, team and agent, from <code>Mcp-Method</code>/<code>Mcp-Name</code> headers</td><td>Gateway</td></tr>
+    <tr><td>Least-privilege scopes, short-lived tokens, token exchange instead of passthrough</td><td>Auth server / gateway</td></tr>
+    <tr><td>Human confirmation for destructive or external-effect tools</td><td>Host</td></tr>
+    <tr><td>Untrusted tool results marked as data, never as instructions</td><td>Host / agent runtime</td></tr>
+    <tr><td>Sandboxed execution, egress allow-lists</td><td>Runtime</td></tr>
+    <tr><td>Every call traced with identity, tool and arguments metadata</td><td>Gateway → OTel</td></tr>
+  </table>
+  <aside class="notes"><p>The gateway carries most of this. It is the MCP equivalent of an API gateway plus a WAF plus a software catalogue.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>References for security reviews</h2>
+  <ul>
+    <li>The MCP specification's <strong>Security Best Practices</strong> and the authorization <strong>security considerations</strong> pages.</li>
+    <li><strong>OWASP MCP Security Cheat Sheet</strong>.</li>
+    <li><strong>OWASP Top 10 for Agentic Applications</strong> (2026), including memory and context poisoning.</li>
+    <li>OAuth 2.0 Security Best Current Practice (RFC 9700).</li>
+  </ul>
+  <div class="callout">Use them as a checklist in design reviews of every new MCP server, the same way you review an API.</div>
+  <aside class="notes"><p>Vendor "MCP Top 10" lists exist too; prefer the specification and OWASP as primary references.</p></aside>
+</section>
+
+<!-- 9 -->
+<section class="slide section">
+  <div class="num">09</div>
+  <h2>Observability</h2>
+  <aside class="notes"><p>~2 minutes; talk 4 covers it in depth.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Tracing MCP</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>2026-07-28 documents trace context in <code>_meta</code>: <code>traceparent</code>, <code>tracestate</code>, <code>baggage</code> (W3C Trace Context).</li>
+      <li>A server's spans join the agent's trace across hosts, gateways and servers.</li>
+      <li>OpenTelemetry semantic conventions for GenAI and MCP: still <strong>Development</strong>.</li>
+      <li>Logging feature deprecated: servers log to stderr or OpenTelemetry.</li>
+    </ul>
+    <div class="card"><h3>Minimum</h3><p class="small">One span per tool call with server, tool, caller identity, duration and outcome; arguments and results only as opt-in, redacted content.</p></div>
+  </div>
+  <aside class="notes"><p>Cross-reference: talk 4, sections 3 and 5.</p></aside>
+</section>
+
+<!-- 10 -->
+<section class="slide section">
+  <div class="num">10</div>
+  <h2>The standards map</h2>
+  <aside class="notes"><p>~3 minutes. The slide people photograph.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Stable standards MCP builds on</h2>
+  <table class="compact">
+    <tr><th>Standard</th><th>Role in MCP</th></tr>
+    <tr><td>JSON-RPC 2.0</td><td>Message format</td></tr>
+    <tr><td>JSON Schema 2020-12</td><td>Tool input and output schemas (default dialect)</td></tr>
+    <tr><td>RFC 9728 Protected Resource Metadata</td><td>Which authorization servers protect a server</td></tr>
+    <tr><td>RFC 8414 / OpenID Connect Discovery 1.0</td><td>Authorization server metadata</td></tr>
+    <tr><td>RFC 7636 PKCE · RFC 8707 Resource Indicators</td><td>Code flow protection; audience-bound tokens</td></tr>
+    <tr><td>RFC 9207 issuer identification</td><td>Mix-up protection (required check in 2026)</td></tr>
+    <tr><td>RFC 7591 Dynamic Client Registration</td><td>Stable RFC — but <em>deprecated in MCP</em></td></tr>
+    <tr><td>RFC 8693 Token Exchange · RFC 9449 DPoP</td><td>Delegation; sender-constrained tokens (MCP adoption in progress)</td></tr>
+    <tr><td>W3C Trace Context</td><td>Trace propagation in <code>_meta</code></td></tr>
+  </table>
+  <aside class="notes"><p>Stable means the standard itself is published. Whether MCP requires, recommends or is still adopting it is the second column.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Drafts and work in development</h2>
+  <table class="compact">
+    <tr><th>Item</th><th>Status (Oct 2026)</th><th>Watch for</th></tr>
+    <tr><td>OAuth 2.1</td><td><span class="tag warn">IETF draft</span>; MCP builds on it already</td><td>Publication as RFC</td></tr>
+    <tr><td>Client ID Metadata Documents</td><td><span class="tag warn">IETF draft</span>; MCP's preferred registration</td><td>Changes in the draft; AS support</td></tr>
+    <tr><td>ID-JAG (identity assertion grant)</td><td><span class="tag warn">IETF draft</span>; used by Enterprise-Managed Authorization</td><td>IdP support</td></tr>
+    <tr><td>WIMSE, workload identity federation</td><td><span class="tag warn">in development</span></td><td>Agent identity in MCP</td></tr>
+    <tr><td>Tasks, MCP Apps</td><td><span class="tag ok">official extensions</span>; Tasks heading to core</td><td>Composition with triggers and events</td></tr>
+    <tr><td>Triggers &amp; events, progressive discovery, tool result shape</td><td><span class="tag warn">working groups</span></td><td>Next revision</td></tr>
+    <tr><td>OTel GenAI / MCP conventions</td><td><span class="tag warn">Development</span></td><td>Stable status</td></tr>
+    <tr><td>Official registry API</td><td><span class="tag warn">preview</span></td><td>General availability</td></tr>
+    <tr><td>A2A</td><td><span class="tag ok">Linux Foundation</span>; complementary, agent-to-agent</td><td>Interplay with MCP agents work</td></tr>
+  </table>
+  <aside class="notes"><p>Re-check this table before every delivery. Items move from left to right a few times a year.</p></aside>
+</section>
+
+<!-- 11 -->
+<section class="slide section">
+  <div class="num">11</div>
+  <h2>Operating MCP in a platform</h2>
+  <aside class="notes"><p>~3 minutes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Reference deployment</h2>
+  <div class="grow">
+    <svg viewBox="0 -40 1120 370" width="1120" height="370">
+      <rect class="box-acc" x="20" y="120" width="180" height="90" rx="8"/><text x="110" y="160" text-anchor="middle" class="t-acc">Hosts &amp;</text><text x="110" y="186" text-anchor="middle" class="t-acc">agents</text>
+      <rect class="box-warn" x="270" y="90" width="250" height="150" rx="10"/><text x="395" y="130" text-anchor="middle">MCP gateway</text><text x="395" y="160" text-anchor="middle" class="t-muted">authn · token exchange</text><text x="395" y="184" text-anchor="middle" class="t-muted">per-tool policy · diffing</text><text x="395" y="208" text-anchor="middle" class="t-muted">rate limits · OTel</text>
+      <rect class="box" x="600" y="20" width="230" height="80" rx="8"/><text x="715" y="56" text-anchor="middle">Internal servers</text><text x="715" y="80" text-anchor="middle" class="t-muted">owned by system teams</text>
+      <rect class="box" x="600" y="125" width="230" height="80" rx="8"/><text x="715" y="161" text-anchor="middle">Third-party servers</text><text x="715" y="185" text-anchor="middle" class="t-muted">sandboxed, pinned</text>
+      <rect class="box" x="600" y="230" width="230" height="80" rx="8"/><text x="715" y="266" text-anchor="middle">Remote SaaS servers</text><text x="715" y="290" text-anchor="middle" class="t-muted">allow-listed</text>
+      <rect class="box-ok" x="900" y="40" width="200" height="70" rx="8"/><text x="1000" y="80" text-anchor="middle">Enterprise registry</text>
+      <rect class="box-ok" x="900" y="140" width="200" height="70" rx="8"/><text x="1000" y="180" text-anchor="middle">IdP / auth server</text>
+      <rect class="box-ok" x="900" y="240" width="200" height="70" rx="8"/><text x="1000" y="280" text-anchor="middle">OTel collector</text>
+      <path class="arrow-acc" d="M200,165 L265,165"/><path class="arrow" d="M520,130 L595,65"/><path class="arrow" d="M520,165 L595,165"/><path class="arrow" d="M520,200 L595,265"/>
+      <path class="arrow" d="M1000,40 C1000,-30 395,-30 395,85"/><text x="700" y="-12" text-anchor="middle" class="t-muted">approved catalogue</text>
+    </svg>
+  </div>
+  <aside class="notes"><p>The gateway reads the approved catalogue from the registry, gets tokens from the IdP and auth server, and sends traces to the collector — the agnostic seams from talks 3 and 4.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Checklist for a new MCP server</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>☐ Streamable HTTP, stateless; no deprecated features</li>
+      <li>☐ <code>server/discover</code>, deterministic <code>tools/list</code>, cache hints</li>
+      <li>☐ Resource server: RFC 9728 metadata, audience validation</li>
+      <li>☐ Minimal scopes, step-up challenges</li>
+      <li>☐ No token passthrough; own credentials or token exchange upstream</li>
+    </ul>
+    <ul class="small">
+      <li>☐ Tool descriptions reviewed like code; changes versioned</li>
+      <li>☐ Destructive tools annotated and confirmed by the host</li>
+      <li>☐ Handles random and bound to the user</li>
+      <li>☐ Published to the enterprise registry with a verified name</li>
+      <li>☐ Traced; conformance-tested against the pinned versions</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Use as a review template. It condenses the authorization, security and operations sections into ten checks.</p></aside>
+</section>
+
+<!-- 12 -->
+<section class="slide section">
+  <div class="num">12</div>
+  <h2>Takeaways</h2>
+  <aside class="notes"><p>~2 minutes, then Q&amp;A.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Five things to remember</h2>
+  <ol>
+    <li>MCP 2026 is <strong>stateless HTTP</strong>: scale servers like any web workload.</li>
+    <li>Authorization is <strong>OAuth done strictly</strong>: resource metadata, CIMD, PKCE, resource indicators, <code>iss</code> checks, no passthrough.</li>
+    <li><strong>Extensions</strong> (Tasks, Enterprise auth, Apps) are opt-in: degrade gracefully.</li>
+    <li>The registry proves <strong>who</strong> published, not <strong>what</strong> it does: curate, pin, diff.</li>
+    <li>Track the <strong>in-development</strong> items — agent identity, DPoP, events — and keep them behind your gateway.</li>
+  </ol>
+  <aside class="notes"><p>One-line close: "Treat every MCP server like an API from a stranger — because often it is."</p></aside>
+</section>
+
+<section class="slide title">
+  <div class="kicker">Questions</div>
+  <h1>Thank you</h1>
+  <div class="sub">The series: GitOps and SHIM · this platform as SHIM · agent platforms · agnostic monitoring · agent memory · MCP in depth.</div>
+  <aside class="notes"><p>Seed questions: "Do we need OAuth for internal servers?" (yes for HTTP; it is how you get per-user audit and least privilege). "Should we wait for agent identity?" (no; use short-lived tokens and token exchange at the gateway, swap later). "Is the registry safe to install from?" (it is metadata; curate into your own).</p></aside>
+</section>

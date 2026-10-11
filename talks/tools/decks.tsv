@@ -1,0 +1,7 @@
+# nn	file	accent	accent-soft	title-en	title-es
+01	01-gitops-and-shim	#6cb4ff	rgba(108,180,255,.18)	GitOps and SHIM	GitOps y SHIM
+02	02-platform-as-shim	#4cc38a	rgba(76,195,138,.16)	Platform as SHIM	Plataforma como SHIM
+03	03-agent-platforms-evolution	#c792ea	rgba(199,146,234,.16)	Agent Platforms Evolution	Evolución de las plataformas de agentes
+04	04-agent-monitoring	#f0b84a	rgba(240,184,74,.16)	Agent Monitoring	Monitorización de agentes
+05	05-agent-memory	#4fd1c5	rgba(79,209,197,.16)	Agent Memory Models	Modelos de memoria de agentes
+06	06-mcp-in-depth	#ff8a65	rgba(255,138,101,.16)	MCP in Depth	MCP en profundidad
