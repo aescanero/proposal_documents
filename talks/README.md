@@ -25,9 +25,22 @@ One-hour talks as self-contained HTML slide decks. Each file works offline: open
 
 The URL hash is the slide number (`…/01-gitops-and-shim.html#12`), and `?print` opens the print dialog directly. Speaker notes live in each slide's `<aside class="notes">`, with timing hints per section.
 
+**On a tablet or phone**, swipe or tap the right or left third to move; tap the centre for a toolbar (overview, notes in the page, fullscreen where the browser has it, back to the list). The decks need a browser that runs JavaScript: GitHub's file view shows the source, and file previews (iOS Files, Drive) do not run scripts, so there they show every slide stacked instead. Open them from a published copy or any web server; after a change, republish it (the `/talk-deck` skill).
+
 ## Editing
 
-Each deck carries its own copy of the slide engine (CSS and JS) inline, so it can be sent as a single file. Slides are `<section class="slide">` elements. Diagrams are inline SVG that use the theme's CSS variables. A change to the engine is made in every deck, in both languages. The Spanish decks translate the prose, notes and diagram labels; code, identifiers and file names stay in English.
+Each deck carries its own copy of the slide engine (CSS and JS) inline, so it can be sent as a single file. The built decks are generated: edit the sources and rebuild, never the HTML.
+
+| Path | What |
+|---|---|
+| `src/en/NN.body.html`, `src/es/NN.body.html` | slide sources: `<section class="slide">` elements with an `<aside class="notes">`; diagrams are inline SVG that use the theme's CSS variables |
+| `tools/engine.css`, `tools/engine.js` | the engine shared by every deck |
+| `tools/decks.tsv` | number, file name, accent colours and title per language |
+| `tools/build-all.sh [NN …]` | rebuilds decks in both languages; with no source change the output is byte-identical |
+| `tools/check-all.sh [shotdir]` | headless-browser check of every deck: page errors, overflow, notes, en/es slide counts, touch navigation on a tablet viewport, and every slide visible without JavaScript |
+| `tools/check.js`, `tools/montage.js` | screenshots of chosen slides, and a 2×2 montage for review; SVG text is checked only by eye |
+
+The Spanish decks translate the prose, notes and diagram labels; code, identifiers and file names stay in English. The `/talk-deck` skill describes the whole workflow.
 
 Talks 3–6 record the state of the field in October 2026. Re-check their protocol, standard-status and benchmark slides before each delivery.
 
@@ -46,4 +59,4 @@ Charlas de una hora como presentaciones HTML autocontenidas. Cada fichero funcio
 | 5 | [`es/05-agent-memory.html`](es/05-agent-memory.html) | 41 | Modelos de memoria de agentes: memoria semántica, episódica y procedimental, sustratos, escribir/leer/olvidar, arquitecturas, envenenamiento de memoria, privacidad y borrado, diseño agnóstico |
 | 6 | [`es/06-mcp-in-depth.html`](es/06-mcp-in-depth.html) | 50 | MCP en profundidad, revisión 2026-07-28: núcleo sin estado, autorización (metadatos del recurso, CIMD, PKCE, indicadores de recurso, ámbitos incrementales, autorización gestionada por la empresa, identidad de agentes), tasks y peticiones de varias vueltas, extensiones, el registro, seguridad, y un mapa de estándares estables y en desarrollo |
 
-Teclas: `→`/`←` para avanzar y retroceder; `N` abre la ventana del ponente (notas, siguiente diapositiva, cronómetro); `O` muestra la vista general; `F` pasa a pantalla completa; `P` imprime (*Guardar como PDF*: una diapositiva por página). El motor de diapositivas va copiado dentro de cada fichero, así que un cambio en el motor se hace en todas, en los dos idiomas. Las versiones en español traducen el texto, las notas y las etiquetas de los diagramas; el código, los identificadores y los nombres de fichero siguen en inglés. Las charlas 3 a 6 reflejan el estado a octubre de 2026: sus diapositivas de protocolos, estado de estándares y benchmarks se revisan antes de cada exposición.
+En **tablet o móvil**: desliza, o toca el tercio derecho o izquierdo, para avanzar o retroceder; un toque en el centro muestra una barra (vista general, notas dentro de la página, pantalla completa si el navegador la tiene, volver a la lista). Necesitan un navegador que ejecute JavaScript: la vista de ficheros de GitHub muestra el código fuente y las vistas previas de ficheros (Archivos de iOS, Drive) no ejecutan scripts, así que ahí se ven todas las diapositivas seguidas. Se abren desde una copia publicada o cualquier servidor web; tras un cambio se vuelve a publicar (skill `/talk-deck`). Teclas: `→`/`←` para avanzar y retroceder; `N` abre la ventana del ponente (notas, siguiente diapositiva, cronómetro); `O` muestra la vista general; `F` pasa a pantalla completa; `P` imprime (*Guardar como PDF*: una diapositiva por página). El motor de diapositivas va copiado dentro de cada fichero. Las presentaciones construidas se generan: se editan las fuentes (`src/en/`, `src/es/`) y se reconstruye con `tools/build-all.sh`, nunca el HTML; `tools/check-all.sh` comprueba en un navegador todas las presentaciones y que cada versión en español tenga las mismas diapositivas que la inglesa. La skill `/talk-deck` describe el proceso completo. Las versiones en español traducen el texto, las notas y las etiquetas de los diagramas; el código, los identificadores y los nombres de fichero siguen en inglés. Las charlas 3 a 6 reflejan el estado a octubre de 2026: sus diapositivas de protocolos, estado de estándares y benchmarks se revisan antes de cada exposición.

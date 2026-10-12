@@ -1,0 +1,515 @@
+<section class="slide title">
+  <div class="kicker">Charla de arquitectura · 60 min · Parte 4</div>
+  <h1>Monitorización agnóstica de<br>agentes y modelos</h1>
+  <div class="sub">Trazas, métricas, evaluaciones y costes de agentes con LLM — instrumentados una vez con estándares abiertos, enviados a cualquier backend, y útiles aunque cambie el modelo, el framework o el proveedor.</div>
+  <div class="meta">Estado a octubre de 2026 · Los productos son ejemplos, nunca recomendaciones</div>
+  <aside class="notes"><p>Continúa "De los prompts a las plataformas de agentes". La tesis allí: construir sobre interfaces. Aquí la interfaz es la telemetría: OpenTelemetry, OTLP y las convenciones semánticas de GenAI.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Agenda</h2>
+  <div class="cols">
+    <ol>
+      <li>Por qué los agentes son difíciles de observar</li>
+      <li>Las señales</li>
+      <li>OpenTelemetry para GenAI</li>
+      <li>Opciones de instrumentación</li>
+      <li>El collector como costura agnóstica</li>
+    </ol>
+    <ol start="6">
+      <li>Qué medir, y cuándo alertar</li>
+      <li>Calidad en producción</li>
+      <li>Backends y la prueba de sustitución</li>
+      <li>Modelo de madurez · preguntas</li>
+    </ol>
+  </div>
+  <aside class="notes"><p>Las secciones 3 y 5 son el núcleo (~20 min). La 6 y la 7 son lo que los operadores usarán a diario.</p></aside>
+</section>
+
+<!-- 1 -->
+<section class="slide section">
+  <div class="num">01</div>
+  <h2>Por qué los agentes son difíciles de observar</h2>
+  <p>Un 200 OK puede ser una respuesta equivocada que costó tres dólares.</p>
+  <aside class="notes"><p>~5 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>La monitorización clásica supone cosas que los agentes rompen</h2>
+  <table>
+    <tr><th>Supuesto</th><th>Servicio web</th><th>Agente</th></tr>
+    <tr><td>Misma entrada → mismo camino</td><td>Casi siempre</td><td>No: el modelo elige el camino en ejecución</td></tr>
+    <tr><td>Trabajo acotado por petición</td><td>Sí</td><td>No: bucles de 1 a 100 pasos</td></tr>
+    <tr><td>Los errores son excepciones</td><td>Sí</td><td>No: los peores fallos son respuestas plausibles y bien formadas</td></tr>
+    <tr><td>El coste es infraestructura</td><td>Por hora</td><td>Por token, por ejecución, por llamada a herramienta</td></tr>
+    <tr><td>Las dependencias son fijas</td><td>Servicios conocidos</td><td>Herramientas y subagentes elegidos dinámicamente</td></tr>
+  </table>
+  <aside class="notes"><p>Cada fila es un requisito: las trazas deben recoger el camino elegido; las métricas deben incluir tokens y pasos; la calidad debe medirse, no deducirse de los códigos de estado.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Anatomía de una ejecución de agente</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1140 380" width="1140" height="380">
+      <rect class="box-acc" x="20" y="20" width="1100" height="44" rx="6"/><text x="40" y="49" class="t-acc">invoke_agent support-agent</text><text x="1100" y="49" text-anchor="end" class="t-muted">14,2 s · 31k tokens · 0,21 $</text>
+      <rect class="box" x="60" y="78" width="250" height="36" rx="5"/><text x="74" y="102">chat (planificar)</text><text x="300" y="102" text-anchor="end" class="t-muted">2,1 s</text>
+      <rect class="box" x="320" y="128" width="240" height="36" rx="5"/><text x="334" y="152">execute_tool search_kb</text>
+      <rect class="box" x="570" y="128" width="185" height="36" rx="5"/><text x="584" y="152">execute_tool crm</text>
+      <rect class="box-bad" x="765" y="128" width="150" height="36" rx="5"/><text x="779" y="152" style="fill:var(--bad)">reintento · 429</text>
+      <rect class="box" x="815" y="178" width="185" height="36" rx="5"/><text x="829" y="202">chat (responder)</text>
+      <rect class="box" x="570" y="228" width="300" height="36" rx="5"/><text x="584" y="252">invoke_agent billing (A2A)</text>
+      <rect class="box" x="610" y="278" width="200" height="36" rx="5"/><text x="624" y="302">chat (billing)</text>
+      <rect class="box-warn" x="1010" y="178" width="110" height="36" rx="5"/><text x="1024" y="202" style="fill:var(--warn)">guardrail</text>
+      <text x="40" y="350" class="t-muted">Una traza, muchos spans: llamadas al modelo, a herramientas, un subagente en otro proceso, un reintento, un guardarraíl.</text>
+    </svg>
+  </div>
+  <aside class="notes"><p>Traza ilustrativa. Sin ella, solo sabes que la petición tardó 14 segundos. Con ella, sabes que el tiempo se fue en una llamada al CRM limitada por ritmo y en un subagente.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Preguntas que un operador debe responder</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>¿Por qué falló <strong>esta</strong> ejecución, o dio esa respuesta?</li>
+      <li>¿Qué herramienta es lenta, falla o se llama en bucle?</li>
+      <li>¿Cuánto <strong>cuesta</strong> una tarea con éxito, por equipo y por agente?</li>
+      <li>¿Cambió la calidad cuando el proveedor actualizó el modelo?</li>
+    </ul>
+    <ul class="small">
+      <li>¿Algún agente está filtrando datos personales a un modelo o a una herramienta?</li>
+      <li>¿Qué prompts o resultados de herramientas dispararon los guardarraíles?</li>
+      <li>¿Estamos dentro de los límites y presupuestos de cada proveedor?</li>
+      <li>¿Podemos cambiar de backend o de modelo sin perder el historial?</li>
+    </ul>
+  </div>
+  <div class="callout">La última pregunta es la agnóstica, y condiciona todas las demás.</div>
+  <aside class="notes"><p>Que esta lista quede en la memoria de la sala; cada sección posterior responde a alguna.</p></aside>
+</section>
+
+<!-- 2 -->
+<section class="slide section">
+  <div class="num">02</div>
+  <h2>Las señales</h2>
+  <p>Las trazas son la columna vertebral; todo lo demás cuelga de ellas.</p>
+  <aside class="notes"><p>~5 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Cinco señales, cinco preguntas</h2>
+  <table>
+    <tr><th>Señal</th><th>Responde</th><th>Forma típica</th></tr>
+    <tr><td>Trazas</td><td>Qué pasó en esta ejecución, en qué orden, cuánto duró y costó</td><td>Spans con atributos GenAI</td></tr>
+    <tr><td>Métricas</td><td>Cómo se comporta la flota: tasas, latencias, tokens, gasto</td><td>Histogramas y contadores</td></tr>
+    <tr><td>Logs / eventos</td><td>Detalles demasiado grandes o sensibles para un atributo de span</td><td>Eventos estructurados, contenido opcional</td></tr>
+    <tr><td>Evaluaciones</td><td>¿La respuesta era correcta, segura, útil?</td><td>Puntuaciones asociadas a trazas</td></tr>
+    <tr><td>Feedback</td><td>¿Lo pensó así el usuario?</td><td>Pulgares, ediciones, escalados, ligados a la traza</td></tr>
+  </table>
+  <aside class="notes"><p>El id de traza es la clave que une las cinco. Si las evaluaciones y el feedback no se pueden ligar a un id de traza, no se puede depurar una mala puntuación.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Por qué las trazas son la columna vertebral</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>El camino del agente se decide en ejecución: solo una traza lo registra.</li>
+      <li>Las métricas pueden <strong>derivarse</strong> de los spans (tokens, duraciones, tasas de error) en el collector o en el backend.</li>
+      <li>Evaluaciones y feedback se asocian a un id de traza.</li>
+      <li>El trazado distribuido cruza fronteras de proceso: herramientas tras MCP, subagentes tras A2A.</li>
+    </ul>
+    <div class="card acc"><h3>Regla</h3><p>Cada llamada al modelo, a herramienta e invocación de agente es un span. Cada span lleva el id de conversación o sesión. Nada de una ejecución vive solo en una línea de log.</p></div>
+  </div>
+  <aside class="notes"><p>Por eso encaja OpenTelemetry: ya resolvió el trazado distribuido para microservicios; las convenciones GenAI añaden el vocabulario.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>El contenido: la decisión más difícil</h2>
+  <div class="cols">
+    <div class="card ok"><h3>Capturar prompts y salidas</h3><ul class="small"><li>Depurar lo necesita</li><li>La evaluación en línea lo necesita</li><li>Reproducir y construir datasets lo necesita</li></ul></div>
+    <div class="card bad"><h3>Pero</h3><ul class="small"><li>Datos personales y secretos acaban en la telemetría</li><li>Los backends de telemetría tienen controles de acceso más débiles que los almacenes de datos</li><li>Las reglas de residencia también aplican a las trazas</li></ul></div>
+  </div>
+  <div class="callout warn">Por defecto: metadatos siempre, contenido <strong>opcional</strong>, redactado en el collector y guardado en un backend con los mismos controles que los datos que contiene.</div>
+  <aside class="notes"><p>OTel GenAI sigue justo esto: la captura de contenido es opcional. Decidid por entorno: contenido completo en dev, muestreado y redactado en prod.</p></aside>
+</section>
+
+<!-- 3 -->
+<section class="slide section">
+  <div class="num">03</div>
+  <h2>OpenTelemetry para GenAI</h2>
+  <p>El vocabulario que hace portable la telemetría.</p>
+  <aside class="notes"><p>~10 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Lo que aporta OpenTelemetry</h2>
+  <div class="cols c3">
+    <div class="card acc"><h3>API y SDKs</h3><p>Instrumentación neutral respecto al proveedor en todos los lenguajes principales.</p></div>
+    <div class="card acc"><h3>OTLP</h3><p>Un único protocolo para trazas, métricas y logs; lo aceptan casi todos los backends.</p></div>
+    <div class="card acc"><h3>Convenciones semánticas</h3><p>Nombres acordados para atributos y spans — incluido un conjunto GenAI para modelos, agentes y herramientas.</p></div>
+  </div>
+  <div class="callout">Instrumentación, transporte y nombres son estándar. El backend pasa a ser una elección sustituible.</div>
+  <aside class="notes"><p>Además del Collector, en la sección 5: una canalización neutral que recibe, procesa y exporta telemetría.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Tipos de span GenAI</h2>
+  <table>
+    <tr><th>Operación</th><th>Span</th><th>Kind</th><th>Envuelve</th></tr>
+    <tr><td>Inferencia del modelo</td><td><code>chat &lt;model&gt;</code> (también completado de texto, embeddings)</td><td>CLIENT</td><td>Una llamada a la API de un modelo</td></tr>
+    <tr><td>Invocación de agente</td><td><code>invoke_agent &lt;agent&gt;</code></td><td>CLIENT si cruza procesos, INTERNAL dentro del proceso</td><td>Toda la ejecución del agente</td></tr>
+    <tr><td>Creación de agente</td><td><code>create_agent &lt;agent&gt;</code></td><td>CLIENT</td><td>Aprovisionar un agente alojado</td></tr>
+    <tr><td>Ejecución de herramienta</td><td><code>execute_tool &lt;tool&gt;</code></td><td>INTERNAL</td><td>Una llamada a herramienta, incluida una llamada MCP</td></tr>
+  </table>
+  <aside class="notes"><p>Los nombres y kinds han cambiado entre versiones de las convenciones (por ejemplo, la división CLIENT/INTERNAL de invoke_agent). Tratad los nombres exactos como versionados, que es lo que dice la siguiente diapositiva.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Atributos clave</h2>
+  <div class="cols">
+<pre style="font-size:16px">gen_ai.operation.name    = "chat"
+gen_ai.provider.name     = "&lt;provider&gt;"
+gen_ai.request.model     = "&lt;model requested&gt;"
+gen_ai.response.model    = "&lt;model that answered&gt;"
+gen_ai.usage.input_tokens  = 2841
+gen_ai.usage.output_tokens = 312
+gen_ai.response.finish_reasons = ["tool_calls"]
+gen_ai.conversation.id   = "c-7f3…"
+gen_ai.agent.name        = "support-agent"
+gen_ai.tool.name         = "search_kb"</pre>
+    <ul class="small">
+      <li><strong>Modelo pedido frente a modelo que responde</strong>: un alias que pasa a apuntar a una versión nueva se ve aquí primero.</li>
+      <li><strong>Tokens</strong> en cada span de modelo: el coste se calcula, no se estima.</li>
+      <li><strong>Id de conversación</strong>: une las ejecuciones de una sesión.</li>
+      <li>Los nombres de agente y de herramienta hacen triviales los paneles por agente y por herramienta.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Instrumentaciones antiguas usaban gen_ai.system en vez de gen_ai.provider.name — un ejemplo de por qué el collector debe normalizar nombres.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Métricas y contenido</h2>
+  <div class="cols">
+    <div class="card"><h3>Métricas</h3><ul class="small"><li><code>gen_ai.client.token.usage</code> — histograma, separado por tipo de token (entrada, salida)</li><li><code>gen_ai.client.operation.duration</code> — histograma por operación y modelo</li><li>También hay métricas de ejecución de herramientas y del lado servidor; comprobad la versión que fijáis</li></ul></div>
+    <div class="card"><h3>Contenido (opcional)</h3><ul class="small"><li>Mensajes de entrada y salida, instrucciones de sistema, definiciones de herramientas, argumentos y resultados</li><li>Las versiones recientes agregan el historial del chat en el span o en un único evento de detalles, en lugar de un evento por mensaje</li></ul></div>
+  </div>
+  <aside class="notes"><p>Ojo al cambio en la representación del contenido: la instrumentación escrita contra una versión antigua emite eventos por mensaje; la nueva emite atributos agregados. Collectors y backends deben aceptar ambas durante las transiciones.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Convivir con el estado "Development"</h2>
+  <div class="cols c64">
+    <div>
+      <p class="small">En octubre de 2026 las convenciones GenAI — en especial los spans de agentes y herramientas — siguen marcadas como <strong>Development</strong>, no Stable. Los nombres han cambiado entre versiones y pueden volver a cambiar.</p>
+      <ol class="small">
+        <li><strong>Emitidlas igualmente</strong>: la alternativa es un esquema propietario, que es peor.</li>
+        <li><strong>Fijad la versión</strong> que emite vuestra instrumentación; adoptad versiones nuevas de forma deliberada.</li>
+        <li><strong>Normalizad en el collector</strong>: renombrad atributos antiguos a los nuevos en un único sitio.</li>
+        <li><strong>Probad los paneles</strong> contra trazas de ejemplo de ambas versiones antes de actualizar.</li>
+      </ol>
+    </div>
+    <div class="card warn"><h3>El mismo patrón que cualquier dependencia inestable</h3><p>Fijar, adaptar en el borde, actualizar a propósito. El collector es ese borde.</p></div>
+  </div>
+  <aside class="notes"><p>Revisad el estado antes de cada exposición de esta charla.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Dos vocabularios en uso</h2>
+  <table>
+    <tr><th></th><th>Convenciones OTel GenAI</th><th>OpenInference</th></tr>
+    <tr><td>Propietario</td><td>Proyecto OpenTelemetry</td><td>Especificación abierta de la comunidad de un proveedor de observabilidad</td></tr>
+    <tr><td>Transporte</td><td>OTLP</td><td>OTLP</td></tr>
+    <tr><td>Enfoque</td><td>Modelos, agentes, herramientas; de propósito general</td><td>Agentes, herramientas, recuperación; pensado para apps con LLM desde el inicio</td></tr>
+    <tr><td>Estado</td><td>Development</td><td>Usado por varias herramientas</td></tr>
+  </table>
+  <div class="callout">Ambos viajan sobre OTLP, así que el transporte ya es agnóstico. Elegid un vocabulario para el código nuevo; mapead el otro en el collector al recibirlo.</div>
+  <aside class="notes"><p>El sector converge en transporte OTel con uno de estos dos vocabularios. A largo plazo, esperad convergencia hacia las convenciones OTel cuando se estabilicen.</p></aside>
+</section>
+
+<!-- 4 -->
+<section class="slide section">
+  <div class="num">04</div>
+  <h2>Opciones de instrumentación</h2>
+  <p>Instrumentar una vez, exportar a cualquier sitio.</p>
+  <aside class="notes"><p>~5 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Cuatro sitios donde instrumentar</h2>
+  <table class="compact">
+    <tr><th>Dónde</th><th>Qué obtienes</th><th>Qué te pierdes</th><th>Ejemplos</th></tr>
+    <tr><td>Nativo del framework</td><td>Spans de agente, herramienta y paso con la estructura del framework</td><td>Todo lo que queda fuera del framework</td><td>SDKs de agentes y frameworks de grafos con exportación OTel</td></tr>
+    <tr><td>Librerías de autoinstrumentación</td><td>Llamadas al cliente del modelo en muchos SDKs con un import</td><td>La semántica de agente, salvo que la librería conozca el framework</td><td>OpenLLMetry, instrumentadores OpenInference, OpenLIT</td></tr>
+    <tr><td>Gateway</td><td>Cada llamada a modelo y a MCP, en cualquier lenguaje, sin tocar código</td><td>El razonamiento interno y los pasos del agente</td><td>Gateways de modelos y de MCP que emiten OTel</td></tr>
+    <tr><td>Spans manuales</td><td>Exactamente los pasos de negocio que te importan</td><td>Esfuerzo; deriva si no se revisa</td><td>API de OTel</td></tr>
+  </table>
+  <aside class="notes"><p>La mayoría de instalaciones en producción combinan dos: nativo del framework o autoinstrumentación dentro de la app, y telemetría del gateway como red de seguridad que ve todas las llamadas.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Una opción por defecto sensata</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1100 320" width="1100" height="320">
+      <rect class="box" x="20" y="40" width="300" height="230" rx="10"/>
+      <text x="170" y="75" text-anchor="middle" class="t-acc">Proceso del agente</text>
+      <rect class="box-acc" x="45" y="100" width="250" height="56" rx="6"/><text x="170" y="134" text-anchor="middle">spans del framework</text>
+      <rect class="box-acc" x="45" y="170" width="250" height="56" rx="6"/><text x="170" y="204" text-anchor="middle">spans de negocio</text>
+      <rect class="box" x="400" y="40" width="280" height="100" rx="10"/><text x="540" y="82" text-anchor="middle">Gateway de modelos</text><text x="540" y="110" text-anchor="middle" class="t-muted">spans + métricas</text>
+      <rect class="box" x="400" y="170" width="280" height="100" rx="10"/><text x="540" y="212" text-anchor="middle">Gateway / servidores MCP</text><text x="540" y="240" text-anchor="middle" class="t-muted">spans, misma traza</text>
+      <rect class="box-warn" x="780" y="105" width="300" height="100" rx="10"/><text x="930" y="147" text-anchor="middle" style="fill:var(--warn)">OTel Collector</text><text x="930" y="175" text-anchor="middle" class="t-muted">entrada OTLP</text>
+      <path class="arrow" d="M320,130 L395,95"/><path class="arrow" d="M320,200 L395,215"/>
+      <path class="arrow-acc" d="M680,90 L775,140"/><path class="arrow-acc" d="M680,220 L775,175"/>
+      <path class="arrow-acc" d="M320,250 C600,300 700,260 830,207"/>
+    </svg>
+  </div>
+  <aside class="notes"><p>El contexto de traza se propaga del agente al gateway y al servidor de herramientas, así que todos los spans comparten un id de traza. Todo llega al collector por OTLP.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Propagar el contexto entre protocolos</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><strong>HTTP</strong>: cabeceras W3C Trace Context (<code>traceparent</code>) — estándar.</li>
+      <li><strong>MCP</strong>: la revisión de 2026 de la especificación añade el contexto de traza a las peticiones, así que los spans de un servidor de herramientas se unen a la traza del agente.</li>
+      <li><strong>A2A</strong>: basado en HTTP; propagad <code>traceparent</code> en las llamadas a agentes remotos.</li>
+      <li><strong>Colas y eventos</strong>: llevad el contexto en las cabeceras de los mensajes.</li>
+    </ul>
+    <div class="card bad"><h3>Sin ello</h3><p>Un subagente o servidor de herramientas lento aparece como una traza huérfana aparte — y el span del agente solo muestra un hueco sin explicar.</p></div>
+  </div>
+  <aside class="notes"><p>Probad la propagación de forma explícita: un test de extremo a extremo que compruebe que el span del servidor de herramientas tiene como ancestro el span del agente.</p></aside>
+</section>
+
+<!-- 5 -->
+<section class="slide section">
+  <div class="num">05</div>
+  <h2>El collector como costura agnóstica</h2>
+  <p>Un único sitio para redactar, muestrear, normalizar y enrutar.</p>
+  <aside class="notes"><p>~7 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>La canalización del collector</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1140 360" width="1140" height="360">
+      <rect class="box" x="10" y="140" width="150" height="80" rx="8"/><text x="85" y="176" text-anchor="middle">OTLP</text><text x="85" y="200" text-anchor="middle" class="t-muted">receptores</text>
+      <rect class="box-warn" x="200" y="140" width="160" height="80" rx="8"/><text x="280" y="176" text-anchor="middle">normalizar</text><text x="280" y="200" text-anchor="middle" class="t-muted">renombrar attrs</text>
+      <rect class="box-warn" x="400" y="140" width="160" height="80" rx="8"/><text x="480" y="176" text-anchor="middle">redactar</text><text x="480" y="200" text-anchor="middle" class="t-muted">PII · secretos</text>
+      <rect class="box-warn" x="600" y="140" width="160" height="80" rx="8"/><text x="680" y="176" text-anchor="middle">derivar</text><text x="680" y="200" text-anchor="middle" class="t-muted">coste · métricas</text>
+      <rect class="box-warn" x="800" y="140" width="150" height="80" rx="8"/><text x="875" y="176" text-anchor="middle">muestreo cola</text><text x="875" y="200" text-anchor="middle" class="t-muted">guardar lo útil</text>
+      <rect class="box-ok" x="990" y="30" width="140" height="70" rx="8"/><text x="1060" y="70" text-anchor="middle">Obs. LLM</text>
+      <rect class="box-ok" x="990" y="145" width="140" height="70" rx="8"/><text x="1060" y="185" text-anchor="middle">APM / trazas</text>
+      <rect class="box-ok" x="990" y="260" width="140" height="70" rx="8"/><text x="1060" y="300" text-anchor="middle">métricas</text>
+      <path class="arrow" d="M160,180 L195,180"/><path class="arrow" d="M360,180 L395,180"/><path class="arrow" d="M560,180 L595,180"/><path class="arrow" d="M760,180 L795,180"/>
+      <path class="arrow-acc" d="M950,170 L985,70"/><path class="arrow-acc" d="M950,180 L985,180"/><path class="arrow-acc" d="M950,190 L985,290"/>
+    </svg>
+  </div>
+  <aside class="notes"><p>Cada caja es un procesador estándar del collector o uno pequeño a medida. Los backends de la derecha pueden cambiar sin tocar ninguna aplicación.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Redactar antes de guardar</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Eliminar o resumir con hash los atributos de contenido salvo que el entorno los permita.</li>
+      <li>Redacción por patrones de correos, teléfonos, tarjetas y tokens.</li>
+      <li>Lista de atributos permitidos por backend: el APM recibe metadatos; el backend de observabilidad de LLM recibe contenido.</li>
+      <li>Enrutar por clasificación de datos: los datos regulados se quedan en su región.</li>
+    </ul>
+    <div class="card bad"><h3>Antipatrón</h3><p>Redactar en cada aplicación. Un servicio olvidado envía prompts completos con datos de clientes a un backend SaaS en otra jurisdicción.</p></div>
+  </div>
+  <aside class="notes"><p>La redacción centralizada es la razón principal para exigir un collector aunque el backend ofrezca un SDK directo.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Muestreo para agentes</h2>
+  <div class="cols">
+    <div class="card"><h3>Muestreo en cabeza (se decide al inicio)</h3><p class="small">Barato, pero se decide antes de saber si la ejecución falló, entró en bucle o costó una fortuna.</p></div>
+    <div class="card ok"><h3>Muestreo en cola (se decide al final)</h3><p class="small">Guardar el 100 % de: errores, guardarraíles disparados, ejecuciones por encima de un umbral de coste o de pasos, ejecuciones con feedback negativo. Muestrear el resto.</p></div>
+  </div>
+  <div class="callout">Las métricas no se muestrean: derivad tokens, coste y latencia antes del muestreo, para que los totales sean exactos.</div>
+  <aside class="notes"><p>Las trazas de agentes son grandes; guardarlas todas es caro. El muestreo en cola conserva las interesantes a una fracción del coste.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>El coste como telemetría</h2>
+  <div class="cols c64">
+<pre style="font-size:16px"><span class="c"># derivado en el collector o en el backend</span>
+cost = input_tokens  × price_in(model)
+     + output_tokens × price_out(model)
+     + cached_tokens × price_cached(model)
+<span class="c"># atributos para imputar</span>
+team · agent · environment · tenant</pre>
+    <ul class="small">
+      <li>Una <strong>tabla de precios</strong>, versionada, propiedad del equipo de plataforma.</li>
+      <li>Coste por <strong>tarea</strong>, no por llamada: sumado sobre la traza.</li>
+      <li>Presupuestos aplicados en el gateway; alertas desde la telemetría.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Los paneles del proveedor muestran el gasto por clave; la telemetría muestra el gasto por resultado de negocio. Solo lo segundo permite decidir.</p></aside>
+</section>
+
+<!-- 6 -->
+<section class="slide section">
+  <div class="num">06</div>
+  <h2>Qué medir, y cuándo alertar</h2>
+  <aside class="notes"><p>~7 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Las señales clave de un agente</h2>
+  <table class="compact">
+    <tr><th>Señal</th><th>Medida</th><th>Por qué</th></tr>
+    <tr><td>Éxito de la tarea</td><td>Porcentaje de ejecuciones que llegan a un resultado válido (evaluación o evento de negocio)</td><td>La única señal que le importa al usuario</td></tr>
+    <tr><td>Latencia</td><td>Tiempo hasta el primer token, tiempo total, por paso</td><td>Los agentes interactivos se sienten lentos antes de fallar</td></tr>
+    <tr><td>Coste</td><td>Coste por tarea, tokens por tarea</td><td>Las regresiones suelen verse aquí primero</td></tr>
+    <tr><td>Pasos</td><td>Pasos y llamadas al modelo por ejecución; profundidad máxima del bucle</td><td>Bucles y planificación confusa</td></tr>
+    <tr><td>Salud de herramientas</td><td>Tasa de error, latencia, reintentos por herramienta</td><td>La mayoría de los fallos son de herramientas</td></tr>
+    <tr><td>Seguridad</td><td>Guardarraíles disparados, rechazos, violaciones de política</td><td>Ataques y mal uso</td></tr>
+    <tr><td>Proveedor</td><td>Límites de ritmo, 5xx, alternativas usadas</td><td>Incidentes aguas arriba</td></tr>
+  </table>
+  <aside class="notes"><p>Comparad con RED/USE de servicios: tasa, errores y duración siguen aplicando, pero el éxito y el coste por tarea son señales de primera clase nuevas.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>SLOs que encajan con agentes</h2>
+  <div class="cols">
+    <ul class="small">
+      <li><strong>SLO de éxito</strong>: ≥ 95 % de tareas de soporte resueltas sin escalado, en 7 días, medido con evaluación + evento de negocio.</li>
+      <li><strong>SLO de latencia</strong>: p95 de tiempo al primer token &lt; 2 s; p95 de ejecución &lt; 30 s.</li>
+      <li><strong>SLO de coste</strong>: p95 de coste por tarea por debajo del presupuesto; alerta ante un aumento del 30 % semana a semana.</li>
+    </ul>
+    <div class="card"><h3>Alertar sobre</h3><ul class="small"><li>El ritmo de consumo del SLO de éxito</li><li>Saltos en pasos por ejecución (bucles)</li><li>La tasa de error de una herramienta</li><li>Un cambio inesperado del modelo que responde</li><li>Ritmo de gasto por encima del presupuesto</li></ul></div>
+  </div>
+  <aside class="notes"><p>Las cifras son ejemplos. Lo importante: alertar sobre resultados y tasas, no sobre una llamada fallida suelta — los agentes reintentan.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Paneles por audiencia</h2>
+  <div class="cols c3">
+    <div class="card"><h3>Operación</h3><p class="small">Tasas de error, latencia, salud de proveedores y herramientas, trazas fallidas muestreadas.</p></div>
+    <div class="card"><h3>Responsables de agentes</h3><p class="small">Éxito, pasos, patrones de llamadas a herramientas, puntuaciones de evaluación, feedback, principales categorías de fallo.</p></div>
+    <div class="card"><h3>Finanzas / dirección</h3><p class="small">Coste por tarea y por equipo, tendencia, consumo del presupuesto, coste por resultado resuelto.</p></div>
+  </div>
+  <aside class="notes"><p>Los tres salen de la misma telemetría; solo cambia la agregación. Es la recompensa de usar atributos estándar.</p></aside>
+</section>
+
+<!-- 7 -->
+<section class="slide section">
+  <div class="num">07</div>
+  <h2>Calidad en producción</h2>
+  <p>La monitorización dice que se ejecutó. La evaluación dice si estaba bien.</p>
+  <aside class="notes"><p>~6 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Evaluación en línea</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1100 280" width="1100" height="280">
+      <rect class="box" x="20" y="100" width="180" height="80" rx="8"/><text x="110" y="136" text-anchor="middle">Trazas</text><text x="110" y="160" text-anchor="middle" class="t-muted">muestreadas</text>
+      <rect class="box-warn" x="250" y="100" width="200" height="80" rx="8"/><text x="350" y="136" text-anchor="middle">Evaluadores</text><text x="350" y="160" text-anchor="middle" class="t-muted">reglas · jueces modelo</text>
+      <rect class="box" x="500" y="100" width="180" height="80" rx="8"/><text x="590" y="136" text-anchor="middle">Puntuaciones</text><text x="590" y="160" text-anchor="middle" class="t-muted">en la traza</text>
+      <rect class="box" x="730" y="30" width="170" height="70" rx="8"/><text x="815" y="72" text-anchor="middle">Paneles</text>
+      <rect class="box" x="730" y="180" width="170" height="70" rx="8"/><text x="815" y="222" text-anchor="middle">Datasets</text>
+      <rect class="box-ok" x="940" y="180" width="140" height="70" rx="8"/><text x="1010" y="222" text-anchor="middle">Evals en CI</text>
+      <path class="arrow" d="M200,140 L245,140"/><path class="arrow" d="M450,140 L495,140"/><path class="arrow" d="M680,130 L725,70"/><path class="arrow" d="M680,150 L725,212"/><path class="arrow-acc" d="M900,215 L935,215"/>
+    </svg>
+  </div>
+  <p class="small">Las trazas fallidas de producción se convierten en casos de prueba: el bucle entre monitorización y evaluación es como mejora la calidad.</p>
+  <aside class="notes"><p>Evaluadores: primero comprobaciones deterministas (formato, orden de herramientas, campos obligatorios), después jueces basados en modelos, calibrados con etiquetas humanas.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Evaluación con modelos, con cuidado</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Calibrad cada juez contra un conjunto etiquetado por personas; seguid la concordancia.</li>
+      <li>Usad un juez de otra familia de modelos cuando sea posible.</li>
+      <li>Puntuad criterios concretos (¿fundamentado? ¿siguió la política? ¿resolvió?) — no "calidad".</li>
+      <li>Registrad el prompt y la versión del juez como cualquier otra llamada a un modelo.</li>
+    </ul>
+    <div class="card warn"><h3>El juez también es un modelo</h3><p>Deriva, consume tokens y puede equivocarse. Monitorizadlo con la misma telemetría.</p></div>
+  </div>
+  <aside class="notes"><p>Los jueces son parte del sistema observado, no un oráculo.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Detectar la deriva de modelos</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Alertar cuando cambia <code>gen_ai.response.model</code> para un modelo pedido fijado.</li>
+      <li>Comparar puntuaciones, pasos por ejecución y coste antes y después.</li>
+      <li>Ejecutar a diario un dataset canario fijo contra cada modelo de producción.</li>
+      <li>Fijar versiones de modelo donde el proveedor lo permita; tratar los cambios de alias como releases.</li>
+    </ul>
+    <div class="card"><h3>Ángulo agnóstico</h3><p>El mismo canario y la misma comparación dicen si es seguro <strong>cambiar</strong> de proveedor. Detectar deriva y poder cambiar de proveedor son una misma capacidad.</p></div>
+  </div>
+  <aside class="notes"><p>Enlaza con la prueba de sustitución de la charla 3: no se puede sustituir lo que no se puede comparar.</p></aside>
+</section>
+
+<!-- 8 -->
+<section class="slide section">
+  <div class="num">08</div>
+  <h2>Backends y la prueba de sustitución</h2>
+  <aside class="notes"><p>~3 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Familias de backends (ejemplos neutrales)</h2>
+  <table class="compact">
+    <tr><th>Familia</th><th>Ejemplos</th><th>Punto fuerte</th></tr>
+    <tr><td>Plataformas de observabilidad de LLM</td><td>Langfuse, Arize Phoenix, Opik, Helicone, Laminar, Lunary</td><td>Vistas de trazas de agentes, gestión de prompts y datasets, evaluación</td></tr>
+    <tr><td>Trazas y métricas generales</td><td>Stack Grafana (Tempo, Prometheus/Mimir, Loki), Jaeger, OpenSearch, almacenes basados en ClickHouse</td><td>Un único sitio para todo el sistema; alertas maduras</td></tr>
+    <tr><td>APM comercial</td><td>Grandes proveedores de APM con vistas GenAI</td><td>Correlación con el resto del parque</td></tr>
+  </table>
+  <div class="callout warn">Revisad licencia y propiedad, no solo funcionalidades: las licencias open source difieren y las adquisiciones cambian las hojas de ruta.</div>
+  <aside class="notes"><p>Sin ranking. Muchos equipos envían el mismo flujo OTLP a dos backends: uno general para operación y otro específico de LLM para los responsables de agentes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>La prueba de sustitución de la telemetría</h2>
+  <ol class="small">
+    <li>Añadir un segundo backend como exportador nuevo en el collector.</li>
+    <li>Ejecutar ambos una semana; comparar número de trazas, totales de tokens y totales de coste.</li>
+    <li>Rehacer los paneles y alertas clave en el backend nuevo con los mismos atributos.</li>
+    <li>Quitar el exportador antiguo. <strong>Sin cambios en las aplicaciones.</strong></li>
+  </ol>
+  <div class="callout ok">Si el paso 4 exige tocar código de aplicación, hay un SDK de proveedor en el camino crítico. Esa es la dependencia que hay que quitar primero.</div>
+  <aside class="notes"><p>Hacedlo una vez al año como game day aunque no penséis cambiar.</p></aside>
+</section>
+
+<!-- 9 -->
+<section class="slide section">
+  <div class="num">09</div>
+  <h2>Modelo de madurez y conclusiones</h2>
+  <aside class="notes"><p>~3 minutos, y después preguntas.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Un modelo de madurez</h2>
+  <table class="compact">
+    <tr><th>Nivel</th><th>Tienes</th></tr>
+    <tr><td>0 · Logs</td><td>Prints y paneles del proveedor</td></tr>
+    <tr><td>1 · Trazas</td><td>Spans OTel para llamadas a modelo y herramientas, una traza por ejecución, OTLP a un backend</td></tr>
+    <tr><td>2 · Gobernado</td><td>Collector con redacción, muestreo en cola, cálculo de coste; paneles por audiencia</td></tr>
+    <tr><td>3 · Calidad</td><td>Evaluación en línea y feedback sobre trazas; alertas de deriva; SLOs de éxito y coste</td></tr>
+    <tr><td>4 · Bucle cerrado</td><td>Las trazas fallidas se convierten en datasets; las evals de CI controlan cambios de prompt, herramienta y modelo; pruebas de sustitución ensayadas</td></tr>
+  </table>
+  <aside class="notes"><p>La mayoría de organizaciones están en el 0 o el 1. El nivel 2 son unas semanas de trabajo de plataforma y se paga solo con la visibilidad del coste.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Cinco cosas para recordar</h2>
+  <ol>
+    <li>Las <strong>trazas</strong> son la columna vertebral; todo se une por el id de traza.</li>
+    <li>Emitid <strong>OTel GenAI</strong> ya; fijad la versión; normalizad en el collector.</li>
+    <li>Metadatos siempre, <strong>contenido opcional</strong> y redactado de forma centralizada.</li>
+    <li>Medid el <strong>éxito y el coste por tarea</strong>, no solo latencia y errores.</li>
+    <li>Los backends son sustituibles — <strong>demostradlo</strong> con la prueba de sustitución.</li>
+  </ol>
+  <aside class="notes"><p>Cierre en una línea: "Si no lo ves, no lo puedes sustituir."</p></aside>
+</section>
+
+<section class="slide title">
+  <div class="kicker">Preguntas</div>
+  <h1>Gracias</h1>
+  <div class="sub">Siguiente en la serie: <strong>Modelos de memoria de agentes</strong> — qué recuerdan los agentes, dónde vive y cómo gobernarlo.</div>
+  <aside class="notes"><p>Preguntas para arrancar: "¿Hay que guardar los prompts?" (sí en dev; muestreados y redactados en prod, con los mismos controles que los datos). "¿Uno o dos backends?" (dos es habitual; el collector lo abarata). "¿Y los modelos propios?" (las mismas convenciones; la capa de servicio también puede emitirlas).</p></aside>
+</section>

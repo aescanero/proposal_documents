@@ -1,0 +1,540 @@
+<section class="slide title">
+  <div class="kicker">Charla de ingeniería de plataformas · 60 min · Parte 2</div>
+  <h1>Una plataforma multinube<br>como modelo hidratado en la fuente</h1>
+  <div class="sub">Cómo encajan la intención, la traducción, las puertas y la entrega push en una plataforma Terramate + OpenTofu — y cómo la capa de Kubernetes se suma al modelo hidratado.</div>
+  <div class="meta">Continúa la parte 1: GitOps y los modelos de infraestructura hidratados en la fuente</div>
+  <aside class="notes"><p>Resumen en una frase para quien no vio la parte 1: SHIM = commitear el estado completamente traducido antes de reconciliar; push o pull es otra decisión.</p><p>Las referencias a secciones (§n, AM §n, DHn, DXn) apuntan a la especificación de diseño, para quien quiera leer más.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Agenda</h2>
+  <div class="cols">
+    <ol>
+      <li>La plataforma en una imagen</li>
+      <li>Intención: el binding</li>
+      <li>Traducción: resolver y generadores</li>
+      <li>El modelo hidratado en <code>main</code></li>
+    </ol>
+    <ol start="5">
+      <li>Hidratar Kubernetes</li>
+      <li>Puertas que demuestran que se ejecutaron</li>
+      <li>La reconciliación sigue siendo push</li>
+      <li>Pendientes, lecciones, preguntas</li>
+    </ol>
+  </div>
+  <aside class="notes"><p>Las secciones 1–4 muestran que la parte de infraestructura ya era un modelo hidratado. La 5 cierra el hueco que quedaba. La 6–7 explican cómo se hace cumplir y cómo se entrega.</p></aside>
+</section>
+
+<section class="slide statement">
+  <div class="big">La plataforma ya era un modelo hidratado en la fuente para la <em>infraestructura</em>.<br>No lo era para <em>Kubernetes</em>.<br>Esta charla trata de las dos mitades.</div>
+  <aside class="notes"><p>Fijad la expectativa: no adoptamos SHIM como palabra de moda; nos dimos cuenta de que ya lo éramos, y encontramos exactamente dónde no.</p></aside>
+</section>
+
+<!-- 1 -->
+<section class="slide section">
+  <div class="num">01</div>
+  <h2>La plataforma en una imagen</h2>
+  <p>Capas, arquetipos, entornos.</p>
+  <aside class="notes"><p>~5 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Seis capas, una sola dirección de dependencia</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1100 470" width="1100" height="470">
+      <g>
+        <rect class="box" x="40" y="10" width="1020" height="58" rx="8"/><text x="70" y="46" class="t-acc">5</text><text x="110" y="46">Aplicaciones</text><text x="1030" y="46" text-anchor="end" class="t-muted">webapp-3tier · event-driven · demos</text>
+        <rect class="box" x="40" y="78" width="1020" height="58" rx="8"/><text x="70" y="114" class="t-acc">4</text><text x="110" y="114">Middleware</text><text x="1030" y="114" text-anchor="end" class="t-muted">kafka · keycloak · postgres (gestionado u operador)</text>
+        <rect class="box" x="40" y="146" width="1020" height="58" rx="8"/><text x="70" y="182" class="t-acc">3</text><text x="110" y="182">Servicios de plataforma</text><text x="1030" y="182" text-anchor="end" class="t-muted">gateway · certificados · secretos · monitorización</text>
+        <rect class="box-warn" x="40" y="214" width="1020" height="58" rx="8"/><text x="62" y="250" class="t-acc">2b</text><text x="110" y="250">Política</text><text x="1030" y="250" text-anchor="end" class="t-muted">Gatekeeper — la admisión precede a lo que gobierna</text>
+        <rect class="box" x="40" y="282" width="1020" height="58" rx="8"/><text x="70" y="318" class="t-acc">2</text><text x="110" y="318">Runtime</text><text x="1030" y="318" text-anchor="end" class="t-muted">GKE · EKS · AKS · Cloud Run · Fargate — crea sus propias subredes</text>
+        <rect class="box" x="40" y="350" width="1020" height="58" rx="8"/><text x="70" y="386" class="t-acc">1</text><text x="110" y="386">Entorno</text><text x="1030" y="386" text-anchor="end" class="t-muted">red · borde · un /17 por entorno</text>
+        <rect class="box-acc" x="40" y="418" width="1020" height="48" rx="8"/><text x="70" y="449" class="t-acc">0</text><text x="110" y="449">Landing zone</text><text x="1030" y="449" text-anchor="end" class="t-muted">proyectos · KMS · registros · federación · identidades</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes"><p>Cada capa solo depende de las de abajo. La única arista hacia arriba conocida (el balanceador del borde necesita el nombre del NEG del gateway) se resuelve con un nombre determinista y una regla G1 específica.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Piezas</h2>
+  <div class="cols c3">
+    <div class="card acc"><h3>Arquetipo</h3><p>Un paquete versionado de stacks que <strong>provee capacidades</strong> y requiere otras. Despliega un servicio compartido con un contrato multitenant.</p></div>
+    <div class="card acc"><h3>Stack</h3><p>Un stack de Terramate: un módulo raíz de OpenTofu con su propio estado, generado por los generadores del arquetipo.</p></div>
+    <div class="card acc"><h3>Entorno</h3><p><code>prod</code>, <code>qa</code>, <code>dev</code>, <code>demos</code>, <code>sandbox</code>, <code>ephemeral-*</code>. Cada uno con su VPC, su clúster y su borde; <code>prod</code> no comparte nada.</p></div>
+  </div>
+  <div class="callout">Herramientas: <strong>Terramate CLI</strong> para orquestación, detección de cambios y generación de código; <strong>OpenTofu</strong> para aplicar; <strong>outputs sharing</strong> para pasar valores entre stacks.</div>
+  <aside class="notes"><p>Por qué Terramate y no Terragrunt: detección de cambios a escala, y el código generado es <code>.tf</code> real que los escáneres de seguridad leen sin pasar por el plan. Esto último ya es un argumento de hidratación.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>El flujo de un PR, de un vistazo</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1140 300" width="1140" height="300">
+      <rect class="box-acc" x="10" y="110" width="140" height="80" rx="8"/><text x="80" y="146" text-anchor="middle" class="t-acc">Intención</text><text x="80" y="170" text-anchor="middle" class="t-muted">binding</text>
+      <rect class="box-warn" x="190" y="110" width="150" height="80" rx="8"/><text x="265" y="146" text-anchor="middle">Resolver</text><text x="265" y="170" text-anchor="middle" class="t-muted">17 pasos</text>
+      <rect class="box-warn" x="380" y="110" width="150" height="80" rx="8"/><text x="455" y="146" text-anchor="middle">Generar</text><text x="455" y="170" text-anchor="middle" class="t-muted">+ hidratar</text>
+      <rect class="box" x="570" y="110" width="150" height="80" rx="8"/><text x="645" y="146" text-anchor="middle">G0 · G1 · G2</text><text x="645" y="170" text-anchor="middle" class="t-muted">sin credenciales</text>
+      <rect class="box" x="760" y="110" width="150" height="80" rx="8"/><text x="835" y="146" text-anchor="middle">Plan · G3</text><text x="835" y="170" text-anchor="middle" class="t-muted">solo lectura</text>
+      <rect class="box-ok" x="950" y="110" width="180" height="80" rx="8"/><text x="1040" y="146" text-anchor="middle" style="fill:var(--ok)">Merge → apply</text><text x="1040" y="170" text-anchor="middle" class="t-muted">identidad del entorno</text>
+      <path class="arrow" d="M150,150 L185,150"/><path class="arrow" d="M340,150 L375,150"/><path class="arrow" d="M530,150 L565,150"/><path class="arrow" d="M720,150 L755,150"/><path class="arrow-acc" d="M910,150 L945,150"/>
+      <rect class="zone" x="180" y="60" width="550" height="180" rx="12"/>
+      <text x="455" y="88" text-anchor="middle" class="t-muted">todo esto se commitea y se revisa</text>
+      <text x="1040" y="225" text-anchor="middle" class="t-muted">CMDB observada</text>
+      <path class="arrow" d="M1040,190 L1040,205"/>
+    </svg>
+  </div>
+  <aside class="notes"><p>Tened presente esta imagen: las tres secciones siguientes hacen zoom en las cajas de izquierda a derecha.</p></aside>
+</section>
+
+<!-- 2 -->
+<section class="slide section">
+  <div class="num">02</div>
+  <h2>Intención: el binding</h2>
+  <p>Un único fichero escrito a mano por entorno.</p>
+  <aside class="notes"><p>~5 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Un entorno <span class="k">es</span> su binding</h2>
+  <div class="cols c46">
+<pre style="font-size:16px"><span class="c"># environments/qa/binding.yaml</span>
+metadata:
+  name: qa
+  jurisdiction: eu
+  region: europe-west1
+providers:
+  database-platform: postgres-cloudsql
+  secrets: secrets-eso-gsm
+  gateway: gateway-envoy-gke
+archetypes:
+  - keycloak
+  - sonarqube
+sizes:
+  runtime: medium</pre>
+    <ul class="small">
+      <li>El <strong>único</strong> fichero escrito a mano de un entorno (DX1).</li>
+      <li>Varían la composición, los proveedores, las versiones, el tamaño, la región y la jurisdicción; no varían los generadores, los contratos ni las reglas.</li>
+      <li>Todo nombre que no es una reclamación se <strong>deriva</strong>: prefijos de KSA, claves de estado, zonas, nombres de buckets.</li>
+      <li>Un proveedor por capacidad y entorno — resolver es una consulta, no una búsqueda.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Binding ilustrativo, simplificado respecto al esquema. Lo importante: todo lo demás de un entorno es función de este fichero, de los manifiestos de arquetipo y del registro.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>El resto de la intención</h2>
+  <table>
+    <tr><th>Fuente</th><th>Contiene</th><th>La escribe</th></tr>
+    <tr><td><code>archetypes/*/manifest.yaml</code></td><td>Qué provee y requiere un arquetipo, sus stacks y traits</td><td>Los responsables del arquetipo</td></tr>
+    <tr><td><code>registry/*.yaml</code></td><td>Capacidades, traits, zonas, etiquetas obligatorias — el vocabulario</td><td>Plataforma, en el repo de especificación</td></tr>
+    <tr><td><code>environments/*/binding.yaml</code></td><td>Qué arquetipos y proveedores usa un entorno</td><td>Los responsables del entorno</td></tr>
+    <tr><td>Generadores y contratos</td><td>Cómo se convierte una capacidad en OpenTofu; qué publica un stack</td><td>Plataforma</td></tr>
+  </table>
+  <div class="callout">El registro es la única fuente de verdad. Los enums de los esquemas, el bundle de datos de política y los parámetros de Gatekeeper se <strong>generan</strong> a partir de él — otra pequeña hidratación.</div>
+  <aside class="notes"><p>El riesgo de deriva del registro (R34): una etiqueta que el generador dejó de emitir mientras el constraint de admisión la sigue exigiendo bloquea despliegues en la admisión. Generar desde una sola fuente lo evita.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Un entorno se emite, nunca se copia</h2>
+  <div class="cols">
+    <div class="card bad"><h3>Copiar y renombrar</h3><p>Copiar los stacks de <code>qa</code> y sustituir "qa" por "sandbox". Sustituye de más (<code>qa.internal</code>), de menos (prefijos dentro de valores), y diverge con cada cambio posterior.</p></div>
+    <div class="card ok"><h3>Emitir desde la intención</h3><p>El resolver escribe el árbol de stacks a partir del binding y los manifiestos. Un entorno nuevo es un binding nuevo; el diff muestra todo lo que crea.</p></div>
+  </div>
+  <div class="callout">Tampoco hay listas mantenidas a mano: las entradas de los workflows, los recuentos y las palabras prohibidas en nombres públicos se derivan de <code>environments/*/</code> (DX8).</div>
+  <aside class="notes"><p>Es la propiedad de "promocionar es un diff" de la parte 1, aplicada a crear entornos.</p></aside>
+</section>
+
+<!-- 3 -->
+<section class="slide section">
+  <div class="num">03</div>
+  <h2>Traducción: resolver y generadores</h2>
+  <p>De "lo que quiero" a OpenTofu, en el pull request.</p>
+  <aside class="notes"><p>~7 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>El resolver: 17 pasos, falla cerrado</h2>
+  <div class="cols c3">
+    <div class="card"><h3>Cargar · Grafo</h3><ul class="small"><li>Manifiestos, componentes, binding</li><li>Cierre transitivo, ciclos</li><li>Capacidad → un único proveedor</li></ul></div>
+    <div class="card"><h3>Validar</h3><ul class="small"><li>Versiones, traits, runtime</li><li>Conflictos, condiciones de stack</li><li>Contratos de salida, recursos de tenant</li></ul></div>
+    <div class="card"><h3>Asignar · Emitir</h3><ul class="small"><li>Reclamaciones de direcciones, idempotentes por (pool, owner, purpose)</li><li>Selectores de firewall, presupuestos de capacidad</li><li>Orden topológico → <code>resolution.json</code>, <code>binding.tm.hcl</code></li></ul></div>
+  </div>
+  <div class="callout">La costura entre las dos mitades es <code>binding.tm.hcl</code>: el resolver escribe globals y los generadores los consumen. Ninguno conoce las tripas del otro.</div>
+  <aside class="notes"><p>AM §12. El paso 4 es una consulta porque hay exactamente un proveedor por capacidad y entorno; eso mantiene la resolución lineal y sus errores explicables.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Lo que hidrata el resolver</h2>
+  <table>
+    <tr><th>Artefacto</th><th>Contenido</th><th>Por qué se commitea</th></tr>
+    <tr><td><code>resolution.json</code></td><td>El grafo resuelto: proveedores, versiones, orden</td><td>Los revisores ven una dependencia nueva en el diff</td></tr>
+    <tr><td><code>binding.tm.hcl</code></td><td>Los globals que leen los generadores</td><td>La costura, versionada</td></tr>
+    <tr><td>Ledger de direcciones</td><td>Cada reclamación de CIDR, por propietario y propósito</td><td>Asignación idempotente; un rango nuevo se ve</td></tr>
+    <tr><td>CMDB, mitad declarada</td><td>Stacks, aristas, reclamaciones</td><td>El radio de impacto y las guardas de destroy leen aristas, no nombres</td></tr>
+  </table>
+  <aside class="notes"><p>Los cuatro se producen en el PR y se comprueban como G0: regenerar y comparar. La mitad observada de la CMDB es distinta: se escribe tras aplicar, en su propia rama.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Generadores: <code>.tf</code> real, commiteado</h2>
+  <div class="cols c64">
+<pre style="font-size:15px"><span class="c"># imports/generators/v1/gen_cluster.tm.hcl (esbozo)</span>
+generate_hcl "_main.tf" {
+  content {
+    module "cluster" {
+      source        = "../../modules/gke"
+      name          = global.platform.cluster_name
+      region        = global.env_region
+      node_pools    = global.platform.node_pools
+    }
+  }
+}
+<span class="c"># → stacks/platforms/gcp/qa/gke/_main.tf</span></pre>
+    <ul class="small">
+      <li>Ficheros con prefijo <code>_</code>: <code>_main.tf</code>, <code>_backend.tf</code>, <code>_sharing_generated.tf</code>.</li>
+      <li>Commiteados en git, bajo CODEOWNERS.</li>
+      <li>Checkov los escanea directamente (G2): sin necesidad de plan.</li>
+      <li>Un generador por capacidad, versionado (<code>v1</code>, <code>v2</code>), para que un cambio de generador sea explícito.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Esbozo, no el generador real. Lo importante es la forma: entran globals, sale HCL concreto, y se commitea.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Outputs sharing: la parte tardía</h2>
+  <div class="cols">
+    <div>
+      <p class="small">Algunos valores solo existen después de que un productor aplique: el id de una VPC, el endpoint de un clúster, una IP.</p>
+<pre style="font-size:15px">input "network_id" {
+  backend       = "default"
+  from_stack_id = "gcp-qa-network"
+  value         = outputs.network_id.value
+  mock          = "projects/mock-project/…"
+}</pre>
+    </div>
+    <div>
+      <ul class="small">
+        <li>El código hidratado lleva la <strong>referencia</strong>, no el valor.</li>
+        <li>Los valores llegan al aplicar como <code>TF_VAR_*</code> — así que <strong>nunca se comparten secretos</strong>; se comparten referencias.</li>
+        <li>Mejor un global siempre que el valor se conozca antes de cualquier apply.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warn">Los mocks solo se permiten en preview, llevan el prefijo o contienen <code>mock</code>, y tienen el tipo correcto. Un mock que llega a un despliegue es aplicar un disparate.</div>
+  <aside class="notes"><p>Es el límite honesto de la hidratación en la parte de infraestructura: algunos campos solo se conocen al aplicar. El diseño los hace visibles en vez de fingir.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>El riesgo principal: un input sin su <code>after</code></h2>
+  <div class="cols">
+    <div class="card bad"><h3>R2 — silencioso y obsoleto</h3><p>Outputs sharing <strong>no</strong> crea orden de ejecución. Un consumidor con un <code>input</code> y sin <code>after</code> se genera bien, planifica bien y puede aplicarse antes que su productor — con el valor de ayer y sin ningún error.</p></div>
+    <div class="card ok"><h3>La regla</h3><p>G1 exige el <strong>propio productor</strong> en <code>after</code>. Un camino transitivo a través de otro stack falla a propósito: solo se sostiene hasta que alguien reordena el stack del medio.</p></div>
+  </div>
+  <aside class="notes"><p>Medido: los globals en <code>stack.after</code> son un error de parseo, así que el resolver escribe filtros de tag literales. El fallo silencioso es un <code>after</code> olvidado, y solo G1 lo detecta.</p></aside>
+</section>
+
+<!-- 4 -->
+<section class="slide section">
+  <div class="num">04</div>
+  <h2>El modelo hidratado en <code>main</code></h2>
+  <p>Qué está hidratado, qué es tardío y qué no.</p>
+  <aside class="notes"><p>~4 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Hidratado, tardío, no hidratado</h2>
+  <table class="compact">
+    <tr><th>Etapa</th><th>En la plataforma</th><th>¿Hidratado en main?</th></tr>
+    <tr><td>Intención</td><td>Manifiestos, bindings, registro</td><td>Es la fuente</td></tr>
+    <tr><td>Modelo traducido</td><td><code>resolution.json</code>, <code>binding.tm.hcl</code>, ledger, mitad declarada de la CMDB, <code>_*.tf</code></td><td><span class="tag ok">sí</span> mismo commit, CODEOWNERS</td></tr>
+    <tr><td>Puerta de integridad</td><td>G0, comprobación de la CMDB</td><td>—</td></tr>
+    <tr><td>Valores entre stacks</td><td>Outputs sharing</td><td><span class="tag warn">tardío</span> referencia, no valor</td></tr>
+    <tr><td>Manifiestos de Kubernetes</td><td><code>helm_release</code> renderiza al aplicar</td><td><span class="tag bad">no</span> — el hueco</td></tr>
+    <tr><td>Plan</td><td>Por entorno, en el PR</td><td><span class="tag warn">revisado</span> no versionado</td></tr>
+    <tr><td>Reconciliación</td><td>Push en el merge; detección diaria de deriva</td><td>—</td></tr>
+  </table>
+  <aside class="notes"><p>DH1. Esta tabla es la autoevaluación honesta. Todo está hidratado salvo la capa de Kubernetes, que es la siguiente sección.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>G0: hidratado igual a fuente</h2>
+<pre><span class="c"># G0, en cada PR, sin credenciales de nube</span>
+terramate generate <span class="a">--detailed-exit-code</span>   <span class="c"># 0 al día · 2 deriva · 1 error</span>
+./ci/hydrate.sh
+[ -z "$(git status --porcelain -- '*/_rendered/*')" ]</pre>
+  <ul style="margin-top:18px" class="small">
+    <li>Sin G0, alguien edita a mano un <code>_main.tf</code>, el escaneo pasa, y el siguiente generate revierte el arreglo en silencio.</li>
+    <li><code>--check</code> no existe en Terramate (falla con "unknown flag"); medido, no supuesto.</li>
+    <li>G0 no ve un mock con el tipo equivocado: no cambia ningún fichero generado. G1 comprueba la forma de los mocks contra el contrato.</li>
+  </ul>
+  <aside class="notes"><p>Arquitectura §13.2, §14.1. La segunda mitad de G0 llega con la hidratación de Kubernetes — siguiente sección.</p></aside>
+</section>
+
+<!-- 5 -->
+<section class="slide section">
+  <div class="num">05</div>
+  <h2>Hidratar Kubernetes</h2>
+  <p>Cerrar el último hueco: charts renderizados en el PR.</p>
+  <aside class="notes"><p>~10 minutos. La parte nueva.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>El hueco: <code>helm_release</code> renderiza al aplicar</h2>
+  <div class="cols">
+    <div>
+      <p class="small">Los servicios de plataforma y el middleware son charts de Helm aplicados con <code>helm_release</code> de OpenTofu. En el PR el revisor ve:</p>
+<pre style="font-size:16px"><span class="r">-  version = "v1.16.1"</span>
+<span class="g">+  version = "v1.16.2"</span></pre>
+    </div>
+    <div class="card bad"><h3>No se ve hasta aplicar</h3><ul class="small"><li>Los manifiestos renderizados</li><li>RBAC, webhooks, sondas, valores por defecto</li><li>Si Gatekeeper los admitirá</li></ul></div>
+  </div>
+  <div class="callout">Exactamente el renderizado en vuelo de la parte 1 — dentro de una plataforma que por lo demás está hidratada.</div>
+  <aside class="notes"><p>Por qué <code>helm_release</code> y no <code>kubernetes_manifest</code>: el segundo necesita las CRDs y el API server en tiempo de plan, lo que rompe los previews de PR. Así que se mantienen los charts y se hidrata su salida.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Qué se escribe, y dónde (DH2)</h2>
+  <table class="compact">
+    <tr><th>Fichero (junto al stack)</th><th>Contenido</th><th>Lo escribe</th></tr>
+    <tr><td><code>_releases.json</code></td><td>Una entrada por release: nombre, namespace, chart, versión, fichero de valores</td><td>El generador</td></tr>
+    <tr><td><code>_values-&lt;release&gt;.yaml</code></td><td>Los valores derivados que recibe el <code>helm_release</code> — los mismos</td><td>El generador</td></tr>
+    <tr><td><code>_rendered/&lt;release&gt;.yaml</code></td><td>Lo que devolverá <code>helm get manifest</code>, sin CRDs, ordenado por kind/namespace/nombre</td><td><code>ci/hydrate.sh</code></td></tr>
+    <tr><td><code>_rendered/&lt;release&gt;.hooks.yaml</code></td><td>Hooks: están en <code>helm template</code>, no en <code>helm get manifest</code></td><td><code>ci/hydrate.sh</code></td></tr>
+    <tr><td><code>_rendered/&lt;release&gt;.crds.sha256</code></td><td>Una línea por CRD: nombre y digest</td><td><code>ci/hydrate.sh</code></td></tr>
+  </table>
+  <div class="callout">Helm, <code>gator</code> y <code>KUBE_VERSION</code> se fijan en <code>.mise.toml</code> — las mismas versiones en el portátil y en CI.</div>
+  <aside class="notes"><p>El fichero de valores es la decisión clave: el generador lo escribe una vez, y tanto <code>helm_release</code> como <code>hydrate.sh</code> leen ese mismo fichero. Dos fuentes de valores harían del renderizado una suposición.</p></aside>
+</section>
+
+<section class="slide">
+  <h2><code>ci/hydrate.sh</code>, el núcleo</h2>
+<pre style="font-size:15.5px">mapfile -t release_files &lt; &lt;(git ls-files -co --exclude-standard '*/_releases.json')
+[ "${#release_files[@]}" -gt 0 ] || { echo "hydrate: nothing would be rendered" &gt;&amp;2; <span class="r">exit 1</span>; }
+for rf in "${release_files[@]}"; do
+  dir=$(dirname "$rf"); out="$dir/_rendered"; mkdir -p "$out"
+  find "$out" -maxdepth 1 -type f -delete          <span class="c"># una release eliminada no deja rastro</span>
+  jq -c '.[]' "$rf" | while read -r rel; do
+    <span class="c"># name, namespace, chart, version, values de la entrada; name validado</span>
+    helm template "$name" "$chart" --version "$version" --namespace "$ns" \
+      --values "$dir/$values" --include-crds --kube-version "${KUBE_VERSION:?pinned}" \
+      | python3 -I ci/split-rendered.py "$out" "$name"
+  done
+done</pre>
+  <p class="small" style="margin-top:14px"><code>split-rendered.py</code> separa manifiestos, hooks y digests de CRDs, ordena los objetos y <strong>falla</strong> ante un <code>Secret</code> con valor o un chart que no renderizó nada.</p>
+  <aside class="notes"><p>Plantilla en la propuesta del repositorio de despliegue. Probado sobre un ejemplo: determinista entre ejecuciones; un cambio de <code>replicaCount</code> de 2 a 3 aparece en el diff exactamente como <code>replicas: 2 → 3</code>.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Tres hallazgos medidos</h2>
+  <p class="small muted">Helm 3.19.0, un chart real de gestión de certificados (v1.16.2)</p>
+  <div class="cols c3">
+    <div class="card warn"><h3><code>--skip-crds</code> no basta</h3><p>Con las CRDs activadas por valores, el chart renderiza sus 6 CRDs desde <code>templates/</code>, y <code>--skip-crds</code> las sigue emitiendo. Hay que separar por <code>kind</code>.</p></div>
+    <div class="card warn"><h3>Las CRDs son ~97 %</h3><p>1,25 MB de un renderizado de 1,29 MB. El resto revisable son ~38 KB. Las CRDs se guardan como un digest por CRD, no enteras.</p></div>
+    <div class="card warn"><h3>Los hooks difieren</h3><p>Los cuatro objetos del hook post-install salen en <code>helm template</code> pero no en <code>helm get manifest</code>. Se guardan en un fichero aparte.</p></div>
+  </div>
+  <aside class="notes"><p>Son de esos datos que solo se aprenden midiendo. Cada uno cambió el diseño: separar por kind, digest de las CRDs, hooks aparte para que la comparación tras aplicar compare cosas equivalentes.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Valores tardíos: <code>late:&lt;input&gt;</code> (DH4)</h2>
+  <div class="cols c64">
+    <div>
+<pre style="font-size:16px"><span class="c"># _values-envoy-gateway.yaml</span>
+service:
+  loadBalancerIP: <span class="a">late:edge_ip_address</span>
+deployment:
+  replicas: 3</pre>
+      <ul class="small" style="margin-top:16px">
+        <li>Un valor de chart que viene de un <code>input</code> de outputs sharing se escribe como una marca con nombre.</li>
+        <li>El generador pasa el valor real como entrada <code>set</code> al aplicar.</li>
+        <li>G1 rechaza un valor de chart que viene de un <code>input</code> <strong>sin</strong> la marca.</li>
+      </ul>
+    </div>
+    <div class="card bad"><h3>Aquí nunca un mock</h3><p>Los mocks de preview sirven para un plan que se tira. En un renderizado commiteado y revisado, un valor falso realista no se distingue de uno real.</p></div>
+  </div>
+  <aside class="notes"><p>La comparación tras aplicar enmascara exactamente estos campos y ningún otro.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Lo que no se hidrata, a propósito (DH5)</h2>
+  <table>
+    <tr><th>Qué</th><th>Por qué</th><th>Cómo</th></tr>
+    <tr><td>CRDs</td><td>97 % del renderizado; enteras, el diff es ilegible</td><td><code>name sha256</code> por CRD — un cambio es un hash distinto</td></tr>
+    <tr><td><code>Secret</code> con datos</td><td>Un secreto en git nunca sale de su historial</td><td>El renderizado falla; los secretos los materializa ESO desde el almacén de secretos</td></tr>
+    <tr><td>Charts que usan <code>lookup</code></td><td>Renderizan distinto sin clúster</td><td>Prohibido en nuestros charts (G1); registrado por chart de terceros, vigilado tras aplicar</td></tr>
+  </table>
+  <div class="callout bad">R73: un valor secreto hidratado en git es crítico — cada clon lo lleva para siempre. La comprobación al renderizar es la guarda.</div>
+  <aside class="notes"><p>El fichero de valores tampoco recibe nunca un secreto — solo referencias (el nombre de un secreto, la ruta de una clave). Esa regla es anterior a la hidratación: outputs sharing ya prohíbe compartir secretos.</p></aside>
+</section>
+
+<!-- 6 -->
+<section class="slide section">
+  <div class="num">06</div>
+  <h2>Puertas que demuestran que se ejecutaron</h2>
+  <p>G0–G3, admisión antes del apply, y aplicado = revisado.</p>
+  <aside class="notes"><p>~7 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Cuatro puertas</h2>
+  <table class="compact">
+    <tr><th>Puerta</th><th>Cuándo</th><th>Qué</th><th>Bloquea</th></tr>
+    <tr><td>G0 — integridad</td><td>Cada PR</td><td><code>terramate generate --detailed-exit-code</code>; <code>hydrate.sh</code> y ningún cambio bajo <code>_rendered/</code></td><td>Siempre</td></tr>
+    <tr><td>G1 — estructura</td><td>Cada PR</td><td>conftest sobre resolución, stacks, manifiestos y bindings; <code>gator test</code> sobre <code>_rendered/</code></td><td>Siempre</td></tr>
+    <tr><td>G2 — escaneo estático</td><td>Cada PR</td><td>Checkov sobre el HCL generado</td><td>HIGH/CRITICAL</td></tr>
+    <tr><td>G3 — escaneo del plan</td><td>Por entorno</td><td>Checkov + conftest sobre <code>plan.json</code></td><td>HIGH/CRITICAL</td></tr>
+  </table>
+  <div class="callout">G0, G1 y G2 no necesitan <strong>credenciales de nube</strong>. G3 se ejecuta con una identidad de solo lectura por entorno, un job por cada entorno que toca el PR.</div>
+  <aside class="notes"><p>La identidad de plan nunca tiene un rol amplio de visor: un PR desde cualquier rama puede alcanzarla, así que recibe una lista de lectura enumerada.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Admisión antes del apply (DH6)</h2>
+  <div class="cols">
+    <div>
+<pre style="font-size:16px"><span class="c"># en ci/g1.sh, por entorno</span>
+for d in $(terramate list --tags "$env"); do
+  find "$d/_rendered" -name '*.yaml'
+done | xargs gator test \
+  --filename=policy/gatekeeper/ ...
+<span class="c"># cero ficheros renderizados → falla</span></pre>
+    </div>
+    <div class="card ok"><h3>Se detecta en el PR</h3><ul class="small"><li>Un pod que tolera el pool <code>system</code> sin ser suyo (P11)</li><li>Privilegios fuera del pool aislado con gVisor (P13)</li><li>Una imagen sin digest</li><li>Una cuenta de servicio con el prefijo de otro entorno (P12)</li></ul></div>
+  </div>
+  <div class="callout">La admisión sigue siendo la última línea de defensa; el PR pasa a ser la primera.</div>
+  <aside class="notes"><p>Los mismos ConstraintTemplates y Constraints que ejecuta el clúster, con los parámetros del entorno. Esto convierte el riesgo de deriva del registro en un fallo de CI.</p></aside>
+</section>
+
+<section class="slide statement">
+  <div class="big">Una puerta que no puede ejecutarse es peor que no tenerla, <em>porque informa de éxito</em>.</div>
+  <aside class="notes"><p>Ejemplos medidos: conftest sin <code>--all-namespaces</code> solo evalúa <code>package main</code> y pasa con 0 tests; <code>--data registry/</code> deja vacía la ruta de datos y un trait desconocido pasa; un bucle con nullglob sobre nada sale con 0. Cada puerta aquí cuenta lo que evaluó y falla con cero.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Aplicado = revisado (DH7)</h2>
+  <div class="cols">
+    <ul class="small">
+      <li>Tras cada <code>helm_release</code>, el despliegue compara <code>helm get manifest</code> con <code>_rendered/&lt;release&gt;.yaml</code>, y <code>helm get hooks</code> con <code>.hooks.yaml</code>.</li>
+      <li>Solo se enmascaran los campos <code>late:*</code>.</li>
+      <li>Una diferencia hace fallar el paso y marca el stack como <code>drifted</code> en la mitad observada de la CMDB.</li>
+    </ul>
+    <div class="card warn"><h3>R72 — renderizado ≠ aplicado</h3><ul class="small"><li>El proveedor incrusta una versión de Helm distinta de la del CLI</li><li>Un chart de terceros llama a <code>lookup</code></li><li><code>KUBE_VERSION</code> desacompasado del clúster</li></ul></div>
+  </div>
+  <aside class="notes"><p>Sin esta comparación la salida hidratada es una afirmación que nadie comprueba. Con ella, revisión, política y despliegue se refieren a los mismos bytes.</p></aside>
+</section>
+
+<!-- 7 -->
+<section class="slide section">
+  <div class="num">07</div>
+  <h2>La reconciliación sigue siendo push</h2>
+  <p>SHIM separa la traducción de la reconciliación. Elegimos push, a propósito.</p>
+  <aside class="notes"><p>~6 minutos.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Despliegue: un job por entorno</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1100 320" width="1100" height="320">
+      <rect class="box-acc" x="20" y="120" width="160" height="80" rx="8"/><text x="100" y="156" text-anchor="middle" class="t-acc">merge a main</text><text x="100" y="180" text-anchor="middle" class="t-muted">modelo hidratado</text>
+      <rect class="box" x="240" y="120" width="180" height="80" rx="8"/><text x="330" y="156" text-anchor="middle">landing zone</text><text x="330" y="180" text-anchor="middle" class="t-muted">primero</text>
+      <rect class="box" x="490" y="30" width="190" height="70" rx="8"/><text x="585" y="72" text-anchor="middle">qa</text>
+      <rect class="box" x="490" y="125" width="190" height="70" rx="8"/><text x="585" y="167" text-anchor="middle">dev · demos</text>
+      <rect class="box" x="490" y="220" width="190" height="70" rx="8"/><text x="585" y="262" text-anchor="middle">sandbox · ephem.-*</text>
+      <rect class="box-warn" x="760" y="120" width="160" height="80" rx="8"/><text x="840" y="156" text-anchor="middle">prod</text><text x="840" y="180" text-anchor="middle" class="t-muted">el último</text>
+      <rect class="box-ok" x="960" y="120" width="120" height="80" rx="8"/><text x="1020" y="156" text-anchor="middle" style="fill:var(--ok)">CMDB</text><text x="1020" y="180" text-anchor="middle" class="t-muted">observada</text>
+      <path class="arrow" d="M180,160 L235,160"/>
+      <path class="arrow" d="M420,150 L485,70"/><path class="arrow" d="M420,160 L485,160"/><path class="arrow" d="M420,170 L485,250"/>
+      <path class="arrow" d="M680,65 L755,145"/><path class="arrow" d="M680,160 L755,160"/><path class="arrow" d="M680,255 L755,175"/>
+      <path class="arrow" d="M920,160 L955,160"/>
+    </svg>
+  </div>
+  <p class="small">Cada job se liga a su GitHub Environment y suplanta a <code>tf-apply-&lt;env&gt;@</code>, alcanzable solo desde <code>&lt;env&gt;@refs/heads/main</code> (DX9).</p>
+  <aside class="notes"><p>Orden: primero la landing zone, los no productivos en paralelo, prod el último. Cada job lee solo su prefijo de estado. La sincronización de la CMDB escribe la mitad observada en su propia rama, nunca en main (eso exigiría saltarse la protección y volvería a disparar el despliegue).</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Por qué no un agente pull (DH8)</h2>
+  <div class="cols">
+    <div class="card"><h3>Identidad</h3><p>La identidad de apply de cada entorno está ligada a su Environment <strong>y</strong> a <code>main</code>. Un agente pull es una identidad potente dentro de un clúster que esa misma infraestructura aloja.</p></div>
+    <div class="card"><h3>Infraestructura con estado</h3><p>Bases de datos, claves, redes: el auto-apply continuo corrige la deriva destruyendo. La deriva se detecta cada día y <strong>se decide en un PR</strong>.</p></div>
+  </div>
+  <div class="callout">Como el modelo está hidratado, pasar más adelante una clase de recursos a pull cambiaría el reconciliador, no un solo objeto commiteado.</div>
+  <aside class="notes"><p>Es la independencia del modo de entrega de la parte 1. Push es una elección de hoy, no una limitación del modelo.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Los Environments que GitHub crea al vuelo</h2>
+  <div class="cols">
+    <div class="card bad"><h3>La trampa</h3><p>Un job que nombra un Environment inexistente obtiene uno creado al vuelo — sin revisores ni política de ramas — y su token lleva <code>environment: &lt;env&gt;</code>. Una identidad ligada solo a ese claim es suplantable desde cualquier rama.</p></div>
+    <div class="card ok"><h3>El arreglo</h3><p>Ligar las identidades de apply y destroy a <code>env_ref = &lt;env&gt;@refs/heads/main</code>; crear los Environments antes de fusionar el binding; validar las entradas de los workflows manuales en un job sin <code>environment:</code>.</p></div>
+  </div>
+  <aside class="notes"><p>R71. Un detalle, pero es la diferencia entre "merge = despliegue" y "cualquier rama puede desplegar".</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Alternativas consideradas en Google Cloud</h2>
+  <table class="compact">
+    <tr><th>Producto</th><th>Postura</th><th>Por qué</th></tr>
+    <tr><td>kpt (dry/wet)</td><td><span class="tag ok">idea adoptada</span></td><td><code>_rendered/</code> es la mitad húmeda, en el mismo commit que la intención</td></tr>
+    <tr><td>Config Sync</td><td><span class="tag bad">no</span></td><td>Pull, y renderiza dentro del clúster — el renderizado en vuelo que DH2 elimina</td></tr>
+    <tr><td>Policy Controller</td><td><span class="tag bad">no</span></td><td>Gatekeeper autogestionado: una versión en tres nubes; <code>gator</code> en CI cumple el mismo papel</td></tr>
+    <tr><td>Config Connector / Controller</td><td><span class="tag bad">no</span></td><td>Duplica a OpenTofu; autocorrección continua sobre infraestructura con estado</td></tr>
+    <tr><td>Cloud Deploy</td><td><span class="tag warn">mismo principio</span></td><td>Renderizar una vez y promocionar lo renderizado; añadimos revisión en el PR y la comparación tras aplicar</td></tr>
+  </table>
+  <aside class="notes"><p>El camino gestionado en esa nube es pull con reconciliación continua, también para la infraestructura. La plataforma hidrata como kpt o Cloud Deploy, pero mantiene push. El razonamiento es equivalente en las otras dos nubes.</p></aside>
+</section>
+
+<!-- 8 -->
+<section class="slide section">
+  <div class="num">08</div>
+  <h2>Pendientes y lecciones</h2>
+  <aside class="notes"><p>~4 minutos, y después preguntas.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Pendiente de verificar</h2>
+  <table>
+    <tr><th>#</th><th>Verificación</th><th>Se cierra cuando</th></tr>
+    <tr><td>VH1</td><td>Renderizado igual a aplicado</td><td>Para cada chart de plataforma en <code>qa</code>, <code>helm get manifest</code> iguala <code>_rendered/</code>, enmascarando <code>late:*</code></td></tr>
+    <tr><td>VH2</td><td>La versión de Helm del proveedor</td><td>El Helm incrustado en el proveedor fijado coincide con el CLI de <code>.mise.toml</code></td></tr>
+    <tr><td>VH3</td><td><code>gator</code> sobre el renderizado</td><td>Un chart con una tolerancia de <code>system</code> desde un namespace ajeno falla G1 por P11</td></tr>
+    <tr><td>VH4</td><td><code>hydrate.sh</code></td><td><span class="tag ok">hecho</span> determinista; separa CRDs y hooks; falla sin entrada y ante un Secret con datos</td></tr>
+  </table>
+  <aside class="notes"><p>Ser explícitos sobre qué está diseñado y qué medido es parte del método. Tres de estas necesitan un clúster real.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Lecciones</h2>
+  <ol class="small">
+    <li><strong>Comprobad si ya sois un SHIM.</strong> Código generado commiteado más una puerta de integridad es casi todo.</li>
+    <li><strong>Encontrad el único sitio donde se renderiza en vuelo.</strong> Para nosotros, <code>helm_release</code>; para otros, el Helm de un controlador GitOps.</li>
+    <li><strong>Un fichero de valores, dos lectores.</strong> Lo que se renderiza y lo que se aplica deben leer la misma entrada.</li>
+    <li><strong>Medid las herramientas.</strong> Tres de nuestras suposiciones sobre Helm eran falsas hasta medirlas.</li>
+    <li><strong>Cada puerta cuenta lo que comprobó.</strong> Cero es un fallo.</li>
+    <li><strong>Elegid el reconciliador por clase de recurso.</strong> Al modelo le da igual.</li>
+  </ol>
+  <aside class="notes"><p>Si alguien pregunta "¿qué haríais distinto?": hidratar Kubernetes desde el primer día, y poner la comparación tras aplicar antes del primer despliegue en producción.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Resumen</h2>
+  <div class="grow">
+    <svg viewBox="0 0 1100 300" width="1100" height="300">
+      <rect class="box-acc" x="20" y="100" width="220" height="100" rx="10"/><text x="130" y="140" text-anchor="middle" class="t-acc">Intención</text><text x="130" y="168" text-anchor="middle" class="t-muted">binding · manifiestos</text>
+      <rect class="box-warn" x="300" y="100" width="220" height="100" rx="10"/><text x="410" y="140" text-anchor="middle">Traducción</text><text x="410" y="168" text-anchor="middle" class="t-muted">resolver · generadores</text>
+      <rect class="box-ok" x="580" y="100" width="220" height="100" rx="10"/><text x="690" y="140" text-anchor="middle" style="fill:var(--ok)">Hidratado en main</text><text x="690" y="168" text-anchor="middle" class="t-muted">_*.tf · _rendered/ · CMDB</text>
+      <rect class="box" x="860" y="100" width="220" height="100" rx="10"/><text x="970" y="140" text-anchor="middle">Reconciliación push</text><text x="970" y="168" text-anchor="middle" class="t-muted">por entorno</text>
+      <path class="arrow" d="M240,150 L295,150"/><path class="arrow" d="M520,150 L575,150"/><path class="arrow-acc" d="M800,150 L855,150"/>
+      <text x="550" y="250" text-anchor="middle" class="t-muted">G0 · G1 (+gator) · G2 · G3 — cada una demuestra que evaluó algo</text>
+    </svg>
+  </div>
+  <aside class="notes"><p>Una imagen para dejar en pantalla durante las preguntas.</p></aside>
+</section>
+
+<section class="slide title">
+  <div class="kicker">Preguntas</div>
+  <h1>Gracias</h1>
+  <div class="sub">Referencias de diseño: arquitectura §13–§14.5 · modelo de arquetipos §12 · source-hydration DH1–DH8 · multi-environment DX1, DX8, DX9.</div>
+  <aside class="notes"><p>Preguntas para arrancar: "¿Por qué no Argo CD con el renderizado desactivado?" (posible más adelante, por clase de recurso; hoy el motivo es el modelo de identidad). "¿Cuánto ocupa <code>_rendered/</code>?" (decenas de KB por release cuando las CRDs son digests). "¿Y los hooks de Helm en un rollback?" (fichero aparte; el rollback es redesplegar un digest anterior, no helm rollback).</p></aside>
+</section>

@@ -194,6 +194,8 @@ docs/en/proposals/, docs/es/proposals/   propuestas de diseño para deployments 
 schemas/                JSON Schema, GENERADO a partir de registry/
 registry/               FUENTE DE VERDAD para capabilities, traits, zones, labels
 talks/                  presentaciones HTML de una hora, en inglés y español (talks/es/); no son especificación (talks/README.md)
+talks/src/, talks/tools/   fuentes de las diapositivas por idioma, y el motor y los scripts que construyen y comprueban las presentaciones
+.claude/                agentes, skills y configuración de Claude Code ("Delegación y coste de modelo")
 .github/workflows/
 ```
 
@@ -289,6 +291,28 @@ Asentado ahí, no reabrir:
 **La memoria de la JVM tiene números concretos en §8.3, no una nota al pie.** Tres caminos distintos de OOMKill, todos con exit 137 y nada en el log de la aplicación: una JVM anterior a 8u372/11.0.16 en un nodo cgroups v2 leyendo la memoria *del host*; el 25% por defecto sin flag; y `-Xmx` fijado al límite completo sin dejar nada para los 250–400 MiB de non-heap.
 
 **El frontend tiene cuatro detalles, todos encontrados en el primer deployment, dos de los cuales lo bloquean directamente** (§10): `nginxinc/nginx-unprivileged` frente a PSS `restricted` y `readOnlyRootFilesystem`; `env.js` en runtime en lugar de un `VITE_API_URL` en tiempo de build, que produciría una imagen por environment y mataría la promoción; `Cache-Control` asimétrico; y `try_files $uri /index.html`. Los dos últimos se despliegan con éxito y están rotos de todas formas — el peor modo de fallo.
+
+---
+
+## Delegación y coste de modelo
+
+El trabajo repetitivo lo hacen **agentes y skills con modelos de menor coste, Haiku en primer lugar**. La sesión principal se queda con lo que exige criterio. La configuración vive en `.claude/` y está versionada, así que se aplica en cada sesión y a todo el que trabaje aquí.
+
+| Trabajo | Modelo | Dónde |
+|---|---|---|
+| Mecánico y repetitivo: paridad en/es, el barrido previo al commit, construir y comprobar las charlas, validar el registry y los enlaces, inventarios ("qué ficheros citan DX4") | **`haiku`** | agentes `bilingual-checker`, `leak-sweeper`, `deck-verifier`, `repo-checker`; se llega a ellos con las skills `/bilingual-sync`, `/leak-sweep`, `/repo-validate`, `/talk-deck` |
+| Traducir prosa en ↔ es cuando una copia ya está escrita y aprobada | `sonnet` | agente `translator` |
+| Decisiones de diseño, revisión de seguridad, evaluación de riesgos, planificar un cambio en un documento propenso a regresiones, investigación, y revisar lo que devuelve un agente | sesión principal | skills `/design-change`, `/ship-pr` |
+
+Reglas:
+
+- **Delegar por defecto.** Antes de ejecutar a mano en la sesión principal una comprobación de paridad, un barrido, una construcción o una búsqueda, se usa la skill o el agente que la hace. Haiku es el modelo por defecto para cualquier tarea delegada que no requiera criterio; se elige un modelo más capaz solo cuando la tarea lo necesita, y la razón es la tarea, no la comodidad.
+- **El determinismo vive en scripts, no en prompts.** Un modelo barato ejecuta un script e informa; no decide qué significa "paridad" o "una fuga". Los scripts son `.claude/skills/bilingual-sync/parity.py`, `.claude/skills/leak-sweep/sweep.sh`, `.claude/skills/repo-validate/links.py`, `.github/scripts/check-registry-enums.py`, y `talks/tools/build-all.sh` y `check-all.sh`. Cada uno falla cuando no ha evaluado nada — la misma regla que las puertas (trampas, "Una puerta que no puede ejecutarse").
+- **El informe de un agente no es evidencia.** La sesión principal lee el informe, comprueba cada hallazgo antes de actuar sobre él, y mira las capturas ella misma: ningún script mide el texto de un SVG.
+- **Los agentes nunca hacen commit, push ni escriben en GitHub.** Publicar es `/ship-pr`, que ejecuta la sesión principal cuando el usuario lo pide.
+- **La tercera repetición se convierte en skill.** Cuando un proceso se ejecuta a mano por tercera vez, se convierte en un script más una skill aquí, en el mismo pull request que el trabajo que lo necesitó.
+- La configuración nombra los modelos por alias (`haiku`, `sonnet`), que sigue a la versión vigente; ningún identificador completo de modelo se escribe en este repositorio, en commits ni en pull requests.
+- La sesión principal compacta a **500.000 tokens** (`autoCompactWindow` en `.claude/settings.json`), y los agentes a 200.000. Una configuración de usuario para el modelo tiene precedencia sobre el fichero: `/autocompact 500000` la restablece.
 
 ---
 
