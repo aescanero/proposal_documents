@@ -7,7 +7,8 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #05080b; color: var(--fg); font-family: var(--sans); overflow: hidden; }
-#stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 0 0; }
+/* fixed: an unscaled 1280px stage must not widen a phone or tablet layout viewport before fit() runs */
+#stage { position: fixed; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
 .slide { position: absolute; inset: 0; width: 1280px; height: 720px; padding: 56px 72px 64px; background: var(--bg);
   display: none; flex-direction: column; overflow: hidden; }
 .slide.active { display: flex; }
@@ -112,3 +113,27 @@ body.overview #progress, body.overview #help { display: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 .card.ok h3 { color: var(--ok); } .card.bad h3 { color: var(--bad); } .card.warn h3 { color: var(--warn); }
+
+/* touch: toolbar and notes drawer (engine.js adds them; body.touch after the first touch) */
+body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#toolbar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: none; gap: 6px; z-index: 7;
+  background: rgba(23, 32, 41, .92); border: 1px solid var(--line); border-radius: 999px; padding: 6px; }
+body.bar-on #toolbar { display: flex; }
+#toolbar button, #drawer .x { font: 600 18px var(--sans); color: var(--fg); background: var(--panel2); border: 1px solid var(--line);
+  border-radius: 999px; min-width: 48px; height: 44px; padding: 0 14px; cursor: pointer; }
+#drawer { position: fixed; left: 0; right: 0; bottom: 0; max-height: 42vh; overflow: auto; z-index: 6; display: none;
+  background: rgba(15, 20, 25, .97); border-top: 2px solid var(--accent); padding: 14px 64px 72px 20px; font-size: 17px; line-height: 1.5; }
+body.notes-open #drawer { display: block; }
+#drawer .x { position: absolute; right: 12px; top: 10px; }
+#drawer p { margin: 0 0 10px; font-size: 17px; }
+body.touch #help { font-size: 13px; }
+
+/* without JavaScript (a file preview): every slide, stacked, zoomed to the page width */
+html:not(.js), html:not(.js) body { overflow: auto; height: auto; }
+html:not(.js) #stage { position: static; transform: none; width: auto; height: auto; }
+html:not(.js) .slide { display: flex; position: relative; margin: 0 auto 12px; }
+html:not(.js) #progress, html:not(.js) #help { display: none; }
+@media (max-width: 1299px) { html:not(.js) .slide { zoom: .75; } }
+@media (max-width: 979px) { html:not(.js) .slide { zoom: .58; } }
+@media (max-width: 759px) { html:not(.js) .slide { zoom: .45; } }
+@media (max-width: 589px) { html:not(.js) .slide { zoom: .3; } }

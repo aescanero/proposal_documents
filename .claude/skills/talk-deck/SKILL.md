@@ -31,3 +31,8 @@ The built HTML is committed. A rebuild with no source change is byte-identical �
 5. **Look at the montages yourself.** The checker does not measure SVG text: overlapping labels and labels outside their boxes are found only by eye, and are more frequent in Spanish. Fix the source, rebuild, re-check.
 6. Update `talks/README.md` (both language sections) and, for a new talk, the closing "series" slide of the others and the root `README.md` row.
 7. Run `/bilingual-sync` and `/leak-sweep`, then ship.
+8. **Republish the tablet copy.** The decks are presented from a private claude.ai Artifact: an index page plus `en/NN-*.html` and `es/NN-*.html` — <https://claude.ai/artifact/Ce87eEMG64HAH7mTeiMhz5>. Copy the built decks next to the index in the scratchpad and publish with that URL as `url` (read it first from a new conversation), so the link the presenter has keeps working. GitHub's file view never runs the decks.
+
+## Touch and previews
+
+`check-all.sh` also runs each deck on an emulated tablet (tap the right third, swipe both ways, centre tap shows the toolbar, the notes button opens the in-page drawer) and with JavaScript disabled (every slide visible, as a file preview shows it). The stage is `position: fixed` on purpose: an unscaled 1280 px stage in the flow widens a tablet's layout viewport before `fit()` runs, and the whole deck renders zoomed out. Popups, fullscreen and `history.replaceState` are optional — a framed or mobile browser refuses them — so the engine falls back (notes drawer) or ignores the refusal.
