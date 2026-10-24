@@ -381,6 +381,7 @@ bindings:
   policy:              { archetype: policy-gatekeeper, version: 1.0.0,    stack_id: gcp-qa-policy }
   ingress:             { archetype: gateway-envoy-gke, version: 3.1.0,    stack_id: gcp-qa-gateway }
   certs:               { archetype: cert-manager, version: 1.0.4,         stack_id: gcp-qa-certs }
+  mesh:                { archetype: mesh-istio-gke, version: 1.0.0,       stack_id: gcp-qa-mesh }  # istio-qa: east-west mTLS, opt-in per consumer
   secrets:             { archetype: secrets-eso-gsm, version: 0.1.0,      stack_id: gcp-qa-secrets }
   monitoring:          { archetype: monitoring-oss, version: 0.1.0,       stack_id: gcp-qa-monitoring }
   oidc-idp:            { archetype: keycloak, version: 4.1.0,             stack_id: gcp-qa-keycloak }

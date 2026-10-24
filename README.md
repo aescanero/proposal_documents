@@ -25,7 +25,7 @@ Inside each language folder:
 | `archetype-model.md` | What may be composed with what — manifests, capabilities, traits, pools, CMDB, resolution |
 | `terramate-outputs-sharing-architecture.md` | How it is generated and applied — generators, outputs sharing, IAM, policy, CI/CD, five runtime guides |
 | `developer-guide.md` | For application developers — branching, versioning, build, rollback, and the three languages |
-| `risk-register.md` | 73 risks by domain (70 active), reviewed at each phase gate |
+| `risk-register.md` | 77 risks by domain (74 active), reviewed at each phase gate |
 | `glossary.md` | Every technical term in the documents above, with its definition |
 | `proposals/sonarqube-qa/` | Design proposal, in two stages: elements and dependencies, then the layer-5 `sonarqube` archetype and its implementation plan |
 | `proposals/sonarqube-qa-cloudsql/` | SonarQube's `qa` path with the default `database-platform` provider: its PostgreSQL on its own Cloud SQL instance, through the Auth Proxy sidecar |
@@ -34,6 +34,7 @@ Inside each language folder:
 | `proposals/monitoring-qa/` | The layer-3 `monitoring-oss` archetype on `qa` and its layer-1b counterpart: Prometheus, Alertmanager, Loki, Fluent Bit, Grafana, and who watches the watcher |
 | `proposals/cert-manager-qa/` | The layer-3 `cert-manager` archetype on `qa`: in-cluster internal CA, approver-policy, trust-manager, the `certs` 1.1.0 contract and the `cert-manager` trait |
 | `proposals/envoy-gateway-qa/` | The layer-3 `gateway-envoy-gke` archetype on `qa`: one Gateway behind the GLB via a standalone NEG, hostname ownership between tenants, timeouts, the `ingress` 3.2.0 contract and the `backend-tls` trait |
+| `proposals/istio-qa/` | The layer-3 `mesh-istio-gke` archetype on `qa`: self-managed Istio in ambient mode, opt-in per consumer, workload identity from cert-manager istio-csr against a name-constrained intermediate, default-deny authorisation by SPIFFE identity, HBONE in every `NetworkPolicy`, and the `mesh` 1.0.0 contract |
 | `proposals/kafka-qa/` | The layer-4 `kafka` archetype on `qa`: Strimzi in KRaft mode, mTLS with the internal CA, the multi-tenant contract (prefixed topics, derived ACLs, quotas), capacity budgets and the `event-bus` 2.1.0 contract |
 | `proposals/gatekeeper-qa/` | The layer-2b `policy-gatekeeper` archetype on `qa`: who owns each admission rule, the consolidated rule catalogue, PSA for Pod Security, exceptions by name derived from resolution, `gator` tests in CI and the `policy` 1.1.0 contract |
 | `proposals/postgres-cloudsql-qa/` | The layer-4 `postgres-cloudsql` archetype, default `database-platform` provider: a global provider per environment, managed first, the `database-platform` 2.0.0 contract shared with CloudNativePG, and the provider matrix in CI |

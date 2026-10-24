@@ -348,6 +348,14 @@ All five runtime guides (GKE, EKS, Cloud Run, ECS Fargate, AKS) follow the same 
 | **What never crosses the sharing boundary** | Outputs sharing resolves into `TF_VAR_*` environment variables (visible in crash dumps, subprocess environments, CI logs, `ps` output); secrets must never be shared this way — only references, fetched locally under the consumer's own identity. |
 | **Guard rails above the pipeline** | Three-layer defence in depth: Org Policies/SCPs/Azure Policy (cannot be disabled by the pipeline) → permission boundaries (cannot be escaped by a tenant) → least-privilege role policies (reviewed per PR). |
 | **Namespace as tenancy boundary** | On GKE/EKS, since workload identity is scoped by namespace, the namespace itself is the multi-tenant isolation boundary and must never be shared between instances. |
+| **Service mesh (`mesh`, `mesh-istio-gke`)** | The layer 3 capability that gives east-west traffic mutual TLS and a workload identity, and lets a server authorise callers by that identity. On GKE it is self-managed Istio OSS in ambient mode; a consumer joins only by requiring `mesh` (opt-in). It does not replace Envoy Gateway, the applications' own TLS or `NetworkPolicy` (`istio-qa`). |
+| **Ambient mode** | Istio's sidecar-free data plane: one ztunnel per node carries L4 mTLS for every mesh pod on it, and a waypoint adds L7 only where asked. Pods are not modified, so an Istio upgrade does not restart applications. |
+| **ztunnel** | Istio ambient's per-node proxy (a DaemonSet in `istio-node`): it obtains each local pod's certificate, encrypts and authenticates its traffic and enforces L4 `AuthorizationPolicy`. A ztunnel restart cuts that node's mesh connections. |
+| **istio-cni** | The node agent that chains a CNI plugin and redirects mesh pods' traffic to ztunnel inside the pod's network namespace. On GKE it needs `global.platform=gke`, or pods silently never join the mesh. |
+| **Waypoint** | An Envoy proxy per namespace (a Gateway API `Gateway` with class `istio-waypoint`) that applies L7 mesh policy. Requested with the `waypoint` trait and created by the mesh archetype, never by a tenant. |
+| **HBONE** | HTTP-Based Overlay Network Environment: the mTLS tunnel between ztunnels, on tcp **15008**. A mesh namespace's `NetworkPolicy` must admit 15008 next to the application's port, or mesh traffic times out with no error (R74). |
+| **SPIFFE trust domain** | The first part of a mesh identity (`spiffe://<trust domain>/ns/<namespace>/sa/<ksa>`). Per environment, `<env>.mesh.disasterproject.internal`, never the default `cluster.local`, so two environments never accept each other's identities. |
+| **istio-csr** | cert-manager's agent that answers the mesh's certificate requests and signs them through the `mesh-ca` intermediate of `internal-ca`, so istiod holds no CA key. The intermediate carries name constraints so a mesh certificate can never serve as a `.svc` server certificate (R76). |
 
 ---
 
@@ -559,7 +567,7 @@ All five runtime guides (GKE, EKS, Cloud Run, ECS Fargate, AKS) follow the same 
 
 ---
 
-## 26. Risk register (`risk-register.md`) — 73 risks by domain (70 active)
+## 26. Risk register (`risk-register.md`) — 77 risks by domain (74 active)
 
 Each risk has a stable, never-reused R-number, a likelihood, an impact, and a mitigation tied to a document section.
 
@@ -620,6 +628,7 @@ Each risk has a stable, never-reused R-number, a likelihood, an impact, and a mi
 | **R67–R69** | Many environments: names that are a prefix of others, or an environment parsed out of a stack id; a resource outside its environment's region or jurisdiction; a default equal to a real environment's value. See `risk-register.md`. |
 | **R70–R71** | An environment copied from another's stacks, or a hand-kept list of environments; an environment identity federated before its protected GitHub Environment exists, or without the branch. See `risk-register.md`. |
 | **R72–R73** | Rendered manifests that are not what is applied; a secret value hydrated into git through `_rendered/`. See `risk-register.md`. |
+| **R74–R77** | The service mesh: a mesh namespace's `NetworkPolicy` without 15008 (HBONE); node privilege in istio-cni and ztunnel; a mesh certificate accepted as a `.svc` server certificate; `STRICT` rejecting the load balancer in front of Envoy. See `risk-register.md`. |
 
 **Top five risks** (ranked by likelihood × impact, mitigation not yet in place): 1) R2 (missing `after`), 2) R12 (wildcard OIDC `sub`), 3) R26 (pod range sized for too few nodes), 4) R34 (registry drift), 5) R5 (shared platform destroyed by instance teardown).
 

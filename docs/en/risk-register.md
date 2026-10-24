@@ -6,7 +6,7 @@
 |---|---|
 | **Scope** | Every identified failure mode across generation, resolution, identity, edge, policy and multi-tenancy |
 | **Section references** | `§n` refers to the architecture document unless prefixed `AM §n` (archetype model) |
-| **Identifiers** | R1–R73. R28 is **retired** (duplicate of R26), and R38 and R39 are retired with the control plane DNS endpoint (`landing-zone-qa` DZ4); retired numbers are not reused |
+| **Identifiers** | R1–R77. R28 is **retired** (duplicate of R26), and R38 and R39 are retired with the control plane DNS endpoint (`landing-zone-qa` DZ4); retired numbers are not reused |
 | **Review cadence** | At each roadmap phase gate, and whenever a pinned tool version changes |
 
 Risks are grouped by domain rather than numbered order, because that is how they are reviewed. The original R-numbers are stable identifiers and must not be reused if a risk is retired.
@@ -59,6 +59,7 @@ A risk whose mitigation is a CI gate is only mitigated once that gate is **block
 | R61 | **State readable through project-level grants when layer 0 adopts an existing project**: identities that already hold `owner`, `editor` or `storage.admin` on the project read and write every state object | High in an adopted project | Critical — every environment's state, the landing zone's included, readable and writable outside the pipeline | Narrowed to resource level before the bootstrap stores state; state per prefix and keys per key; DATA_READ audit on `storage.googleapis.com` (`landing-zone-qa` §1.5, RZ6) |
 | R63 | **The IAM-administration bound out of step with the roles it guards**: the landing zone's apply identity administers project IAM bounded to a role list; a role added without updating the bound, or a privileged role slipped into the list | Medium | High — a 403 (safe) in the first case; an escalation path in the second | One `global.identities` list read by the grantor and by the bound; module validations refuse `owner`, `editor`, IAM administration and token-creator roles in the grantable list; the bootstrap change is reviewed by security (`landing-zone-qa` DZ13, RZ8) |
 | R73 | **A secret value hydrated into git**: a chart rendered into `_rendered/` with a `Secret` carrying `data` or `stringData`, or a values file fed a secret | Low with the rule | Critical — it never leaves the history, and every clone carries it | `split-rendered.py` fails on a `Secret` with a value; secrets materialised only by ESO; values files never receive a secret, only references (§14.5, §11.6; `source-hydration` DH5) |
+| R76 | **A mesh identity certificate accepted as a `.svc` server certificate**, or a tenant obtaining one: the mesh intermediate chains to the same root every service trusts | Medium without name constraints | High — impersonation towards anyone who trusts `internal-ca-bundle` | Critical `nameConstraints` on the `mesh-ca` intermediate (SPIFFE URIs of the environment's trust domain, istiod's name only), checked by G1 on the render; approver-policy admits `mesh-ca` only for istio-csr's `ServiceAccount` (`istio-qa` §3, VS4) |
 
 ## 3. Networking and address planning
 
@@ -72,6 +73,7 @@ A risk whose mitigation is a CI gate is only mitigated once that gate is **block
 | R38 | *Retired — the control plane DNS endpoint removes the authorized networks it described (`landing-zone-qa` DZ4). Number not reused.* | — | — | — |
 | R68 | **A resource outside its environment's region or jurisdiction** | Medium with several regions | High — data outside its territory; cross-region latency and cost | `gcp.resourceLocations` on each jurisdiction's folder; a non-production project and a state bucket per jurisdiction; G1 `environment.placement`; G3 `terraform.own_location` (§13.4; `multi-environment` DX4, DX5) |
 | R66 | **VPC egress denied by default blocks a legitimate flow**: a port other than 443, or the allow for the environment's own range missing | Medium with each new archetype | High if it is the internal allow — nothing fails at apply, and every admission webhook times out (with `failurePolicy: Fail`, lock-out); Medium otherwise | Logged deny rule; the allow list (443, the environment's range, the private VIP) written before the cluster; other ports per archetype in `egress_extra`, reviewed; the list verified before Gatekeeper is installed (`network-qa` §2, VW6) |
+| R74 | **A mesh namespace's `NetworkPolicy` without 15008 (HBONE)**: in ambient, pod-to-pod traffic arrives on the tunnel port, not the application's | High without generation | High — the consumer stops receiving traffic as it joins the mesh; connections time out with no error | 15008 emitted by `gen_tenant_namespace` from the contract's `hbone_port`, never by hand; G1 rule on mesh consumers; kubelet probes admitted from `169.254.7.127/32` (`istio-qa` §6, VS1) |
 
 ## 4. Edge and ingress
 
@@ -83,6 +85,7 @@ A risk whose mitigation is a CI gate is only mitigated once that gate is **block
 | R24 | **`kubernetes_manifest` breaks PR previews** | High if used | Medium | Package Gateway API custom resources in the archetype's Helm chart; deploy via `helm_release` (§10.5) |
 | R44 | **OIDC `SecurityPolicy` applied to a route that also serves machine clients** with their own bearer tokens | Medium, by homogeneity | High — every API client is redirected to the IdP and fails | Assertion in the generator for archetypes that authenticate themselves; documented next to the Keycloak exception (R22) |
 | R45 | **Default 30 s backend-service timeout on the GCP external Application LB** | High for large uploads | Medium — intermittent 502 | Timeout set explicitly in the edge stack; matching Envoy `BackendTrafficPolicy` |
+| R77 | **Mesh `STRICT` where clients without a mesh identity arrive**: the GLB's front ends and health checks rejected by ztunnel in front of Envoy | Medium | Critical — the edge has no healthy backends, the environment is out of service | `PERMISSIVE` only on Envoy's listener and readiness ports, STRICT elsewhere; GLB backend-health alert; plan B keeps Envoy outside the mesh (`istio-qa` §7, VS2) |
 
 ## 5. Multi-tenancy and shared environments
 
@@ -111,6 +114,7 @@ A risk whose mitigation is a CI gate is only mitigated once that gate is **block
 | R37 | **Serverless runtimes assumed to have the same policy coverage** | Medium | Medium — a control believed universal is absent on Cloud Run and Fargate | Parity gap stated explicitly (§13); cloud control-plane policy substitutes for admission there |
 | R46 | **Upstream Helm chart ships a privileged or root init container** (sysctl, chown) | High | Medium — pod rejected under PSS `restricted`, or pressure to exempt a whole namespace | Disable in the archetype's values; move the requirement to the node (a trait such as `sysctl-max-map-count`); name-scoped exemption only as a last resort |
 | R59 | **A project-singleton policy written by an environment**: Binary Authorization is one policy per project, and a `gke` stack that writes it erases the other non-prod clusters' rules | High if each environment writes it | High — admission rules of other environments gone, with no error | Only the landing zone writes it, one rule per cluster from the bindings, `ALWAYS_DENY` by default; a G3 rule counts the rules (`landing-zone-qa` §8) |
+| R75 | **Node privilege in the mesh data plane**: istio-cni and ztunnel run privileged on every node and see every mesh connection on it | Low | Critical — a compromised ztunnel or istio-cni reads and redirects every meshed flow on its node and controls the node's network | Own namespace `istio-node`, the only one outside P13 for this; two images by digest; closed capability and `hostPath` lists; upgrades kept current; istiod and istio-csr stay `restricted` in `istio-system` (`istio-qa` §11.2) |
 
 ## 7. Process and tooling
 

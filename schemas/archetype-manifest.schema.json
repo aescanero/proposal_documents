@@ -595,8 +595,10 @@
     "trait": {
       "enum": [
         "acl-authz",
+        "ambient",
         "arm64",
         "audit-api",
+        "authz-policy",
         "backend-tls",
         "cert-manager",
         "cloudsql",
@@ -648,6 +650,7 @@
         "tiered-storage",
         "tls-mtls",
         "waf",
+        "waypoint",
         "workload-identity"
       ],
       "description": "Generated from registry/traits.yaml \u2014 do not edit by hand."

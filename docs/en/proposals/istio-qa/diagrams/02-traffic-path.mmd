@@ -1,0 +1,14 @@
+flowchart LR
+  GLB["GLB<br/>public TLS"] -->|"HTTP 8080<br/>no mesh (DG14)"| ENV["Envoy<br/>envoy-gateway-system"]
+  subgraph N1["Node A"]
+    ENV --> ZA["ztunnel A"]
+  end
+  ZA ==>|"HBONE 15008<br/>mTLS · SPIFFE"| ZB["ztunnel B"]
+  subgraph N2["Node B"]
+    ZB -->|"AuthorizationPolicy<br/>Gateway principal"| APP["keycloak Pod<br/>8443 app TLS"]
+    KUBELET["kubelet"] -.->|"probes from<br/>169.254.7.127"| APP
+  end
+  ISTIOD["istiod<br/>xDS 15012"] -.->|"configuration"| ZA
+  ISTIOD -.-> ZB
+  CSR["istio-csr"] -.->|"identity certificates<br/>1 h"| ZA
+  CSR -.-> ZB

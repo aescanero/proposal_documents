@@ -348,6 +348,14 @@ Las cinco guías de runtime (GKE, EKS, Cloud Run, ECS Fargate, AKS) siguen el mi
 | **Qué nunca cruza la frontera de sharing** | Outputs sharing se resuelve en variables de entorno `TF_VAR_*` (visibles en volcados de fallo, entornos de subprocesos, logs de CI, salida de `ps`); los secretos nunca deben compartirse así — solo referencias, obtenidas localmente bajo la identidad propia del consumidor. |
 | **Salvaguardas por encima del pipeline** | Defensa en profundidad de tres capas: Org Policies/SCP/Azure Policy (el pipeline no puede desactivarlas) → permission boundaries (un tenant no puede escapar de ellas) → políticas de rol de mínimo privilegio (revisadas por PR). |
 | **El namespace como frontera de tenancy** | En GKE/EKS, dado que la identidad de workload tiene alcance de namespace, el namespace mismo es la frontera de aislamiento multi-tenant y nunca debe compartirse entre instancias. |
+| **Service mesh (`mesh`, `mesh-istio-gke`)** | La capability de capa 3 que da al tráfico este-oeste TLS mutuo y una identidad de workload, y deja a un servidor autorizar a sus llamantes por esa identidad. En GKE es Istio OSS autogestionado en modo ambient; un consumidor entra solo si requiere `mesh` (opt-in). No sustituye a Envoy Gateway, al TLS propio de las aplicaciones ni a la `NetworkPolicy` (`istio-qa`). |
+| **Modo ambient** | El plano de datos de Istio sin sidecars: un ztunnel por nodo lleva el mTLS de L4 de todos los pods del mesh de ese nodo, y un waypoint añade L7 solo donde se pide. Los pods no se modifican, así que un upgrade de Istio no reinicia las aplicaciones. |
+| **ztunnel** | El proxy por nodo de Istio ambient (un DaemonSet en `istio-node`): obtiene el certificado de cada pod local, cifra y autentica su tráfico y aplica la `AuthorizationPolicy` de L4. Un reinicio de ztunnel corta las conexiones del mesh de ese nodo. |
+| **istio-cni** | El agente de nodo que encadena un plugin CNI y redirige el tráfico de los pods del mesh a ztunnel dentro del namespace de red del pod. En GKE necesita `global.platform=gke`, o los pods no entran nunca en el mesh, sin error. |
+| **Waypoint** | Un proxy Envoy por namespace (un `Gateway` de Gateway API con la clase `istio-waypoint`) que aplica política de mesh de L7. Se pide con el trait `waypoint` y lo crea el arquetipo del mesh, nunca un tenant. |
+| **HBONE** | HTTP-Based Overlay Network Environment: el túnel mTLS entre ztunnels, en tcp **15008**. La `NetworkPolicy` de un namespace del mesh debe admitir el 15008 junto al puerto de la aplicación, o el tráfico del mesh expira sin error (R74). |
+| **Dominio de confianza SPIFFE** | La primera parte de una identidad del mesh (`spiffe://<dominio de confianza>/ns/<namespace>/sa/<ksa>`). Por entorno, `<env>.mesh.disasterproject.internal`, nunca el `cluster.local` por defecto, para que dos entornos no acepten nunca las identidades del otro. |
+| **istio-csr** | El agente de cert-manager que atiende las solicitudes de certificado del mesh y las firma a través de la intermedia `mesh-ca` de `internal-ca`, así que istiod no guarda clave de CA. La intermedia lleva restricciones de nombre para que un certificado del mesh nunca sirva como certificado de servidor `.svc` (R76). |
 
 ---
 
@@ -559,7 +567,7 @@ Las cinco guías de runtime (GKE, EKS, Cloud Run, ECS Fargate, AKS) siguen el mi
 
 ---
 
-## 26. Registro de riesgos (`risk-register.md`) — 73 riesgos por dominio (70 activos)
+## 26. Registro de riesgos (`risk-register.md`) — 77 riesgos por dominio (74 activos)
 
 Cada riesgo tiene un número R estable y nunca reutilizado, una probabilidad, un impacto y una mitigación ligada a una sección del documento.
 
@@ -620,6 +628,7 @@ Cada riesgo tiene un número R estable y nunca reutilizado, una probabilidad, un
 | **R67–R69** | Muchos entornos: nombres que son prefijo de otros, o un entorno extraído del id de un stack; un recurso fuera de la región o la jurisdicción de su entorno; un valor por defecto igual al de un entorno real. Ver `risk-register.md`. |
 | **R70–R71** | Un entorno copiado de los stacks de otro, o una lista de entornos mantenida a mano; una identidad de entorno federada antes de que exista su GitHub Environment protegido, o sin la rama. Ver `risk-register.md`. |
 | **R72–R73** | Manifiestos renderizados que no son lo que se aplica; un valor secreto hidratado en git a través de `_rendered/`. Ver `risk-register.md`. |
+| **R74–R77** | El service mesh: la `NetworkPolicy` de un namespace del mesh sin el 15008 (HBONE); privilegio de nodo en istio-cni y ztunnel; un certificado del mesh aceptado como certificado de servidor `.svc`; `STRICT` rechazando al balanceador delante de Envoy. Ver `risk-register.md`. |
 
 **Los cinco principales riesgos** (ordenados por probabilidad × impacto, mitigación aún no implantada): 1) R2 (falta `after`), 2) R12 (`sub` comodín OIDC), 3) R26 (rango de pods dimensionado para pocos nodos), 4) R34 (divergencia del registro), 5) R5 (plataforma compartida destruida al desmontar una instancia).
 

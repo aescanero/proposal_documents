@@ -43,7 +43,7 @@ Source: [`diagrams/01-contexto.mmd`](diagrams/01-contexto.mmd)
 | GLB → Envoy leg | **HTTP**, no certificate (DG14) | Public TLS terminates at the GLB with the layer-1 certificate. A certificate from the internal CA on this leg made the edge (layer 1) depend on cert-manager (layer 3), and the GLB did not validate it: it encrypted without authenticating |
 | Routing by host and path, traffic policies | This archetype: the `qa` Gateway and the consumers' `HTTPRoute`s | Gateway API: the route lives with whoever publishes it (§10.6) |
 | User authentication | **Each application**; the OIDC `SecurityPolicy` only if the consumer asks for it (§4.3) | SonarQube (S1 §4.6), Grafana and Keycloak cannot carry one |
-| East-west traffic | **Nobody**: the Service's DNS name | `CLAUDE.md`; Envoy is not a mesh |
+| East-west traffic | **`mesh-istio-gke`** (Istio ambient) for the namespaces that join the mesh, these proxies included; the rest go by the Service's DNS name with no mesh | Resolution stays DNS (`CLAUDE.md`); Envoy is not a mesh. The Envoy → backend leg gains mTLS and the Gateway's identity; GLB → Envoy stays HTTP, `PERMISSIVE` on 8080 and the readiness port (`istio-qa` §7) |
 
 **The upward edge.** `gcp-qa-edge` (layer 1) consumes the NEG that this layer 3 creates: it is the one edge pointing down the graph (AM §3), declared with `after` (§8.3).
 

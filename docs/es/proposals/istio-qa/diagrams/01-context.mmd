@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph L2["Capa 2 · 2b"]
+    GKE["gcp-qa-gke<br/>cluster"]
+    POL["gcp-qa-policy<br/>Gatekeeper"]
+  end
+  subgraph L3["Capa 3"]
+    CERTS["gcp-qa-certs<br/>cert-manager · internal-ca"]
+    subgraph MESH["mesh-istio-gke · gcp-qa-mesh"]
+      CP["control-plane<br/>istiod · istio-csr<br/>ClusterIssuer mesh-ca"]
+      NODE["node<br/>istio-cni · ztunnel<br/>namespace istio-node"]
+    end
+    GW["gateway-envoy-gke<br/>proxies en el mesh"]
+    MON["monitoring-oss<br/>Grafana · Prometheus"]
+  end
+  subgraph L45["Capas 4–5 · opt-in"]
+    KC["keycloak"]
+    SQ["sonarqube"]
+  end
+  GKE --> CP
+  POL --> CP
+  CERTS -->|"intermedia mesh-ca<br/>firmada por internal-ca"| CP
+  CP --> NODE
+  NODE --> GW
+  NODE --> MON
+  NODE --> KC
+  NODE --> SQ

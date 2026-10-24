@@ -177,6 +177,7 @@ The table below is a **reading copy**; the source of truth is `registry/traits.y
 | Observability | `managed-prometheus`, `otlp-native`, `managed-tracing`, `prometheus-operator-crds` |
 | Secrets | `eso` |
 | Certs | `cert-manager` |
+| Mesh | `ambient`, `authz-policy`, `waypoint` |
 
 `iac-owned-edge` records whether every cloud resource in the edge path is in Terraform state. GCP standalone NEGs are not (architecture document §10.2). If a compliance requirement ever demands full IaC ownership, the resolver detects the gap at validation time rather than at audit time.
 
