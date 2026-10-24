@@ -83,7 +83,7 @@ Las propuestas anteriores ya aplicaban un criterio sin nombrarlo: ESO despliega 
 | **A. Pod Security Admission** (integrado en Kubernetes) con la etiqueta `pod-security.kubernetes.io/enforce: restricted` en cada namespace, y Gatekeeper **vigilando la etiqueta** | **Sí** (DP3). Lo evalúa el propio API server: sin webhook, sin Rego que mantener y sin agujero si Gatekeeper cae |
 | B. La biblioteca de Gatekeeper con las reglas de PSS reescritas en Rego | No: duplica lo que Kubernetes ya hace y cae con el webhook |
 
-La etiqueta ya es obligatoria en `registry/labels.yaml`. Gatekeeper impide rebajarla: un namespace con `enforce` distinto de `restricted` se deniega, salvo los de la lista de §5.2 (`monitoring-agents`, `privileged`).
+La etiqueta ya es obligatoria en `registry/labels.yaml`. Gatekeeper impide rebajarla: un namespace con `enforce` distinto de `restricted` se deniega, salvo los de la lista de §5.2 (`monitoring-agents` e `istio-node`, `privileged`).
 
 **Lo que PSS `restricted` no cubre** lo añade `policy-gatekeeper` (§4): raíz de solo lectura, registros permitidos, límites de memoria. Son las reglas que las propuestas daban por hechas.
 
@@ -111,7 +111,8 @@ Fuente: [`diagrams/05-propiedad.mmd`](diagrams/05-propiedad.mmd)
 | P10 | `NetworkPolicy` por defecto | `Namespace` (referencial) | Namespace de tenant sin `NetworkPolicy` default-deny | Todas las propuestas | **Solo auditoría**: la política llega después del namespace en el mismo despliegue |
 | P11 | Tolerancias a pools con taint | `Pod` y plantillas de workloads | Tolerancia al taint de un pool desde un namespace que no es de sus dueños (`cluster.node_pools[].owners` del binding, por el camino de §7.1). Con dos pools (GKE DN11), el único con taint es `system`, y sus dueños son los arquetipos de capa 2b y 3 más `kube-system`; donde existe el pool `gvisor`, su único dueño es el arquetipo que lo necesita (`aig`, `appsec-qa` DA8) | Propuesta de GKE §5.3, RN5 | `deny` |
 | P12 | Prefijo de entorno en los KSA | `ServiceAccount` | Un nombre que empieza por el prefijo de **otro** entorno del mismo proyecto (`dev-`, `demos-`, `sandbox-`… en el cluster de `qa`). El pool de Workload Identity es uno por proyecto: sin esta regla, un KSA `qa-eso-sonarqube` creado en el cluster de `dev` sería la identidad de `qa` en GCP | `CLAUDE.md`, R54 | `deny` |
-| P13 | Privilegios solo en gVisor | `Pod` y plantillas de workloads | Un contenedor que añade capacidades más allá de PSS `restricted`, o corre con seccomp `Unconfined`, fuera de un namespace dueño del pool `gvisor`, sin `runtimeClassName: gvisor` o sin el selector de ese pool. El privilegio actúa entonces sobre el kernel de gVisor, nunca sobre el del nodo | `appsec-qa` DA8, GKE §5.1 | `deny` |
+| P13 | Privilegios solo en gVisor | `Pod` y plantillas de workloads | Un contenedor que añade capacidades más allá de PSS `restricted`, o corre con seccomp `Unconfined`, fuera de un namespace dueño del pool `gvisor`, sin `runtimeClassName: gvisor` o sin el selector de ese pool. El privilegio actúa entonces sobre el kernel de gVisor, nunca sobre el del nodo. `istio-node` queda fuera de esta regla: su privilegio de nodo es el trabajo del plano de datos del mesh, y lo acota `mesh-istio-gke` en su lugar (§5.2) | `appsec-qa` DA8, GKE §5.1, `istio-qa` §11.2 | `deny` |
+| P14 | Etiquetas de mesh | `Namespace`, `Pod` y plantillas de workloads | `istio.io/dataplane-mode: ambient` en un namespace cuyo arquetipo no requiere `mesh` (lista desde `resolution.json`, como P11); `istio-injection` o `sidecar.istio.io/inject` en cualquier objeto: este mesh no tiene sidecars | `istio-qa` §4, §11.2 | `dryrun` → `deny` con el primer consumidor |
 
 ### 4.2 Reglas de los proveedores (las despliega cada uno)
 
@@ -119,10 +120,11 @@ Fuente: [`diagrams/05-propiedad.mmd`](diagrams/05-propiedad.mmd)
 |---|---|---|
 | `secrets-eso-gsm` | Kinds prohibidos (`ClusterSecretStore`, `ClusterExternalSecret`, `PushSecret`); forma de `SecretStore` y `ExternalSecret`; pods ajenos en `external-secrets` | ESO §11.2 |
 | `monitoring-oss` | Etiqueta `prometheus=qa` en los CRDs de monitorización; `monitoring-agents` con sus dos imágenes por digest, sin `privileged`, `hostPath` cerrado | Monitorización §11 |
-| `cert-manager` | Sin `ClusterIssuer` de tenants; sin `Issuer` de tipo CA o `SelfSigned` fuera de `cert-manager` | cert-manager §9.2 |
+| `cert-manager` | Sin `ClusterIssuer` de tenants (el `mesh-ca` de la plataforma, admitido por nombre); sin `Issuer` de tipo CA o `SelfSigned` fuera de `cert-manager` | cert-manager §9.2 |
 | `gateway-envoy-gke` | `HTTPRoute` con host propio y único; `parentRefs` y `backendRefs`; kinds reservados; `BackendTrafficPolicy` ≤ 120 s; `SecurityPolicy` solo donde se pidió; `ReferenceGrant` | Envoy Gateway §9.2 |
 | `keycloak` | Forma del `ConfigMap` de cliente; sin `SecurityPolicy` sobre su ruta; forma del `ReferenceGrant` `sp-<instancia>` | Keycloak §12.3 |
 | `kafka` | Forma de `KafkaTopic` (`topicName` fijado), `KafkaUser` (SCRAM, ACLs derivadas, cuotas) y `ExternalSecret` en `kafka`; kinds reservados; ninguna `HTTPRoute` hacia un `KafkaBridge` | Kafka §9.2 |
+| `mesh-istio-gke` | `istio-node` con sus dos imágenes por digest y una lista cerrada de capacidades; kinds de Istio solo en namespaces del mesh, `EnvoyFilter`, `ServiceEntry`, `Sidecar`, `VirtualService` y `DestinationRule` reservados a la plataforma; ningún `PeerAuthentication` `DISABLE` | Istio §11.2 |
 
 **Solapes resueltos.** Dos reglas del catálogo tocaban lo mismo:
 
@@ -166,6 +168,7 @@ Excepciones conocidas en `qa`:
 | Namespace | PSS | Quién acota el hueco |
 |---|---|---|
 | `monitoring-agents` | `privileged` | `monitoring-oss`: solo sus dos imágenes por digest, sin `privileged: true`, `hostPath` de una lista cerrada (monitorización §4) |
+| `istio-node` | `privileged` | `mesh-istio-gke`: solo las imágenes de istio-cni y ztunnel por digest; `NET_ADMIN`, `SYS_ADMIN`, `NET_RAW` en ztunnel, `privileged` solo en istio-cni; `hostPath` solo a los directorios CNI (Istio §11.2). Fuera de P13 |
 
 La lista vive en los valores del chart de `policy-gatekeeper`, generada desde el registro. Añadir un namespace es un PR a esa lista y exige que el arquetipo del namespace aporte su propia regla restrictiva.
 
@@ -314,7 +317,7 @@ La versión del arquetipo se queda en **1.0.0**, la que fijan los bindings; sube
 | Stack | Contenido | Entradas por sharing |
 |---|---|---|
 | `controller` | Namespace `gatekeeper-system`; `helm_release` de Gatekeeper (§2.1) con CRDs con `keep`; `Config` con exclusiones y `SyncSet` propio; `NetworkPolicy` | `cluster_endpoint`, `cluster_ca` |
-| `library` | Chart propio con los `ConstraintTemplate` y `Constraint` de P1–P13, con los parámetros generados desde el registro (§7.1) | `cluster_*` |
+| `library` | Chart propio con los `ConstraintTemplate` y `Constraint` de P1–P14, con los parámetros generados desde el registro (§7.1) | `cluster_*` |
 | `exemptions` | Los parámetros de excepciones de P3, P5 y P6, generados desde `resolution.json` (§5.1) | `cluster_*` |
 
 **Por qué tres stacks.** Un upgrade del motor no debe tocar las reglas; un cambio de reglas no debe reinstalar el motor; y una excepción nueva de un consumidor no debe replanificar ni el motor ni las reglas. Cada uno tiene su dueño en `CODEOWNERS`: plataforma, plataforma y seguridad, y seguridad.
@@ -457,7 +460,7 @@ Las reglas las declara el arquetipo de monitorización (monitorización §5.1), 
 |---|---|---|---|
 | **0 · Prerrequisitos** | GKE de `qa`; **VP1**, VP10 | Webhook alcanzable | 1 día |
 | **1 · Motor** | `controller` | Webhook con 3 réplicas, auditoría, exclusiones; **VP4**, **VP5** | 1 día |
-| **2 · Reglas del núcleo** | `library` con P1–P13 en `dryrun`; `registry-generate` de los parámetros; `gator` en CI | **VP2**, **VP3**, **VP9**; informe de auditoría revisado | 2 días |
+| **2 · Reglas del núcleo** | `library` con P1–P14 en `dryrun`; `registry-generate` de los parámetros; `gator` en CI | **VP2**, **VP3**, **VP9**; informe de auditoría revisado | 2 días |
 | **3 · Excepciones y promoción** | `exemptions`; `admission_exceptions` en el registro; promoción a `deny` de lo revisado; medida del Rego compartido | **VP8**; P1, P2, P4–P9 en `deny` | 2 días |
 | **4 · Proveedores** | Cada proveedor despliega sus reglas con su propio arquetipo; **VP6**, **VP7** | `gator test` de todos los charts en verde | Con cada proveedor |
 

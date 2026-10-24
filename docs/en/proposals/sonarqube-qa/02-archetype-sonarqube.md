@@ -745,7 +745,7 @@ assert {
 
 ### 7.4 Gatekeeper (admission, layer 2b)
 
-The complete catalogue, with each rule's owner, is in the Gatekeeper proposal (§4); the core rules are P1–P13. This table only records their effect on SonarQube.
+The complete catalogue, with each rule's owner, is in the Gatekeeper proposal (§4); the core rules are P1–P14. This table only records their effect on SonarQube.
 
 | Constraint | Effect on `sonarqube` |
 |---|---|
@@ -754,6 +754,7 @@ The complete catalogue, with each rule's owner, is in the Gatekeeper proposal (�
 | Allowed registries | Only the landing zone's Artifact Registry |
 | **New:** `SecurityPolicy` in application namespaces | Denied except in namespaces labelled `gateway.disasterproject.com/security-policy: "true"`, which only those requiring the `oidc-security-policy` or `jwt-auth` trait carry (Envoy Gateway proposal §9.2). `sonarqube` does not require it; reinforces R44 at admission |
 | **New:** `ConfigMap` in Keycloak's namespace | A tenant may only create `client-<its instance>-*` (§5.5) |
+| **New:** mesh labels (P14) | `sonarqube` carries `istio.io/dataplane-mode: ambient` only while its manifest requires `mesh`; no `sidecar.istio.io/inject` (Istio proposal §4) |
 
 ---
 

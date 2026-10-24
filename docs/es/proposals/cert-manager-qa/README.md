@@ -99,6 +99,8 @@ Con un `ClusterIssuer` compartido y el aprobador por defecto de cert-manager, **
 | `private-names` | Cualquier namespace | `dnsNames` en `*.<su namespace>.qa.internal`, la zona privada de la VPC (E1 §4.15), para servicios que atienden a clientes de la VPC fuera del cluster (propuesta de Kafka §6.3); mismas restricciones que `namespace-services` |
 | `platform-webhooks` | Namespaces de ESO, monitorización y cert-manager | Los nombres de sus Services de webhook (ya cubiertos por `namespace-services`); se separa para poder endurecerla sin tocar al resto |
 | `internal-ca-root` | Solo `cert-manager` | `isCA: true`, para la raíz (§2.2) |
+| `mesh-ca-intermediate` | Solo `cert-manager` | `isCA: true` firmado por `internal-ca`, solo el nombre `mesh-ca`, con las restricciones de nombre del mesh; sin `dnsNames` ni URIs; ≤ 1 año (`istio-qa` §3.3) |
+| `mesh-workloads` | Solo el `ServiceAccount` de istio-csr en `istio-system` | Solo contra `mesh-ca`: URIs SPIFFE bajo el dominio de confianza del entorno, ningún `dnsName` salvo `istiod.istio-system.svc`, sin `isCA`, ≤ 24 h. Ninguna de las políticas anteriores admite `mesh-ca` como emisor (`istio-qa` §3.3) |
 
 Una solicitud que no encaja en ninguna queda **Denied** con el motivo; el `Certificate` no llega a `Ready` y salta la alerta de plataforma (§6).
 
@@ -129,7 +131,7 @@ Envoy (→ Keycloak), Grafana (→ Keycloak), el reconciliador de Keycloak y el 
 | **TLS** | `Certificate` con los `dnsNames` de su Service, `usages: [server auth]` | Confía en `internal-ca-bundle` |
 | **mTLS** | Igual, y exige un certificado de cliente firmado por `internal-ca` | `Certificate` propio con `usages: [client auth]` y un `dnsName` de su propio namespace (por ejemplo `grafana.monitoring.svc`) |
 
-**Confianza no es autorización.** Con una sola CA, cualquier namespace obtiene un certificado de cliente válido. approver-policy garantiza que el nombre del certificado es veraz, porque un namespace solo obtiene nombres propios (§3). Decidir a quién se deja entrar es del **servidor**, por el SAN o el subject, nunca solo por "firmado por `internal-ca`" (RT7).
+**Confianza no es autorización.** Con una sola CA, cualquier namespace obtiene un certificado de cliente válido. approver-policy garantiza que el nombre del certificado es veraz, porque un namespace solo obtiene nombres propios (§3). Decidir a quién se deja entrar es del **servidor**, por el SAN o el subject, nunca solo por "firmado por `internal-ca`" (RT7). En los namespaces que entran en el mesh lo responde el mesh: la `AuthorizationPolicy` admite por identidad SPIFFE (`istio-qa` §5).
 
 | Servicio | TLS | mTLS | Nota |
 |---|---|---|---|
@@ -307,7 +309,7 @@ assert {
 
 | Regla | Dónde | Qué comprueba |
 |---|---|---|
-| **Nueva:** sin `ClusterIssuer` de tenants | Gatekeeper | Solo existen los `ClusterIssuer` de este arquetipo |
+| **Nueva:** sin `ClusterIssuer` de tenants | Gatekeeper | Solo existen los `ClusterIssuer` de este arquetipo, más `mesh-ca`, admitido por nombre (`istio-qa` §3.2) |
 | **Nueva:** sin `Issuer` de tipo CA o `SelfSigned` fuera de `cert-manager` | Gatekeeper | Un tenant no monta su propia CA |
 | **Nueva:** `Certificate` bien formado | G1 | `issuerRef` = `internal-ca`, `duration` ≤ 90 días, `dnsNames` del propio namespace (la misma regla que approver-policy, adelantada a la PR) |
 | **Nueva:** trait | G1 | Un arquetipo cuyo chart contiene `Certificate` o la anotación `cert-manager.io/inject-ca-from` exige `certs` con el trait `cert-manager` |
@@ -379,7 +381,7 @@ Fuente: [`diagrams/04-red.mmd`](diagrams/04-red.mmd)
 | RT4 | **Borrado de los CRDs** arrastra los `Secret` | Baja | Alta | `keep`, sin owner reference, assert |
 | RT5 | **Webhooks inalcanzables** desde el plano de control | Media si cambia el puerto | Media — ningún `Certificate` se aplica | 10250 con assert; VT3 |
 | RT6 | **Orden de despliegue**: un consumidor aplica antes de que exista el `ClusterIssuer` | Media en el primer despliegue | Baja — reintenta solo | `after` a `gcp-qa-certs-ca` en los consumidores |
-| RT7 | **Confianza tomada por autorización**: un servidor mTLS acepta cualquier certificado de la CA interna | Media | Alta — un namespace cualquiera entra en la base de datos de otro | Autorización por SAN o subject en el servidor (§4.1); VT9 |
+| RT7 | **Confianza tomada por autorización**: un servidor mTLS acepta cualquier certificado de la CA interna | Media | Alta — un namespace cualquiera entra en la base de datos de otro | Autorización por SAN o subject en el servidor (§4.1); VT9; en los namespaces del mesh, `AuthorizationPolicy` por identidad SPIFFE (`istio-qa` §5) |
 
 ---
 

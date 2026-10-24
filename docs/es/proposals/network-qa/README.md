@@ -98,6 +98,8 @@ La lista debería derivarla el resolver de los arquetipos enlazados, para que un
 
 **El permiso interno es el que duele olvidar.** Sin él nada falla en el `apply`: el cluster se crea, y el primer webhook de admisión expira. Con `failurePolicy: Fail` es el bloqueo de `CLAUDE.md`: el webhook lo rechaza todo, su propia recuperación incluida. Un plano de control fuera del `/17` (el `/28` de un cluster con peering) necesita su propio permiso de egress a tcp 443 y **8132**, el túnel de konnectivity por el que el plano de control llega a los webhooks, a `logs` y a `exec`; lo escribe GKE, porque reclama el rango (`gke-qa` §2.3). VW6 comprueba la lista antes de instalar Gatekeeper.
 
+**HBONE, el puerto del mesh.** En los namespaces que entran en el mesh (`istio-qa`), el tráfico entre pods llega por tcp **15008**, no por el puerto de la aplicación. En la VPC no hace falta nada: la salida va por `qa-allow-egress-internal` y la entrada por las reglas intra-cluster que GKE crea para su rango de pods. En el cluster sí: la `NetworkPolicy` de un namespace del mesh admite el 15008 junto al puerto de la aplicación, con los mismos orígenes, y la genera `gen_tenant_namespace` desde la salida `hbone_port` del contrato `mesh`, nunca a mano. Sin él, el tráfico del mesh expira sin error (R74).
+
 **Flow logs.** Los activa quien crea cada subred, con los valores del entorno: global `flow_logs = { aggregation_interval = "INTERVAL_5_SEC", flow_sampling = 0.5, metadata = "INCLUDE_ALL_METADATA" }` y un `assert` en los generadores de subred (DW6). En `qa` la única subred es la de nodos de GKE.
 
 ---
@@ -345,6 +347,7 @@ assert {
 | `monitoring-qa` §8.3 | SMTP (587) es una entrada de `egress_extra` | **Aplicado** (DW6) |
 | `landing-zone-qa` §5.1, §7, §11.1 | `dns.admin` en el proyecto solo condicionado al prefijo de zona del entorno; la regla G3 rechaza un permiso sin condición | **Aplicado** (DW8) |
 | Registro de riesgos | R65 (RW8), R66 (RW7) | **Aplicado** |
+| `istio-qa` §6 | El 15008 (HBONE) en la `NetworkPolicy` de los namespaces del mesh; ninguna regla de VPC | **Aplicado** |
 
 ---
 

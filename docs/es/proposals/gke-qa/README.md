@@ -44,6 +44,7 @@ Fuente: [`diagrams/01-contexto.mmd`](diagrams/01-contexto.mmd)
 | Kafka §2.1 | Un broker por zona (revisión 6: pool `kafka` con taint; con DN11, en `apps`) | §5 |
 | SonarQube E2 §9 | `vm.max_map_count` en su nodo (revisión 6: pool `sonar`; con DN11, `apps`); salida `workload_identity_pool` | §5, §7.1 |
 | Gatekeeper, ESO, monitorización, CNPG | Webhooks en **10250**: el plano de control solo llega a los nodos privados por 443 y 10250 | §2.3 (VN2) |
+| Istio §11.3 | El webhook de validación de istiod escucha en 15017 por defecto: 10250 si el chart lo permite (VS3); si no, una regla de firewall con nombre escrita por `mesh-istio-gke` | §2.3 |
 | Keycloak VK6 | `FQDNNetworkPolicy` hacia Entra ID | §4: Dataplane V2 (VN3) |
 
 ---
@@ -107,7 +108,7 @@ Private Google Access se activa en la subred de nodos: la crea `gke`, así que l
 
 ### 2.3 Firewall del plano de control
 
-GKE crea la regla que deja al plano de control llegar a los nodos por **443 y 10250**. Por eso todos los webhooks de la plataforma escuchan en 10250 (Gatekeeper RP1, ESO RE3, monitorización VM3, CNPG VO1). El arquetipo no añade reglas: cualquier otro puerto de webhook necesitaría una, y los `assert` de cada proveedor lo impiden **(verificar con PSC, VN2)**.
+GKE crea la regla que deja al plano de control llegar a los nodos por **443 y 10250**. Por eso todos los webhooks de la plataforma escuchan en 10250 (Gatekeeper RP1, ESO RE3, monitorización VM3, CNPG VO1). El arquetipo no añade reglas: cualquier otro puerto de webhook necesitaría una, y los `assert` de cada proveedor lo impiden **(verificar con PSC, VN2)**. La única excepción candidata es el webhook de istiod (15017 por defecto): si no puede escuchar en 10250 (`istio-qa` VS3), `mesh-istio-gke` escribe la regla desde el rango del plano de control al 15017 sobre los nodos de `system`, porque reclama el puerto, y el `assert` de este arquetipo admite esa regla por nombre y ninguna otra.
 
 **La otra dirección.** La VPC deniega el egress por defecto (`network-qa` DW6). Los nodos llegan al plano de control por el permiso interno del entorno: con PSC su endpoint privado es una dirección de la subred de nodos, dentro del `/17` **(verificar, VN2)**. El `/28` de un cluster con peering queda fuera, y entonces este arquetipo escribe el permiso de egress hacia él a tcp 443 y **8132** — el túnel de konnectivity por el que el plano de control llega a los webhooks, a `logs` y a `exec`; sin 8132 todos los webhooks de admisión expiran.
 

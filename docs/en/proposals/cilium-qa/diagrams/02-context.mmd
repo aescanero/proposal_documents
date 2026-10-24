@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph HOY["Today: Dataplane V2"]
+    direction TB
+    DP["anetd: Cilium managed by Google<br/>NetworkPolicy · FQDNNetworkPolicy"]
+    DPO["Dataplane V2 observability<br/>DCL2"]
+  end
+  subgraph C["With own Cilium: new cluster"]
+    direction TB
+    NI["nodeinit<br/>privileged"] --> CIL["cilium-agent and operator<br/>kube-system"]
+    CIL --> CE["cilium-envoy<br/>L7 per node"]
+    CIL --> ZT["Cilium ztunnel<br/>mTLS beta"]
+    CIL --> HB["Hubble"]
+  end
+  subgraph COM["Same in both"]
+    direction TB
+    EG["Envoy Gateway<br/>Coraza"]
+    TET["Tetragon"]
+    NV["NeuVector"]
+    GK["Gatekeeper"]
+  end
+  DP -->|"immutable datapath:<br/>rebuild"| NI
+  HB -.->|"identity"| TET

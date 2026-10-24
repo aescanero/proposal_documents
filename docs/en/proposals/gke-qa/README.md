@@ -44,6 +44,7 @@ Source: [`diagrams/01-contexto.mmd`](diagrams/01-contexto.mmd)
 | Kafka §2.1 | One broker per zone (revision 6: a `kafka` pool with a taint; with DN11, on `apps`) | §5 |
 | SonarQube S2 §9 | `vm.max_map_count` on its node (revision 6: `sonar` pool; with DN11, `apps`); `workload_identity_pool` output | §5, §7.1 |
 | Gatekeeper, ESO, monitoring, CNPG | Webhooks on **10250**: the control plane only reaches private nodes on 443 and 10250 | §2.3 (VN2) |
+| Istio §11.3 | istiod's validating webhook listens on 15017 by default: 10250 if the chart allows it (VS3), otherwise one named firewall rule written by `mesh-istio-gke` | §2.3 |
 | Keycloak VK6 | `FQDNNetworkPolicy` towards Entra ID | §4: Dataplane V2 (VN3) |
 
 ---
@@ -107,7 +108,7 @@ Private Google Access is enabled on the node subnet: `gke` creates it, so `gke` 
 
 ### 2.3 Control plane firewall
 
-GKE creates the rule that lets the control plane reach the nodes on **443 and 10250**. That is why every platform webhook listens on 10250 (Gatekeeper RP1, ESO RE3, monitoring VM3, CNPG VO1). The archetype adds no rules: any other webhook port would need one, and each provider's `assert` prevents it **(verify with PSC, VN2)**.
+GKE creates the rule that lets the control plane reach the nodes on **443 and 10250**. That is why every platform webhook listens on 10250 (Gatekeeper RP1, ESO RE3, monitoring VM3, CNPG VO1). The archetype adds no rules: any other webhook port would need one, and each provider's `assert` prevents it **(verify with PSC, VN2)**. The one candidate exception is istiod's webhook (15017 by default): if it cannot listen on 10250 (`istio-qa` VS3), `mesh-istio-gke` writes the rule from the control-plane range to 15017 on the `system` nodes, because it claims the port, and this archetype's `assert` admits that rule by name and no other.
 
 **The other direction.** The VPC denies egress by default (`network-qa` DW6). The nodes reach the control plane through the environment's internal allow: with PSC its private endpoint is an address in the node subnet, inside the `/17` **(verify, VN2)**. A peering-based cluster's `/28` sits outside it, and then this archetype writes the egress allow to it on tcp 443 and **8132** — the konnectivity tunnel through which the control plane reaches webhooks, `logs` and `exec`; without 8132 every admission webhook times out.
 

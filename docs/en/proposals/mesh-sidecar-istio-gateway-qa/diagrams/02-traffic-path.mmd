@@ -1,0 +1,13 @@
+flowchart LR
+  GLB["GLB<br/>Cloud Armor"] -->|"HTTP 8080<br/>no PERMISSIVE"| GW["Istio gateway<br/>Coraza: Wasm"]
+  GW -.->|"ext_authz"| OP["oauth2-proxy"]
+  GW ==>|"mTLS · SPIFFE"| SK["Keycloak istio-proxy<br/>Coraza: Wasm<br/>AuthorizationPolicy L7"]
+  subgraph N2["Keycloak pod"]
+    SK -->|"HTTP 8080, loopback"| KC["Keycloak"]
+  end
+  GW ==>|"mTLS"| SS["SonarQube istio-proxy"]
+  subgraph N3["SonarQube pod"]
+    SS --> SQ["SonarQube"]
+  end
+  OP ~~~ ISTIOD["istiod: one control plane<br/>xDS and certificates to every proxy"]
+  TET["Tetragon · NeuVector<br/>on the node"] -.-> N2

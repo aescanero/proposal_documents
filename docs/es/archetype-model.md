@@ -177,6 +177,7 @@ La tabla siguiente es una **copia de lectura**; la fuente de verdad es `registry
 | Observabilidad | `managed-prometheus`, `otlp-native`, `managed-tracing`, `prometheus-operator-crds` |
 | Secretos | `eso` |
 | Certificados | `cert-manager` |
+| Mesh | `ambient`, `authz-policy`, `waypoint` |
 
 `iac-owned-edge` registra si todo recurso cloud en el camino de borde está en el estado de Terraform. Los NEG independientes de GCP no lo están (documento de arquitectura §10.2). Si algún requisito de cumplimiento exige propiedad total en IaC, el resolver detecta la brecha en tiempo de validación en lugar de en tiempo de auditoría.
 

@@ -745,7 +745,7 @@ assert {
 
 ### 7.4 Gatekeeper (admisión, capa 2b)
 
-El catálogo completo, con el dueño de cada regla, está en la propuesta de Gatekeeper (§4); las reglas del núcleo son P1–P13. Esta tabla solo recoge su efecto sobre SonarQube.
+El catálogo completo, con el dueño de cada regla, está en la propuesta de Gatekeeper (§4); las reglas del núcleo son P1–P14. Esta tabla solo recoge su efecto sobre SonarQube.
 
 | Constraint | Efecto sobre `sonarqube` |
 |---|---|
@@ -754,6 +754,7 @@ El catálogo completo, con el dueño de cada regla, está en la propuesta de Gat
 | Registros permitidos | Solo Artifact Registry de la landing zone |
 | **Nueva:** `SecurityPolicy` en namespaces de aplicación | Denegada salvo en namespaces con `gateway.disasterproject.com/security-policy: "true"`, que solo lleva quien exige el trait `oidc-security-policy` o `jwt-auth` (propuesta de Envoy Gateway §9.2). `sonarqube` no lo exige; refuerza R44 en admisión |
 | **Nueva:** `ConfigMap` en el namespace de Keycloak | Un tenant solo crea `client-<su instancia>-*` (§5.5) |
+| **Nueva:** etiquetas de mesh (P14) | `sonarqube` lleva `istio.io/dataplane-mode: ambient` solo mientras su manifiesto requiere `mesh`; ningún `sidecar.istio.io/inject` (propuesta de Istio §4) |
 
 ---
 

@@ -1,0 +1,14 @@
+flowchart LR
+  U["Cliente"] -->|"HTTPS"| GLB["GLB<br/>Cloud Armor: WAF por entorno"]
+  GLB -->|"HTTP 8080"| GW["Gateway<br/>Coraza: WAF por ruta"]
+  GW -->|"mTLS del mesh"| L7["Punto L7 del servicio crítico<br/>waypoint o sidecar<br/>Coraza + AuthorizationPolicy L7"]
+  L7 --> KC["Pod de Keycloak"]
+  GW -->|"mTLS del mesh, L4"| APP["Pod de un servicio no crítico"]
+  subgraph NODE["Cada nodo"]
+    TET["Tetragon<br/>bloqueo en el kernel"]
+    NV["Enforcer de NeuVector<br/>línea base · Monitor"]
+  end
+  TET -.->|"procesos y syscalls"| KC
+  TET -.-> APP
+  NV -.->|"conexiones"| KC
+  NV -.-> APP

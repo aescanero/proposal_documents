@@ -81,3 +81,8 @@ traits:
 
   # --- certs ---
   - cert-manager              # certs provider is cert-manager; Certificate / ClusterIssuer CRDs and cainjector are available
+
+  # --- mesh ---
+  - ambient                   # mesh provider is Istio ambient: ztunnel per node, the namespace enters with a label, no sidecars
+  - authz-policy              # AuthorizationPolicy / PeerAuthentication are available; the consumer's generator emits them
+  - waypoint                  # the consumer asks for an L7 waypoint; the mesh archetype creates it, never the tenant

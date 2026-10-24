@@ -99,6 +99,8 @@ With a shared `ClusterIssuer` and cert-manager's default approver, **any namespa
 | `private-names` | Any namespace | `dnsNames` in `*.<its namespace>.qa.internal`, the VPC's private zone (S1 §4.15), for services that serve VPC clients outside the cluster (Kafka proposal §6.3); the same restrictions as `namespace-services` |
 | `platform-webhooks` | ESO, monitoring and cert-manager namespaces | The names of their webhook Services (already covered by `namespace-services`); kept separate so it can be tightened without touching the rest |
 | `internal-ca-root` | Only `cert-manager` | `isCA: true`, for the root (§2.2) |
+| `mesh-ca-intermediate` | Only `cert-manager` | `isCA: true` signed by `internal-ca`, only the name `mesh-ca`, with the mesh's name constraints; no `dnsNames` or URIs; ≤ 1 year (`istio-qa` §3.3) |
+| `mesh-workloads` | Only istio-csr's `ServiceAccount` in `istio-system` | Against `mesh-ca` only: SPIFFE URIs under the environment's trust domain, no `dnsNames` except `istiod.istio-system.svc`, no `isCA`, ≤ 24 h. None of the policies above admits `mesh-ca` as issuer (`istio-qa` §3.3) |
 
 A request that matches none is left **Denied** with the reason; the `Certificate` never reaches `Ready` and the platform alert fires (§6).
 
@@ -129,7 +131,7 @@ Envoy (→ Keycloak), Grafana (→ Keycloak), the Keycloak reconciler and the bl
 | **TLS** | `Certificate` with its Service's `dnsNames`, `usages: [server auth]` | Trusts `internal-ca-bundle` |
 | **mTLS** | The same, and it requires a client certificate signed by `internal-ca` | Its own `Certificate` with `usages: [client auth]` and a `dnsName` in its own namespace (for example `grafana.monitoring.svc`) |
 
-**Trust is not authorisation.** With a single CA, any namespace can obtain a valid client certificate. approver-policy guarantees that the certificate's name is truthful, because a namespace only obtains its own names (§3). Deciding who gets in belongs to the **server**, by SAN or subject, never just by "signed by `internal-ca`" (RT7).
+**Trust is not authorisation.** With a single CA, any namespace can obtain a valid client certificate. approver-policy guarantees that the certificate's name is truthful, because a namespace only obtains its own names (§3). Deciding who gets in belongs to the **server**, by SAN or subject, never just by "signed by `internal-ca`" (RT7). For the namespaces that join the mesh, the mesh answers it: the `AuthorizationPolicy` admits by SPIFFE identity (`istio-qa` §5).
 
 | Service | TLS | mTLS | Note |
 |---|---|---|---|
@@ -307,7 +309,7 @@ assert {
 
 | Rule | Where | What it checks |
 |---|---|---|
-| **New:** no tenant `ClusterIssuer`s | Gatekeeper | Only this archetype's `ClusterIssuer`s exist |
+| **New:** no tenant `ClusterIssuer`s | Gatekeeper | Only this archetype's `ClusterIssuer`s exist, plus `mesh-ca`, admitted by name (`istio-qa` §3.2) |
 | **New:** no CA-type or `SelfSigned` `Issuer` outside `cert-manager` | Gatekeeper | A tenant does not set up its own CA |
 | **New:** well-formed `Certificate` | G1 | `issuerRef` = `internal-ca`, `duration` ≤ 90 days, `dnsNames` from its own namespace (the same rule as approver-policy, brought forward to the PR) |
 | **New:** trait | G1 | An archetype whose chart contains a `Certificate` or the `cert-manager.io/inject-ca-from` annotation requires `certs` with the `cert-manager` trait |
@@ -379,7 +381,7 @@ Source: [`diagrams/04-red.mmd`](diagrams/04-red.mmd)
 | RT4 | **Deleting the CRDs** drags the `Secret`s with it | Low | High | `keep`, no owner reference, assert |
 | RT5 | **Webhooks unreachable** from the control plane | Medium if the port changes | Medium — no `Certificate` gets applied | 10250 with assert; VT3 |
 | RT6 | **Deployment order**: a consumer applies before the `ClusterIssuer` exists | Medium on the first deployment | Low — it retries on its own | `after` on `gcp-qa-certs-ca` in the consumers |
-| RT7 | **Trust taken for authorisation**: an mTLS server accepts any certificate from the internal CA | Medium | High — any namespace gets into another's database | Authorisation by SAN or subject in the server (§4.1); VT9 |
+| RT7 | **Trust taken for authorisation**: an mTLS server accepts any certificate from the internal CA | Medium | High — any namespace gets into another's database | Authorisation by SAN or subject in the server (§4.1); VT9; in mesh namespaces, `AuthorizationPolicy` by SPIFFE identity (`istio-qa` §5) |
 
 ---
 

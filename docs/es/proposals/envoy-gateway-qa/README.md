@@ -43,7 +43,7 @@ Fuente: [`diagrams/01-contexto.mmd`](diagrams/01-contexto.mmd)
 | Tramo GLB → Envoy | **HTTP**, sin certificado (DG14) | El TLS público termina en el GLB con el certificado de la capa 1. Un certificado de la CA interna en este tramo hacía depender el borde (capa 1) de cert-manager (capa 3), y el GLB no lo validaba: cifraba sin autenticar |
 | Enrutado por host y ruta, políticas de tráfico | Este arquetipo: Gateway `qa` y las `HTTPRoute` de los consumidores | Gateway API: la ruta vive con quien la publica (§10.6) |
 | Autenticación de usuarios | **Cada aplicación**; la `SecurityPolicy` OIDC solo si el consumidor la pide (§4.3) | SonarQube (E1 §4.6), Grafana y Keycloak no pueden llevarla |
-| Tráfico este-oeste | **Nadie**: DNS del Service | `CLAUDE.md`; Envoy no es un mesh |
+| Tráfico este-oeste | **`mesh-istio-gke`** (Istio ambient) para los namespaces que entran en el mesh, estos proxies incluidos; el resto va por el DNS del Service sin mesh | La resolución sigue siendo DNS (`CLAUDE.md`); Envoy no es un mesh. El tramo Envoy → backend gana mTLS y la identidad del Gateway; GLB → Envoy sigue en HTTP, `PERMISSIVE` en el 8080 y el puerto de readiness (`istio-qa` §7) |
 
 **La arista ascendente.** `gcp-qa-edge` (capa 1) consume el NEG que crea esta capa 3: es la única arista hacia abajo en el grafo (AM §3) y se declara con `after` (§8.3).
 
