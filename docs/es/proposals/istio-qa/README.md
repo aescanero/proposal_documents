@@ -2,15 +2,19 @@
 
 | | |
 |---|---|
-| **Estado** | Propuesta · revisión 1 |
+| **Estado** | Propuesta · revisión 1 · base de la variante **A1** de [`mesh-options-qa`](../mesh-options-qa/README.md), que la compara con sidecar, con el gateway de Istio y con Cilium |
 | **Alcance** | El arquetipo de capa 3 `mesh-istio-gke` en `qa`: Istio en modo ambient (ztunnel por nodo, waypoints solo a petición), identidad de carga de trabajo y su CA, quién entra en el mesh y cómo, autorización, convivencia con `NetworkPolicy` y Dataplane V2, el Gateway dentro del mesh, observabilidad, contrato `mesh`, stacks, políticas, red, ejecución y plan |
 | **Por qué ahora** | La capability `mesh` existe en el registro (capa 3) desde el principio y ningún arquetipo la provee. El tráfico este-oeste va hoy sin identidad: cada aplicación cifra con la CA interna, pero la confianza no es autorización (cert-manager RT7) y lo que no lleva TLS propio viaja en claro dentro de la VPC |
 | **Especificación de referencia** | `archetype-model.md` (AM §n), `terramate-outputs-sharing-architecture.md` (§n), `risk-register.md` |
-| **Diagramas** | `diagrams/*.mmd` (fuente Mermaid) y `diagrams/*.svg` (renderizados). El SVG se regenera desde el `.mmd`; no se edita a mano |
+| **Diagramas** | `diagrams/*.mmd` (fuente Mermaid) y `diagrams/*.svg` (renderizados). El SVG se regenera desde el `.mmd`; no se edita a mano. `diagrams/04-presentation-blocks.svg` (1920×1080, para presentaciones) se genera con `04-presentation-blocks.py`, no con Mermaid |
 | **Identificadores propios** | Decisiones `DS1…`, riesgos candidatos `RS1…`, verificaciones `VS1…`. Los riesgos adoptados reciben número `R74+` en `risk-register.md` |
 | **Versiones** | Istio **1.31** (publicada el 2026-08-27; soporta Kubernetes 1.32–1.36). La 1.30 sigue soportada. Se fija la última patch de la 1.31 al implementar **(verificar, VS10)** |
 
 Nada de este documento reabre decisiones de `CLAUDE.md`: Envoy Gateway sigue siendo el ingress; el tráfico este-oeste sigue resolviéndose por DNS; Gatekeeper sigue sin mutación; los recursos personalizados van en el chart con `helm_release`, nunca con `kubernetes_manifest`.
+
+![Istio ambient en qa, en bloques](diagrams/04-presentation-blocks.svg)
+
+Fuente: [`diagrams/04-presentation-blocks.py`](diagrams/04-presentation-blocks.py) — vista de presentación; el detalle está en §1–§12.
 
 ---
 
@@ -467,6 +471,7 @@ Istio admite saltar como mucho una versión menor del plano de control respecto 
 | VS8 | Recursos y nombres de métricas de ztunnel | Límites fijados con margen sobre lo medido; las alertas de §8 con series reales |
 | VS9 | Kafka y CNPG en el mesh (antes de admitirlos) | Replicación entre brokers y entre réplicas sin errores con STRICT; decisión de admitirlos o no |
 | VS10 | Versión fijada | Última patch de 1.31 con su matriz de Kubernetes cubriendo la versión de GKE de `qa` |
+| VS11 | **istio-cni y ztunnel con el Dataplane V2 gestionado** (`mesh-options-qa` VF1) | Pods del mesh en el mismo nodo y en nodos distintos se comunican por HBONE; un nodo reiniciado no queda bloqueado entre anetd e istio-cni. Hay dos incidencias abiertas de Istio en GKE con Dataplane V2 (HBONE entre pods del mismo nodo en GKE 1.34; istio-cni invocado por anetd antes de que arranque su agente), y `cni.exclusive=false` no se puede fijar en el Dataplane V2 gestionado. Si falla, no hay mesh con istio-cni en `qa` |
 
 ---
 
@@ -474,7 +479,7 @@ Istio admite saltar como mucho una versión menor del plano de control respecto 
 
 | Fase | Contenido | Criterio de salida | Esfuerzo |
 |---|---|---|---|
-| **0 · Verificaciones** | VS1, VS2, VS3, VS4 y VS5 en un entorno efímero con un cluster mínimo, Gatekeeper y cert-manager | Sondas, GLB, webhook y cadena de certificados confirmados, o el plan B elegido para cada uno | 2 días |
+| **0 · Verificaciones** | VS11 primero, después VS1, VS2, VS3, VS4 y VS5 en un entorno efímero con un cluster mínimo, Gatekeeper y cert-manager | Sondas, GLB, webhook y cadena de certificados confirmados, o el plan B elegido para cada uno | 2 días |
 | **1 · Plano de control** | `control-plane`: istiod, istio-csr, `mesh-ca`, políticas | istiod `Ready`; istio-csr emite su propio certificado | 1 día |
 | **2 · Plano de datos** | `node`: istio-cni, ztunnel; P14 en `dryrun` | ztunnel `Ready` en todos los nodos; ningún namespace etiquetado todavía | 1 día |
 | **3 · Consumidores** | SonarQube, Keycloak, monitorización y el Gateway, uno a uno, con sus `NetworkPolicy` y `AuthorizationPolicy` generadas | Criterio de §12.1 para cada uno; P14 en `deny` | 2 días |

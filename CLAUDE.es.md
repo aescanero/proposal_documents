@@ -109,6 +109,7 @@ La misma tecnología puede ser ambas cosas. `postgres-operator` (archetype, prov
 4. **Dónde corre la resolución** — ¿un CLI en el repositorio, o un workflow reutilizable? Determina si la oficina de proyecto puede validar una demo localmente. *Propuesto* en `infra-repo-qa` DR3: un CLI de un repositorio aparte, `platform-tools`, fijado con `mise` y ejecutado por `ci/g1.sh` igual en local que en CI.
 5. **Cuánto Rego se comparte genuinamente** entre conftest y los `ConstraintTemplate`s. Medir antes de planear una única base de código de política.
 6. **Preguntas abiertas de la guía del desarrollador** — herramienta de scaffolding vs. repositorio plantilla, dónde se calcula el incremento de versión, environments efímeros opt-in o automáticos. Listadas en `developer-guide.md` §13.
+7. **¿Qué service mesh, y qué gateway delante?** `istio-qa` (ambient con Envoy Gateway) es la base; `mesh-options-qa` la compara con el modo sidecar, con el gateway propio de Istio y con Cilium, y añade una capa de seguridad común (Coraza, Tetragon, NeuVector). La recomendación es A1, ambient con Envoy Gateway; S2 si hace falta L7 en la mayoría de los servicios. Nada cambia en el registro ni en los documentos de referencia hasta que se elija. **VF1 decide primero:** istio-cni y ztunnel con el Dataplane V2 gestionado.
 
 ---
 

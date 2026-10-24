@@ -1,0 +1,13 @@
+flowchart LR
+  GLB["GLB<br/>Cloud Armor"] -->|"HTTP 8080<br/>sin excepción"| GW["Gateway de Istio<br/>istio-ingress<br/>Coraza: Wasm"]
+  GW -.->|"ext_authz"| O2P["oauth2-proxy<br/>solo rutas OIDC"]
+  GW ==>|"HBONE 15008<br/>identidad del gateway"| WP["waypoint de keycloak<br/>Coraza: Wasm<br/>AuthorizationPolicy L7"]
+  WP ==>|"HBONE 15008"| ZB["ztunnel B"]
+  subgraph N2["Nodo B"]
+    ZB -->|"HTTP 8080"| KC["Pod de Keycloak"]
+    TET["Tetragon"] -.-> KC
+    NV["NeuVector"] -.-> KC
+  end
+  GW ==>|"HBONE 15008, sin waypoint"| SQ["SonarQube<br/>servicio no crítico"]
+  ISTIOD["istiod"] -.->|"xDS"| GW
+  ISTIOD -.-> WP

@@ -1,0 +1,15 @@
+flowchart LR
+  GLB["GLB<br/>Cloud Armor"] -->|"HTTP 8080<br/>entrada excluida"| ENV["Envoy Gateway<br/>Coraza: dynamic module"]
+  subgraph N1["Pod de Envoy Gateway"]
+    ENV --> SE["istio-proxy<br/>solo salida"]
+  end
+  SE ==>|"mTLS · SPIFFE"| SK["istio-proxy de Keycloak<br/>Coraza: Wasm<br/>AuthorizationPolicy L7"]
+  subgraph N2["Pod de Keycloak"]
+    SK -->|"HTTP 8080, loopback"| KC["Keycloak"]
+    KC -->|"3307, excluido"| CSP["proxy de Cloud SQL"]
+  end
+  subgraph N3["Pod de SonarQube"]
+    SS["istio-proxy<br/>L4 y L7 sin Coraza"] --> SQ["SonarQube"]
+  end
+  SE ==>|"mTLS"| SS
+  TET["Tetragon · NeuVector<br/>en el nodo"] -.-> N2

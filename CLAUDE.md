@@ -109,6 +109,7 @@ The same technology can be both. `postgres-operator` (archetype, provides `datab
 4. **Where does resolution run** — a CLI in the repo, or a reusable workflow? Determines whether the project office can validate a demo locally. *Proposed* in `infra-repo-qa` DR3: a CLI from a separate `platform-tools` repository, pinned with `mise`, run by `ci/g1.sh` both locally and in CI.
 5. **How much Rego is genuinely shared** between conftest and `ConstraintTemplate`s. Measure before planning a single policy codebase.
 6. **Developer guide open questions** — scaffolding tool vs template repository, where the version bump is computed, ephemeral environments opt-in or automatic. Listed in `developer-guide.md` §13.
+7. **Which service mesh, and which gateway in front of it?** `istio-qa` (ambient with Envoy Gateway) is the base; `mesh-options-qa` compares it with sidecar mode, with Istio's own gateway and with Cilium, and adds a common security layer (Coraza, Tetragon, NeuVector). The recommendation is A1, ambient with Envoy Gateway; S2 if L7 is needed on most services. Nothing changes in the registry or the reference documents until the choice is made. **VF1 decides first:** istio-cni and ztunnel on managed Dataplane V2.
 
 ---
 

@@ -1,0 +1,14 @@
+flowchart LR
+  GLB["GLB<br/>Cloud Armor"] -->|"HTTP 8080<br/>PERMISSIVE"| ENV["Envoy Gateway<br/>Coraza: dynamic module"]
+  subgraph N1["Node A"]
+    ENV --> ZA["ztunnel A"]
+    GRAF["Grafana"] --> ZA
+  end
+  ZA ==>|"HBONE 15008<br/>mTLS · SPIFFE"| WP["keycloak waypoint<br/>Coraza: Wasm<br/>L7 AuthorizationPolicy"]
+  WP ==>|"HBONE 15008"| ZB["ztunnel B"]
+  subgraph N2["Node B"]
+    ZB -->|"HTTP 8080"| KC["Keycloak pod"]
+    TET["Tetragon"] -.-> KC
+    NV["NeuVector"] -.-> KC
+  end
+  ZA ==>|"HBONE 15008, no waypoint"| SQ["SonarQube<br/>non-critical service"]

@@ -1,0 +1,12 @@
+flowchart LR
+  GLB["GLB<br/>Cloud Armor"] -->|"HTTP 8080"| ENV["Envoy Gateway<br/>Coraza: dynamic module"]
+  subgraph N1["Node A"]
+    ENV --> CA["cilium-agent A<br/>L3/L4 policy"]
+    GRAF["Grafana"] --> CA
+  end
+  CA ==>|"ztunnel beta<br/>or unencrypted"| CB["cilium-agent B"]
+  subgraph N2["Node B"]
+    CB --> CEB["cilium-envoy B<br/>rules.http · no Coraza"]
+    CEB -->|"HTTP 8080"| KC["Keycloak pod"]
+    TET["Tetragon"] -.-> KC
+  end

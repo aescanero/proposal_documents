@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Service mesh on qa: four Istio variants and Cilium, in blocks">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
+<rect width="1920" height="1080" fill="#ffffff"/>
+<text x="60" y="72" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="40" font-weight="800" fill="#1f2937" text-anchor="start">Service mesh on qa: four variants and Cilium</text>
+<text x="60" y="108" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">same identity, authorization and security layer · the data plane and the gateway vary · none chosen yet</text>
+<rect x="60" y="124" width="120" height="5" rx="2" fill="#2563eb"/>
+<rect x="40" y="160" width="330" height="670" rx="18" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="64" y="204" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="700" fill="#1f2937" text-anchor="start">Common to all</text>
+<text x="64" y="230" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">istio-qa and §1–§4</text>
+<rect x="60" y="252" width="290" height="96" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="78" y="292" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="18" font-weight="700" fill="#374151" text-anchor="start">identity</text>
+<text x="78" y="322" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">istio-csr · mesh-ca</text>
+<rect x="60" y="364" width="290" height="96" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="78" y="404" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="18" font-weight="700" fill="#374151" text-anchor="start">authorization</text>
+<text x="78" y="434" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">STRICT · default-deny</text>
+<rect x="60" y="476" width="290" height="96" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="78" y="516" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="18" font-weight="700" fill="#374151" text-anchor="start">Coraza</text>
+<text x="78" y="546" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">gateway and critical service</text>
+<rect x="60" y="588" width="290" height="96" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="78" y="628" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="18" font-weight="700" fill="#374151" text-anchor="start">Tetragon</text>
+<text x="78" y="658" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">kernel-level blocking</text>
+<rect x="60" y="700" width="290" height="96" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="78" y="740" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="18" font-weight="700" fill="#374151" text-anchor="start">NeuVector</text>
+<text x="78" y="770" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">baseline · Monitor</text>
+<g filter="url(#sh)">
+<rect x="420" y="160" width="1050" height="670" rx="22" fill="#fbfcff" stroke="#2563eb" stroke-width="3"/>
+</g>
+<text x="767.5" y="208" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="22" font-weight="800" fill="#2563eb" text-anchor="middle">Envoy Gateway</text>
+<text x="1222.5" y="208" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="22" font-weight="800" fill="#2563eb" text-anchor="middle">Istio gateway</text>
+<text x="490" y="367.5" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="22" font-weight="800" fill="#2563eb" text-anchor="middle" transform="rotate(-90 490 367.5)">ambient</text>
+<rect x="550.0" y="230.0" width="435.0" height="275.0" rx="12" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+<rect x="550.0" y="230.0" width="435.0" height="46" rx="12" fill="#e9f7ee"/>
+<rect x="550.0" y="264.0" width="435.0" height="12" fill="#e9f7ee"/>
+<line x1="550.0" y1="276.0" x2="985.0" y2="276.0" stroke="#15803d" stroke-width="1"/>
+<rect x="562.0" y="239.0" width="46" height="28" rx="8" fill="#15803d"/>
+<text x="585.0" y="259.0" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="16" font-weight="800" fill="#ffffff" text-anchor="middle">A1</text>
+<text x="620.0" y="260.0" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="19" font-weight="700" fill="#15803d" text-anchor="start">ambient + Envoy GW</text>
+<rect x="827.0" y="459.0" width="142" height="32" rx="16" fill="#15803d"/>
+<text x="898.0" y="481.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">recommended</text>
+<circle cx="574.0" cy="310.0" r="3.5" fill="#15803d"/>
+<text x="586.0" y="316.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">leaves pods untouched</text>
+<circle cx="574.0" cy="344.0" r="3.5" fill="#15803d"/>
+<text x="586.0" y="350.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">Coraza: module and Wasm</text>
+<circle cx="574.0" cy="378.0" r="3.5" fill="#15803d"/>
+<text x="586.0" y="384.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">PERMISSIVE for the GLB</text>
+<circle cx="574.0" cy="412.0" r="3.5" fill="#15803d"/>
+<text x="586.0" y="418.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">does not reopen CLAUDE.md</text>
+<rect x="1005.0" y="230.0" width="435.0" height="275.0" rx="12" fill="#ffffff" stroke="#7e22ce" stroke-width="2"/>
+<rect x="1005.0" y="230.0" width="435.0" height="46" rx="12" fill="#f4ecff"/>
+<rect x="1005.0" y="264.0" width="435.0" height="12" fill="#f4ecff"/>
+<line x1="1005.0" y1="276.0" x2="1440.0" y2="276.0" stroke="#7e22ce" stroke-width="1"/>
+<rect x="1017.0" y="239.0" width="46" height="28" rx="8" fill="#7e22ce"/>
+<text x="1040.0" y="259.0" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="16" font-weight="800" fill="#ffffff" text-anchor="middle">A2</text>
+<text x="1075.0" y="260.0" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="19" font-weight="700" fill="#7e22ce" text-anchor="start">ambient + Istio gateway</text>
+<circle cx="1029.0" cy="310.0" r="3.5" fill="#7e22ce"/>
+<text x="1041.0" y="316.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">a single control plane</text>
+<circle cx="1029.0" cy="344.0" r="3.5" fill="#7e22ce"/>
+<text x="1041.0" y="350.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">Coraza: Wasm only</text>
+<circle cx="1029.0" cy="378.0" r="3.5" fill="#7e22ce"/>
+<text x="1041.0" y="384.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">no OIDC SecurityPolicy</text>
+<circle cx="1029.0" cy="412.0" r="3.5" fill="#7e22ce"/>
+<text x="1041.0" y="418.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">reopens Envoy Gateway</text>
+<text x="490" y="662.5" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="22" font-weight="800" fill="#2563eb" text-anchor="middle" transform="rotate(-90 490 662.5)">sidecar</text>
+<rect x="550.0" y="525.0" width="435.0" height="275.0" rx="12" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+<rect x="550.0" y="525.0" width="435.0" height="46" rx="12" fill="#fff5e6"/>
+<rect x="550.0" y="559.0" width="435.0" height="12" fill="#fff5e6"/>
+<line x1="550.0" y1="571.0" x2="985.0" y2="571.0" stroke="#c2410c" stroke-width="1"/>
+<rect x="562.0" y="534.0" width="46" height="28" rx="8" fill="#c2410c"/>
+<text x="585.0" y="554.0" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="16" font-weight="800" fill="#ffffff" text-anchor="middle">S1</text>
+<text x="620.0" y="555.0" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="19" font-weight="700" fill="#c2410c" text-anchor="start">sidecar + Envoy GW</text>
+<circle cx="574.0" cy="605.0" r="3.5" fill="#c2410c"/>
+<text x="586.0" y="611.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">one sidecar per pod</text>
+<circle cx="574.0" cy="639.0" r="3.5" fill="#c2410c"/>
+<text x="586.0" y="645.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">L7 on every service</text>
+<circle cx="574.0" cy="673.0" r="3.5" fill="#c2410c"/>
+<text x="586.0" y="679.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">injection at hydration</text>
+<circle cx="574.0" cy="707.0" r="3.5" fill="#c2410c"/>
+<text x="586.0" y="713.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">P14 inverted</text>
+<rect x="1005.0" y="525.0" width="435.0" height="275.0" rx="12" fill="#ffffff" stroke="#a16207" stroke-width="2"/>
+<rect x="1005.0" y="525.0" width="435.0" height="46" rx="12" fill="#fef9c3"/>
+<rect x="1005.0" y="559.0" width="435.0" height="12" fill="#fef9c3"/>
+<line x1="1005.0" y1="571.0" x2="1440.0" y2="571.0" stroke="#a16207" stroke-width="1"/>
+<rect x="1017.0" y="534.0" width="46" height="28" rx="8" fill="#a16207"/>
+<text x="1040.0" y="554.0" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="16" font-weight="800" fill="#ffffff" text-anchor="middle">S2</text>
+<text x="1075.0" y="555.0" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="19" font-weight="700" fill="#a16207" text-anchor="start">sidecar + Istio gateway</text>
+<rect x="1232.0" y="754.0" width="192" height="32" rx="16" fill="#a16207"/>
+<text x="1328.0" y="776.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">if L7 everywhere</text>
+<circle cx="1029.0" cy="605.0" r="3.5" fill="#a16207"/>
+<text x="1041.0" y="611.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">the best-proven combination</text>
+<circle cx="1029.0" cy="639.0" r="3.5" fill="#a16207"/>
+<text x="1041.0" y="645.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">L7 and Coraza anywhere</text>
+<circle cx="1029.0" cy="673.0" r="3.5" fill="#a16207"/>
+<text x="1041.0" y="679.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">restart on every upgrade</text>
+<circle cx="1029.0" cy="707.0" r="3.5" fill="#a16207"/>
+<text x="1041.0" y="713.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">reopens Envoy Gateway</text>
+<line x1="374" y1="495.0" x2="414" y2="495.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="1520" y="160" width="360" height="670" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="1520" y="160" width="360" height="46" rx="12" fill="#f3f4f6"/>
+<rect x="1520" y="194" width="360" height="12" fill="#f3f4f6"/>
+<line x1="1520" y1="206" x2="1880" y2="206" stroke="#6b7280" stroke-width="1"/>
+<rect x="1532" y="169" width="46" height="28" rx="8" fill="#6b7280"/>
+<text x="1555" y="189" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="16" font-weight="800" fill="#ffffff" text-anchor="middle">C</text>
+<text x="1590" y="190" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="19" font-weight="700" fill="#6b7280" text-anchor="start">Cilium + Envoy GW</text>
+<rect x="1732" y="784" width="132" height="32" rx="16" fill="#6b7280"/>
+<text x="1798.0" y="806" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">not on GKE</text>
+<circle cx="1544" cy="240" r="3.5" fill="#6b7280"/>
+<text x="1556" y="246" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">CNI and mesh in one</text>
+<circle cx="1544" cy="274" r="3.5" fill="#6b7280"/>
+<text x="1556" y="280" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">Cilium ztunnel: beta</text>
+<circle cx="1544" cy="308" r="3.5" fill="#6b7280"/>
+<text x="1556" y="314" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">requires removing Dataplane V2</text>
+<circle cx="1544" cy="342" r="3.5" fill="#6b7280"/>
+<text x="1556" y="348" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">not supported by Google</text>
+<circle cx="1544" cy="376" r="3.5" fill="#6b7280"/>
+<text x="1556" y="382" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">native Tetragon</text>
+<circle cx="1544" cy="410" r="3.5" fill="#6b7280"/>
+<text x="1556" y="416" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">L7 in the node's Envoy</text>
+<circle cx="1544" cy="444" r="3.5" fill="#6b7280"/>
+<text x="1556" y="450" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="start">new cluster in gke-qa</text>
+<text x="60" y="888" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Verifications that decide</text>
+<rect x="60" y="906" width="344" height="74" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="78" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">VF1</text>
+<text x="78" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">istio-cni on Dataplane V2</text>
+<rect x="424" y="906" width="344" height="74" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="442" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">VF3</text>
+<text x="442" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Coraza: module = Wasm</text>
+<rect x="788" y="906" width="344" height="74" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="806" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">VF4</text>
+<text x="806" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Tetragon on COS</text>
+<rect x="1152" y="906" width="344" height="74" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="1170" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">VF5</text>
+<text x="1170" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">NeuVector visibility</text>
+<rect x="1516" y="906" width="344" height="74" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="1534" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">VJ3</text>
+<text x="1534" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">how many waypoints?</text>
+<text x="1860" y="1060" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="13" font-weight="400" fill="#9ca3af" text-anchor="end">docs/en/proposals/mesh-options-qa/README.md</text>
+</svg>
