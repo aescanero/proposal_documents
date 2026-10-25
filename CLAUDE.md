@@ -110,6 +110,7 @@ The same technology can be both. `postgres-operator` (archetype, provides `datab
 5. **How much Rego is genuinely shared** between conftest and `ConstraintTemplate`s. Measure before planning a single policy codebase.
 6. **Developer guide open questions** — scaffolding tool vs template repository, where the version bump is computed, ephemeral environments opt-in or automatic. Listed in `developer-guide.md` §13.
 7. **Which service mesh, and which gateway in front of it?** `istio-qa` (ambient with Envoy Gateway) is the base; `mesh-options-qa` compares it with sidecar mode, with Istio's own gateway and with Cilium, and adds a common security layer (Coraza, Tetragon, NeuVector). The recommendation is A1, ambient with Envoy Gateway; S2 if L7 is needed on most services. Nothing changes in the registry or the reference documents until the choice is made. **VF1 decides first:** istio-cni and ztunnel on managed Dataplane V2.
+8. **Which API gateway, if any?** `api-gateway-wso2-qa` (WSO2 API Manager: portal and self-service credentials) and `api-gateway-apisix-qa` (Apache APISIX: GitOps, standalone without etcd) carry the same requirements table. Both sit **behind** Envoy Gateway, so "Envoy Gateway for ingress" is not reopened, and both put API clients in a separate `disasterproject-api` realm, the only one where a client may hold a service account. WSO2 if consumers need a portal and self-service credentials; APISIX if registering clients in Keycloak through IaC is enough. **VWS1 decides first for WSO2:** the licence of its binaries.
 
 ---
 

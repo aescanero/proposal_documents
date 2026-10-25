@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph PR["Pull request"]
+    OA["openapi.yaml<br/>api.yaml<br/>de cada instancia"] --> ADC["adc convert openapi"]
+    ADC --> H["ci/hydrate.sh<br/>fusión"]
+    H --> R["_rendered/<br/>apisix.yaml"]
+    R --> G["G0 · G1<br/>revisión con CODEOWNERS"]
+  end
+  G -->|"merge y deploy"| CM[("ConfigMap<br/>apisix.yaml")]
+  CM --> P1["Pod de APISIX"]
+  CM --> P2["Pod de APISIX"]

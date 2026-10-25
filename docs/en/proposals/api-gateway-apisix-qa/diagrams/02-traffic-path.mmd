@@ -1,0 +1,17 @@
+flowchart LR
+  C["API client"] -->|"HTTPS"| GLB["GLB<br/>Cloud Armor"]
+  GLB -->|"HTTP"| ENV["Envoy Gateway<br/>api.&lt;public_id&gt;<br/>no SecurityPolicy"]
+  subgraph AX["APISIX namespace"]
+    A1["APISIX<br/>openid-connect<br/>oas-validator · limit-count"]
+    CM[("ConfigMap<br/>apisix.yaml")]
+  end
+  ENV --> A1
+  CM -.->|"reload, no restart"| A1
+  subgraph KCN["keycloak namespace"]
+    KC["Keycloak<br/>realm disasterproject-api"]
+  end
+  subgraph APP["consumer namespace"]
+    SVC["Consumer service"]
+  end
+  A1 -->|"JWKS via internal Service"| KC
+  A1 -->|"declared upstream only"| SVC
