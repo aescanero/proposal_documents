@@ -149,7 +149,8 @@ Una celda con `(VF…)` depende de una verificación aún no hecha.
 | Lo revisado en `_rendered/` es lo que corre | Sí | Sí | Sí con la inyección en la hidratación (S1 DV1); no con el webhook | Igual que S1 | Sí |
 | Namespaces privilegiados nuevos | `istio-node`, `tetragon`, `neuvector` | Igual que A1 | `istio-node` (istio-cni), `tetragon`, `neuvector` | Igual que S1 | `kube-system` (Cilium), `tetragon`, `neuvector` |
 | Planos de control | istiod y Envoy Gateway | istiod | istiod y Envoy Gateway | istiod | Operador de Cilium y Envoy Gateway |
-| Mecanismos de Coraza | Dos: dynamic module y Wasm | Uno: Wasm | Dos | Uno | Uno (solo en el gateway) |
+| Mecanismos de Coraza | Dos: dynamic module y Wasm | Uno: Wasm | Dos | Uno | Uno: dynamic module en el gateway y en un proxy WAF interno para los críticos (`cilium-qa` DCL6) |
+| Cifrado entre pods sin mTLS GA | No aplica: mTLS GA | No aplica | No aplica | No aplica | WireGuard de Cilium entre nodos (`cilium-qa` DCL7) |
 | OIDC en el gateway | `SecurityPolicy` nativa | `oauth2-proxy` y `ext_authz` | Nativa | `oauth2-proxy` y `ext_authz` | Nativa |
 | Límites de tasa, timeouts por ruta, `BackendTLSPolicy` | Sí (`envoy-gateway-qa`) | Timeouts sí; tasa solo con `EnvoyFilter` de la plataforma; `BackendTLSPolicy` (VF6) | Sí | Igual que A2 | Sí |
 | GLB contra STRICT delante del gateway (R77) | Sí: `PERMISSIVE` por puerto (`istio-qa` VS2) | **No**: el gateway es del mesh, no lo captura ztunnel | No: el sidecar del gateway no captura la entrada | No | No aplica |
@@ -238,6 +239,7 @@ Una celda con `(VF…)` depende de una verificación aún no hecha.
 | VF8 | NeuVector sin webhook de admisión | Ninguna `ValidatingWebhookConfiguration` de NeuVector tras el despliegue |
 | VF9 | Consola de NeuVector con OIDC de Keycloak | Login por OIDC; el `admin` local rechazado |
 | VF10 | Versiones fijadas | Matriz de Kubernetes de cada componente cubriendo la versión de GKE de `qa` |
+| VF11 | GKE Threat Detection como señal independiente de los agentes del cluster | Pregunta abierta, no decisión: coste, solape con Tetragon y NeuVector, y si sus hallazgos llegan a `monitoring-qa`; vale para las cinco variantes |
 
 ### 8.4 Plan
 

@@ -149,7 +149,8 @@ A cell with `(VF…)` depends on a verification not yet done.
 | What is reviewed in `_rendered/` is what runs | Yes | Yes | Yes with injection at hydration (S1 DV1); not with the webhook | Same as S1 | Yes |
 | New privileged namespaces | `istio-node`, `tetragon`, `neuvector` | Same as A1 | `istio-node` (istio-cni), `tetragon`, `neuvector` | Same as S1 | `kube-system` (Cilium), `tetragon`, `neuvector` |
 | Control planes | istiod and Envoy Gateway | istiod | istiod and Envoy Gateway | istiod | Cilium operator and Envoy Gateway |
-| Coraza mechanisms | Two: dynamic module and Wasm | One: Wasm | Two | One | One (gateway only) |
+| Coraza mechanisms | Two: dynamic module and Wasm | One: Wasm | Two | One | One: dynamic module in the gateway and in an internal WAF proxy for the critical services (`cilium-qa` DCL6) |
+| Encryption between pods without GA mTLS | Not applicable: GA mTLS | Not applicable | Not applicable | Not applicable | Cilium WireGuard between nodes (`cilium-qa` DCL7) |
 | OIDC at the gateway | Native `SecurityPolicy` | `oauth2-proxy` and `ext_authz` | Native | `oauth2-proxy` and `ext_authz` | Native |
 | Rate limits, per-route timeouts, `BackendTLSPolicy` | Yes (`envoy-gateway-qa`) | Timeouts yes; rate only with a platform `EnvoyFilter`; `BackendTLSPolicy` (VF6) | Yes | Same as A2 | Yes |
 | GLB against STRICT in front of the gateway (R77) | Yes: `PERMISSIVE` per port (`istio-qa` VS2) | **No**: the gateway belongs to the mesh, ztunnel does not capture it | No: the gateway's sidecar does not capture ingress | No | Not applicable |
@@ -238,6 +239,7 @@ A cell with `(VF…)` depends on a verification not yet done.
 | VF8 | NeuVector without an admission webhook | No NeuVector `ValidatingWebhookConfiguration` after deployment |
 | VF9 | NeuVector console with Keycloak OIDC | Login through OIDC; the local `admin` rejected |
 | VF10 | Pinned versions | Each component's Kubernetes matrix covering `qa`'s GKE version |
+| VF11 | GKE Threat Detection as a signal independent of the cluster's agents | Open question, not a decision: cost, overlap with Tetragon and NeuVector, and whether its findings reach `monitoring-qa`; applies to all five variants |
 
 ### 8.4 Plan
 

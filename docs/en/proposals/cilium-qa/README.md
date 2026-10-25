@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Proposal · revision 1 · variant **C** of [`mesh-options-qa`](../mesh-options-qa/README.md). **Not recommended on GKE** (DCL1) |
-| **Scope** | Self-managed Cilium as the CNI and service mesh of the `qa` cluster: what it requires in `gke-qa`, identity and mTLS, L3–L7 policy, the gateway, where Coraza, Tetragon and NeuVector end up, and why it is not recommended on GKE today |
+| **Status** | Proposal · revision 2 · variant **C** of [`mesh-options-qa`](../mesh-options-qa/README.md). **Not recommended on GKE** (DCL1) |
+| **Scope** | Self-managed Cilium as the CNI and service mesh of the `qa` cluster: what it requires in `gke-qa`, identity and mTLS, L3–L7 policy, the gateway (Envoy Gateway or Cilium's), where Coraza, Tetragon and NeuVector end up, Cilium's own controls that add value, and why it is not recommended on GKE today |
 | **Why now** | It is the alternative to Istio with the fewest network components per node, and the one asked about first because GKE already runs Cilium underneath. The comparison with the four Istio variants is in `mesh-options-qa` §5 |
 | **Reference specification** | `gke-qa` (datapath, pools, `assert`), `network-qa` (VPC, firewall), `mesh-options-qa` (common layer), `envoy-gateway-qa`, `gatekeeper-qa`, `keycloak-qa` |
 | **Versions** | Cilium 1.20, Tetragon 1.7, Envoy Gateway the one pinned in `envoy-gateway-qa` **(pin the latest patch at implementation, `mesh-options-qa` VF10)** |
@@ -24,6 +24,8 @@ Source: [`diagrams/01-presentation-blocks.py`](diagrams/01-presentation-blocks.p
 | Can GKE have Cilium's mesh? | Only by installing your own Cilium in a cluster **without** Dataplane V2. The datapath is immutable: it is a new cluster (§2) |
 | What is gained? | One component for CNI, L3–L7 policy, observability (Hubble) and mTLS; Tetragon from the same family; no proxy per pod |
 | What is lost? | Google's support for the cluster network; managed `FQDNNetworkPolicy`; a GA mTLS (Cilium's with ztunnel is beta, and the previous model is being retired) |
+| And its Gateway API? | It requires `kubeProxyReplacement` and does not fit the edge NEG; it loses OIDC, rate limits and Coraza. Envoy Gateway stays (§5, DCL4) |
+| What security does it add? | An internal WAF proxy for the critical services (DCL6), WireGuard encryption between nodes while mTLS is beta (DCL7), policy in audit mode before enforcing it, and Tetragon on `connect` (§7) |
 | Verdict | **Not on GKE today** (DCL1). Viable where the CNI is already your own |
 
 ---
@@ -93,7 +95,20 @@ Source: [`diagrams/03-traffic-path.mmd`](diagrams/03-traffic-path.mmd)
 
 ## 5. Gateway
 
-**Envoy Gateway stays** (DCL4). Cilium's Gateway API implementation requires `kubeProxyReplacement`, which GKE does not allow. Envoy Gateway continues as in `envoy-gateway-qa`, with OIDC `SecurityPolicy`, rate limits and its `ingress` 3.2.0 contract; with no Istio mesh there is no `PERMISSIVE` and no R77. If Cilium's mTLS is enabled, `envoy-gateway-system` is enrolled like any namespace **(verify with the GLB in front, VCL4)**.
+**Envoy Gateway stays** (DCL4). Cilium ships its own Gateway API implementation (v1.6: `HTTPRoute`, `GRPCRoute`, `TLSRoute`, `BackendTLSPolicy`, TCP and UDP); the table says why it does not replace Envoy Gateway on GKE.
+
+| Aspect | Envoy Gateway | Cilium Gateway API |
+|---|---|---|
+| Requirement | None on the CNI | `kubeProxyReplacement=true`. On GKE kube-proxy is managed and removing it is not supported **(verify, VCL7)** |
+| Arrival from the GLB | Standalone NEG over the proxy pods (`edge-qa`) | The `Gateway`'s Service has no pods: Cilium serves it in eBPF and hands it to the node's Envoy by TPROXY. A pod NEG has nothing to point at; host-network mode remains, with the NEG over the nodes' IP and port **(verify, VCL8)** |
+| OIDC | `SecurityPolicy` | None: `oauth2-proxy` in front of each route, as in A2 §2 |
+| Rate limits | `BackendTrafficPolicy` | None |
+| Coraza | Dynamic module (§6) | None: the node's Envoy loads no modules (VCL5). Cloud Armor only |
+| Proxy isolation | Own pods in `envoy-gateway-system` | Each node's `cilium-envoy`, shared with east-west L7: RCL3 reaches the edge too |
+| `ingress` contract | 3.2.0 unchanged | A major version, without `oidc` or `rate_limit` |
+| Upgrade | Own release | With Cilium: a CNI upgrade moves the edge too |
+
+With Envoy Gateway everything stays as in `envoy-gateway-qa`, with OIDC `SecurityPolicy`, rate limits and its `ingress` 3.2.0 contract; with no Istio mesh there is no `PERMISSIVE` and no R77. If Cilium's mTLS is enabled, `envoy-gateway-system` is enrolled like any namespace **(verify with the GLB in front, VCL4)**. Cilium's Gateway API is left for runtimes where kube-proxy can be removed (DCL3), with `oauth2-proxy` and without Coraza in the gateway.
 
 ---
 
@@ -102,19 +117,40 @@ Source: [`diagrams/03-traffic-path.mmd`](diagrams/03-traffic-path.mmd)
 | Point | On Cilium |
 |---|---|
 | Gateway | Dynamic module in Envoy Gateway, as in A1 §2 |
-| Critical service | **None**: `cilium-envoy` loads no user filters or Wasm **(verify, VCL5)**. The L7 policy of §4 covers authorisation by path, not content inspection |
+| Critical service | **Internal WAF proxy** (DCL6). `cilium-envoy` loads no user filters or Wasm **(verify, VCL5)**, so Coraza goes in a proxy of its own in front of the service |
 
-For Keycloak, Coraza stays at the edge only (Cloud Armor and the gateway). Internal calls to Keycloak go through no WAF.
+**The internal WAF proxy.** A second Envoy Gateway `Gateway`, `qa-internal`, of type `ClusterIP` and with no NEG, with Coraza as a dynamic module and the same `waf/` rules as the edge. Keycloak's internal clients call `keycloak-internal.qa.internal`, which resolves to the proxy; a `CiliumNetworkPolicy` admits on Keycloak's 8080 only this proxy's identity and the public `Gateway`'s. The L7 policy of §4 keeps authorising by path; the proxy inspects the content.
+
+| Aspect | Design |
+|---|---|
+| Owner | `gateway-envoy-gke`: a second `Gateway` of the same `GatewayClass`, with no other controller |
+| Availability | 2 replicas in `system` with a PDB; `DetectionOnly` for two weeks before blocking (RCL6) |
+| Cost | One more hop on every internal call to Keycloak **(measure, `mesh-options-qa` VF7)** |
+| Scope | Only services with the `waf-critical` trait; Keycloak on day one |
 
 ---
 
-## 7. Tetragon and NeuVector
+## 7. Tetragon, NeuVector and Cilium's own controls
 
 | Aspect | Design |
 |---|---|
 | Tetragon | The same family as Cilium: it shares the identity model, and its events are correlated with Hubble flows per pod. Same deployment as in `mesh-options-qa` §3 |
 | NeuVector | Sees connections, not content, as in ambient (`mesh-options-qa` VF5). Two eBPF agents on the same node (Cilium and NeuVector) **(verify coexistence, VCL6)** |
 | Hubble | Overlaps with NeuVector's network visibility. One owner per function (`mesh-options-qa` DF3): Hubble for flows and policy; NeuVector for process baseline and CIS |
+| Transparent encryption | Cilium **WireGuard** (GA), between nodes (DCL7). It encrypts traffic between pods while mTLS is beta; it does not authenticate the workload, so RCL1 remains. Keys per node, rotated by the agent **(verify with native routing on GKE, VCL9)** |
+| Policy rollout | Default deny per namespace, first with `policyAuditMode`: two weeks of Hubble with no denials on legitimate traffic before enforcing it, like `DetectionOnly` in Coraza |
+| Denied flows | Exported by Hubble to Loki; a denial in a platform namespace alerts in `monitoring-qa` |
+| Tetragon on the network | `TracingPolicy` on `connect` in the privileged namespaces (`kube-system`, `tetragon`, `neuvector`): a second barrier under the CNI, in `Post` first |
+
+**What was considered and is not added.** Each function already has an owner (`mesh-options-qa` §1):
+
+| Tool | Why not |
+|---|---|
+| Falco | Kernel-level detection: duplicates Tetragon |
+| SPIRE | Cilium's mutual authentication based on it is being retired (§3) |
+| Kubescape, kube-bench | CIS compliance already belongs to NeuVector |
+| Kyverno, policy-controller | A second admission webhook: admission belongs to Gatekeeper and Binary Authorization |
+| GKE Threat Detection | Detection from outside the cluster's agents; it applies to all five variants, so it is a `mesh-options-qa` question (VF11), not a Cilium one |
 
 ---
 
@@ -151,8 +187,10 @@ The cluster change is a migration, not an upgrade: a new cluster, the consumers 
 | DCL1 | Cilium as the mesh on GKE | Proposal | **No** today: new cluster, no Google support, beta mTLS | Adopt it and take on operating the CNI |
 | DCL2 | Dataplane V2 observability | Proposal | Enable it on `qa` with any variant | Do not enable it |
 | DCL3 | Where it does fit | Proposal | Runtimes with their own CNI (EKS, AKS with BYO CNI), when they are designed | — |
-| DCL4 | Gateway | Proposal | Envoy Gateway | Cilium's Gateway API, impossible without `kubeProxyReplacement` |
+| DCL4 | Gateway | Proposal | Envoy Gateway (§5) | Cilium's Gateway API where kube-proxy can be removed, with `oauth2-proxy` and without Coraza in the gateway |
 | DCL5 | mTLS | Proposal | Wait for Cilium ztunnel to be GA | Beta on `qa` |
+| DCL6 | WAF for the critical services | Proposal | Internal WAF proxy with Coraza (§6) | Coraza at the edge only |
+| DCL7 | Encryption between nodes | Proposal | Cilium WireGuard while mTLS is beta (§7) | No encryption until GA mTLS |
 
 ---
 
@@ -165,6 +203,7 @@ The cluster change is a migration, not an upgrade: a new cluster, the consumers 
 | RCL3 | **The shared node Envoy**: a fault affects every pod on the node with L7 | Low | High | L7 only where needed; pinned version; restart alert |
 | RCL4 | **No Google support on the network** | High | Medium — a network incident with no escalation to the provider | Cilium support contract, or do not adopt it (DCL1) |
 | RCL5 | **A GKE upgrade breaks Cilium**: the node changes underneath a foreign CNI | Medium on each GKE version | Critical — network down in the pool | Version matrix; canary pool; pinned GKE channel |
+| RCL6 | **The internal WAF proxy goes down** and Keycloak becomes unreachable from inside | Low | High — no login in the consumers | 2 replicas with a PDB; `DetectionOnly` first; availability alert |
 
 ---
 
@@ -178,6 +217,9 @@ The cluster change is a migration, not an upgrade: a new cluster, the consumers 
 | VCL4 | GLB → Envoy Gateway with Cilium mTLS | The health check and the traffic get through without an exception |
 | VCL5 | Coraza in `cilium-envoy` | A record that there is no mechanism, or the mechanism |
 | VCL6 | Cilium and NeuVector on the same node | No packet loss or eBPF program conflict under load |
+| VCL7 | `kubeProxyReplacement` on GKE | A record that kube-proxy cannot be removed in a supported way, or the procedure |
+| VCL8 | Cilium Gateway in host-network behind the GLB | NEG over the nodes with a green health check, or a record that it does not fit |
+| VCL9 | Cilium WireGuard on GKE | Traffic between nodes encrypted (`cilium-dbg encrypt status`) with no packet loss or broken MTU |
 
 ---
 
@@ -187,9 +229,9 @@ There is no deployment plan on GKE while DCL1 is "no". If that changes (VCL1 fav
 
 | Phase | Content | Exit criterion |
 |---|---|---|
-| 0 | VCL2–VCL6 on an ephemeral cluster without Dataplane V2 | All closed |
-| 1 | New `qa` cluster with Cilium; layers 2–3 | The policy test of §8 |
+| 0 | VCL2–VCL9 on an ephemeral cluster without Dataplane V2 | All closed |
+| 1 | New `qa` cluster with Cilium and WireGuard; layers 2–3; policy in `policyAuditMode` | The policy test of §8; encryption active |
 | 2 | Consumers redeployed; edge to the new NEG | Each proposal's criteria |
-| 3 | Keycloak L7 policy, mTLS per namespace | VCL4 |
+| 3 | Policy enforced; Keycloak L7; internal WAF proxy in `DetectionOnly`; mTLS per namespace | VCL4; two weeks with no denials or false positives |
 
-Effort: 10–15 days, most of it in the cluster migration.
+Effort: 12–17 days, most of it in the cluster migration; the internal WAF proxy and WireGuard add 2.
