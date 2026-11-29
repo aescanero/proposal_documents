@@ -2,11 +2,12 @@ flowchart LR
   GLB["GLB<br/>Cloud Armor"] -->|"HTTP 8080"| ENV["Envoy Gateway<br/>Coraza: dynamic module"]
   subgraph N1["Nodo A"]
     ENV --> CA["cilium-agent A<br/>política L3/L4"]
-    GRAF["Grafana"] --> CA
+    GRAF["Grafana"] -->|"keycloak-internal"| WAF["Proxy WAF interno<br/>Coraza: dynamic module"]
+    WAF --> CA
   end
-  CA ==>|"ztunnel beta<br/>o sin cifrar"| CB["cilium-agent B"]
+  CA ==>|"WireGuard<br/>ztunnel beta opcional"| CB["cilium-agent B"]
   subgraph N2["Nodo B"]
-    CB --> CEB["cilium-envoy B<br/>rules.http · sin Coraza"]
-    CEB -->|"HTTP 8080"| KC["Pod de Keycloak"]
+    CB --> CEB["cilium-envoy B<br/>rules.http"]
+    CEB -->|"HTTP 8080<br/>solo gateway y proxy WAF"| KC["Pod de Keycloak"]
     TET["Tetragon"] -.-> KC
   end

@@ -1,0 +1,20 @@
+flowchart LR
+  C["API client"] -->|"HTTPS"| GLB["GLB<br/>Cloud Armor"]
+  GLB -->|"HTTP"| ENV["Envoy Gateway<br/>api.&lt;public_id&gt;<br/>no SecurityPolicy"]
+  subgraph WSO2["WSO2 namespace"]
+    GW["WSO2 gateway<br/>token · subscription · quota<br/>OpenAPI validation"]
+    TM["Traffic Manager"]
+    ACP["Control plane<br/>Publisher · DevPortal"]
+  end
+  ENV --> GW
+  TM -.->|"quota decisions"| GW
+  ACP -.->|"published APIs"| GW
+  subgraph APP["consumer namespace"]
+    SVC["Consumer service"]
+  end
+  subgraph KCN["keycloak namespace"]
+    KC["Keycloak<br/>realm disasterproject-api"]
+  end
+  GW -->|"JWKS via internal Service"| KC
+  GW -->|"declared upstream only"| SVC
+  ACP --> SQL[("Cloud SQL<br/>apim_db · shared_db")]

@@ -21,7 +21,7 @@
 <text x="78" y="648" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">toFQDNs</text>
 <rect x="60" y="692" width="290" height="90" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="78" y="730" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="18" font-weight="700" fill="#374151" text-anchor="start">cryptographic mTLS</text>
-<text x="78" y="758" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">ztunnel beta</text>
+<text x="78" y="758" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">ztunnel beta · WireGuard</text>
 <g filter="url(#sh)">
 <rect x="420" y="160" width="1100" height="670" rx="22" fill="#fbfcff" stroke="#2563eb" stroke-width="3"/>
 </g>
@@ -44,11 +44,11 @@
 <text x="498" y="305" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#2563eb" text-anchor="start">Envoy GW</text>
 <text x="466" y="350" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Kept</text>
 <circle cx="472" cy="373" r="3" fill="#2563eb"/>
-<text x="482" y="378" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Cilium Gateway API:</text>
+<text x="482" y="378" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Cilium's needs KPR</text>
 <circle cx="472" cy="397" r="3" fill="#2563eb"/>
-<text x="482" y="402" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">needs kube-proxy gone</text>
+<text x="482" y="402" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">does not fit the NEG</text>
 <circle cx="472" cy="421" r="3" fill="#2563eb"/>
-<text x="482" y="426" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">GKE does not allow it</text>
+<text x="482" y="426" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">no OIDC or Coraza</text>
 <rect x="450" y="458" width="245" height="170" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
 <rect x="450" y="458" width="245" height="46" rx="12" fill="#eaf1ff"/>
 <rect x="450" y="492" width="245" height="12" fill="#eaf1ff"/>
@@ -56,7 +56,7 @@
 <circle cx="474" cy="481" r="14" fill="#2563eb"/>
 <text x="474" y="487" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
 <text x="498" y="489" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#2563eb" text-anchor="start">Coraza</text>
-<text x="466" y="534" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Edge only</text>
+<text x="466" y="534" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Edge and internal</text>
 <circle cx="472" cy="557" r="3" fill="#2563eb"/>
 <text x="482" y="562" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">dynamic module</text>
 <circle cx="472" cy="581" r="3" fill="#2563eb"/>
@@ -111,14 +111,14 @@
 <line x1="720" y1="688" x2="965" y2="688" stroke="#c2410c" stroke-width="1"/>
 <circle cx="744" cy="665" r="14" fill="#c2410c"/>
 <text x="744" y="671" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
-<text x="768" y="673" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#c2410c" text-anchor="start">ztunnel</text>
-<text x="736" y="718" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Cilium mTLS</text>
+<text x="768" y="673" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#c2410c" text-anchor="start">WireGuard</text>
+<text x="736" y="718" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Inter-node encryption</text>
 <circle cx="742" cy="741" r="3" fill="#c2410c"/>
-<text x="752" y="746" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">beta since 1.19</text>
+<text x="752" y="746" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">GA in Cilium</text>
 <circle cx="742" cy="765" r="3" fill="#c2410c"/>
-<text x="752" y="770" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">per namespace</text>
+<text x="752" y="770" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">ztunnel mTLS: beta</text>
 <circle cx="742" cy="789" r="3" fill="#c2410c"/>
-<text x="752" y="794" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">SPIRE is retired</text>
+<text x="752" y="794" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">no auth: RCL1</text>
 <rect x="990" y="274" width="245" height="170" rx="12" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
 <rect x="990" y="274" width="245" height="46" rx="12" fill="#e9f7ee"/>
 <rect x="990" y="308" width="245" height="12" fill="#e9f7ee"/>
@@ -147,17 +147,26 @@
 <text x="1022" y="586" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">all tenants</text>
 <circle cx="1012" cy="605" r="3" fill="#15803d"/>
 <text x="1022" y="610" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">no Coraza</text>
-<rect x="990" y="642" width="245" height="170" rx="12" fill="#fffaf3" stroke="#15803d" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="1006" y="676" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="700" fill="#15803d" text-anchor="start">No internal WAF</text>
-<text x="1006" y="706" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">internal calls to</text>
-<text x="1006" y="730" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Keycloak go through</text>
-<text x="1006" y="754" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">no WAF at all</text>
+<rect x="990" y="642" width="245" height="170" rx="12" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+<rect x="990" y="642" width="245" height="46" rx="12" fill="#e9f7ee"/>
+<rect x="990" y="676" width="245" height="12" fill="#e9f7ee"/>
+<line x1="990" y1="688" x2="1235" y2="688" stroke="#15803d" stroke-width="1"/>
+<circle cx="1014" cy="665" r="14" fill="#15803d"/>
+<text x="1014" y="671" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
+<text x="1038" y="673" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#15803d" text-anchor="start">Internal WAF</text>
+<text x="1006" y="718" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Proxy with Coraza</text>
+<circle cx="1012" cy="741" r="3" fill="#15803d"/>
+<text x="1022" y="746" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">qa-internal Gateway</text>
+<circle cx="1012" cy="765" r="3" fill="#15803d"/>
+<text x="1022" y="770" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">only caller on 8080</text>
+<circle cx="1012" cy="789" r="3" fill="#15803d"/>
+<text x="1022" y="794" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">2 replicas · PDB</text>
 <rect x="1260" y="274" width="245" height="170" rx="12" fill="#ffffff" stroke="#7e22ce" stroke-width="2"/>
 <rect x="1260" y="274" width="245" height="46" rx="12" fill="#f4ecff"/>
 <rect x="1260" y="308" width="245" height="12" fill="#f4ecff"/>
 <line x1="1260" y1="320" x2="1505" y2="320" stroke="#7e22ce" stroke-width="1"/>
 <circle cx="1284" cy="297" r="14" fill="#7e22ce"/>
-<text x="1284" y="303" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
+<text x="1284" y="303" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">10</text>
 <text x="1308" y="305" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#7e22ce" text-anchor="start">Tetragon</text>
 <text x="1276" y="350" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Same family</text>
 <circle cx="1282" cy="373" r="3" fill="#7e22ce"/>
@@ -171,7 +180,7 @@
 <rect x="1260" y="492" width="245" height="12" fill="#f4ecff"/>
 <line x1="1260" y1="504" x2="1505" y2="504" stroke="#7e22ce" stroke-width="1"/>
 <circle cx="1284" cy="481" r="14" fill="#7e22ce"/>
-<text x="1284" y="487" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">10</text>
+<text x="1284" y="487" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">11</text>
 <text x="1308" y="489" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#7e22ce" text-anchor="start">NeuVector</text>
 <text x="1276" y="534" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Baseline</text>
 <circle cx="1282" cy="557" r="3" fill="#7e22ce"/>
@@ -185,7 +194,7 @@
 <rect x="1260" y="676" width="245" height="12" fill="#f4ecff"/>
 <line x1="1260" y1="688" x2="1505" y2="688" stroke="#7e22ce" stroke-width="1"/>
 <circle cx="1284" cy="665" r="14" fill="#7e22ce"/>
-<text x="1284" y="671" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">11</text>
+<text x="1284" y="671" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">12</text>
 <text x="1308" y="673" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#7e22ce" text-anchor="start">gke-qa</text>
 <text x="1276" y="718" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">New cluster</text>
 <circle cx="1282" cy="741" r="3" fill="#7e22ce"/>
@@ -223,16 +232,16 @@
 <text x="78" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">DCL1</text>
 <text x="78" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">not on GKE today</text>
 <rect x="424" y="906" width="344" height="74" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="442" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">DCL2</text>
-<text x="442" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">DPv2 observability</text>
+<text x="442" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">DCL4</text>
+<text x="442" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Envoy Gateway</text>
 <rect x="788" y="906" width="344" height="74" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="806" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">RCL1</text>
-<text x="806" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">identity by labels</text>
+<text x="806" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">DCL6</text>
+<text x="806" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">internal WAF proxy</text>
 <rect x="1152" y="906" width="344" height="74" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="1170" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">RCL5</text>
-<text x="1170" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">GKE upgrade</text>
+<text x="1170" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">DCL7</text>
+<text x="1170" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">WireGuard</text>
 <rect x="1516" y="906" width="344" height="74" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="1534" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">VCL1</text>
-<text x="1534" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Google support</text>
+<text x="1534" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">RCL1</text>
+<text x="1534" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">identity by labels</text>
 <text x="1860" y="1060" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="13" font-weight="400" fill="#9ca3af" text-anchor="end">docs/en/proposals/cilium-qa/README.md</text>
 </svg>
