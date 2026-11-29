@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="What to do on Monday">
+<defs><marker id="ah8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh8" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
+<rect width="1920" height="1080" fill="#ffffff"/>
+<text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">What to do on Monday</text>
+<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Three moves so you do not end up as the radio star</text>
+<rect x="60" y="136" width="120" height="6" rx="3" fill="#7e22ce"/>
+<g filter="url(#sh8)">
+<rect x="60" y="180" width="445" height="470" rx="16" fill="#ffffff" stroke="#7e22ce" stroke-width="2.5"/>
+</g>
+<rect x="60" y="180" width="445" height="120" rx="16" fill="#f4ecff"/><rect x="60" y="280" width="445" height="20" fill="#f4ecff"/>
+<line x1="60" y1="300" x2="505" y2="300" stroke="#7e22ce" stroke-width="1.2"/>
+<circle cx="104" cy="240" r="26" fill="#7e22ce"/>
+<text x="104" y="250" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+<text x="146" y="234" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="27" font-weight="800" fill="#7e22ce" text-anchor="start">Write specs, not just</text>
+<text x="146" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="27" font-weight="800" fill="#7e22ce" text-anchor="start">YAML</text>
+<path d="M90,346 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="126" y="360" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">verifiable acceptance criteria</text>
+<path d="M90,424 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="126" y="438" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">the agent implements, you</text>
+<text x="126" y="468" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">review</text>
+<path d="M90,532 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="126" y="546" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">the spec lives in the repo,</text>
+<text x="126" y="576" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">versioned</text>
+<g filter="url(#sh8)">
+<rect x="530" y="180" width="445" height="470" rx="16" fill="#ffffff" stroke="#7e22ce" stroke-width="2.5"/>
+</g>
+<rect x="530" y="180" width="445" height="120" rx="16" fill="#f4ecff"/><rect x="530" y="280" width="445" height="20" fill="#f4ecff"/>
+<line x1="530" y1="300" x2="975" y2="300" stroke="#7e22ce" stroke-width="1.2"/>
+<circle cx="574" cy="240" r="26" fill="#7e22ce"/>
+<text x="574" y="250" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#ffffff" text-anchor="middle">2</text>
+<text x="616" y="234" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="27" font-weight="800" fill="#7e22ce" text-anchor="start">Go and see the</text>
+<text x="616" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="27" font-weight="800" fill="#7e22ce" text-anchor="start">customer</text>
+<path d="M560,346 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="596" y="360" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">a week with real users</text>
+<path d="M560,424 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="596" y="438" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">measure value, not only DORA</text>
+<path d="M560,502 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="596" y="516" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">take the platform with you</text>
+<g filter="url(#sh8)">
+<rect x="1000" y="180" width="445" height="470" rx="16" fill="#ffffff" stroke="#7e22ce" stroke-width="2.5"/>
+</g>
+<rect x="1000" y="180" width="445" height="120" rx="16" fill="#f4ecff"/><rect x="1000" y="280" width="445" height="20" fill="#f4ecff"/>
+<line x1="1000" y1="300" x2="1445" y2="300" stroke="#7e22ce" stroke-width="1.2"/>
+<circle cx="1044" cy="240" r="26" fill="#7e22ce"/>
+<text x="1044" y="250" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1086" y="234" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="27" font-weight="800" fill="#7e22ce" text-anchor="start">Treat the agent as a</text>
+<text x="1086" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="27" font-weight="800" fill="#7e22ce" text-anchor="start">tenant</text>
+<path d="M1030,346 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1066" y="360" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">its own identity, least</text>
+<text x="1066" y="390" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">privilege</text>
+<path d="M1030,454 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1066" y="468" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">evals in the pipeline, like</text>
+<text x="1066" y="498" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">tests</text>
+<path d="M1030,562 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1066" y="576" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">cost and traces per agent</text>
+<rect x="1495" y="180" width="365" height="580" rx="20" fill="#ecfeff" stroke="#ecfeff" stroke-width="0"/>
+<g transform="translate(1680,400) scale(0.92,0.92)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-55" y="244" width="36" height="60" rx="10" fill="#eaf1ff"/>
+<rect x="19" y="244" width="36" height="60" rx="10" fill="#eaf1ff"/>
+<rect x="-68" y="296" width="58" height="20" rx="10" fill="#2563eb"/>
+<rect x="10" y="296" width="58" height="20" rx="10" fill="#2563eb"/>
+<rect x="-112" y="126" width="28" height="98" rx="14" fill="#eaf1ff"/>
+<circle cx="-98" cy="232" r="15" fill="#eaf1ff"/>
+<g transform="rotate(-140 90 140)">
+<rect x="82" y="126" width="28" height="98" rx="14" fill="#eaf1ff"/>
+<circle cx="96" cy="232" r="15" fill="#eaf1ff"/>
+</g>
+<rect x="-82" y="114" width="164" height="136" rx="20" fill="#eaf1ff"/>
+<rect x="-48" y="138" width="96" height="54" rx="9" fill="#ffffff"/>
+<path d="M-34,165 L-18,165 L-10,150 L2,180 L12,158 L18,165 L34,165" fill="none" stroke-width="3"/>
+<rect x="-60" y="206" width="120" height="12" rx="6" fill="#2563eb"/>
+<rect x="-16" y="98" width="32" height="18" rx="4" fill="#d1d5db"/>
+<line x1="-30" y1="4" x2="-44" y2="-22"/>
+<circle cx="-46" cy="-26" r="7" fill="#0e7490"/>
+<rect x="-74" y="0" width="148" height="100" rx="48" fill="#eaf1ff"/>
+<rect x="-54" y="28" width="108" height="34" rx="17" fill="#1f2937"/>
+<ellipse cx="-24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
+<ellipse cx="24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
+<path d="M-22,76 Q0,92 22,76" fill="none" stroke-width="4"/>
+</g>
+<path d="M1622,294 L1640,390 L1658,294 Z" fill="#ffffff" stroke="#0e7490" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="1530" y="206" width="290" height="90" rx="18" fill="#ffffff" stroke="#0e7490" stroke-width="2.5"/>
+<rect x="1625" y="292" width="30" height="6" fill="#ffffff"/>
+<text x="1675.0" y="247.2" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="600" fill="#1f2937" text-anchor="middle">See you</text>
+<text x="1675.0" y="279.2" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="600" fill="#1f2937" text-anchor="middle">in production</text>
+<text x="60" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="700" fill="#15803d" text-anchor="start">What does not change</text>
+<rect x="336.40000000000003" y="704" width="77.6" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
+<text x="375.20000000000005" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">IaC</text>
+<rect x="428.0" y="704" width="189.60000000000002" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
+<text x="522.8" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">observability</text>
+<rect x="631.6" y="704" width="133.60000000000002" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
+<text x="698.4000000000001" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">security</text>
+<rect x="779.2" y="704" width="167.20000000000002" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
+<text x="862.8000000000001" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">code review</text>
+<rect x="960.4000000000001" y="704" width="122.4" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
+<text x="1021.6000000000001" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">on-call</text>
+<rect x="0" y="900" width="1920" height="180" rx="0" fill="#f9fafb" stroke="#f9fafb" stroke-width="0"/>
+<line x1="0" y1="900" x2="1920" y2="900" stroke="#e5e7eb" stroke-width="2"/>
+<text x="960.0" y="1000" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="40" font-weight="800" fill="#1f2937" text-anchor="middle">As of November 2026 · questions?</text>
+<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">The agent killed the DevOps Star · 8/8</text>
+</svg>

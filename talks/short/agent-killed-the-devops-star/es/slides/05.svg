@@ -1,66 +1,137 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="¿Quién mató a quién?">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Cómo ha cambiado el SDLC">
 <defs><marker id="ah5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh5" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
 <rect width="1920" height="1080" fill="#ffffff"/>
-<text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">¿Quién mató a quién?</text>
-<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Spoiler: el agente se quedó con las tareas, no con las personas. Cada perfil nuevo hereda de uno clásico</text>
-<rect x="60" y="136" width="120" height="6" rx="3" fill="#15803d"/>
-<text x="60" y="196" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1">De</text>
-<text x="730" y="196" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#4b5563" text-anchor="middle" letter-spacing="0.5">Lo que hereda → en qué se convierte</text>
-<text x="1010" y="196" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1">A</text>
-<rect x="60" y="216" width="380" height="118" rx="14" fill="#fff5e6" stroke="#c2410c" stroke-width="2.5"/>
-<circle cx="96" cy="275.0" r="18" fill="#c2410c"/>
-<text x="96" y="282.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
-<text x="128" y="284.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#c2410c" text-anchor="start">DevOps Engineer</text>
-<rect x="1010" y="216" width="420" height="118" rx="14" fill="#eaf1ff" stroke="#2563eb" stroke-width="2.5"/>
-<circle cx="1046" cy="275.0" r="18" fill="#2563eb"/>
-<text x="1046" y="282.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
-<text x="1078" y="284.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">FDE</text>
-<rect x="470" y="238" width="520" height="74" rx="37" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="494" y="283.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#c2410c" text-anchor="start" font-style="italic">«you run it»…</text>
-<text x="966" y="283.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">…en casa del cliente</text>
-<line x1="440" y1="275.0" x2="466" y2="275.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
-<line x1="990" y1="275.0" x2="1006" y2="275.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
-<rect x="60" y="356" width="380" height="118" rx="14" fill="#fff5e6" stroke="#c2410c" stroke-width="2.5"/>
-<circle cx="96" cy="415.0" r="18" fill="#c2410c"/>
-<text x="96" y="422.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
-<text x="128" y="424.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#c2410c" text-anchor="start">Arquitecto cloud</text>
-<rect x="1010" y="356" width="420" height="118" rx="14" fill="#eaf1ff" stroke="#2563eb" stroke-width="2.5"/>
-<circle cx="1046" cy="415.0" r="18" fill="#2563eb"/>
-<text x="1046" y="422.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
-<text x="1078" y="424.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">Ingeniero SDD</text>
-<rect x="470" y="378" width="520" height="74" rx="37" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="494" y="423.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#c2410c" text-anchor="start">ADR</text>
-<text x="966" y="423.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">spec ejecutable</text>
-<line x1="440" y1="415.0" x2="466" y2="415.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
-<line x1="990" y1="415.0" x2="1006" y2="415.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
-<rect x="60" y="496" width="380" height="118" rx="14" fill="#fff5e6" stroke="#c2410c" stroke-width="2.5"/>
-<circle cx="96" cy="555.0" r="18" fill="#c2410c"/>
-<text x="96" y="562.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
-<text x="128" y="564.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#c2410c" text-anchor="start">Platform Engineer</text>
-<rect x="1010" y="496" width="420" height="118" rx="14" fill="#eaf1ff" stroke="#2563eb" stroke-width="2.5"/>
-<circle cx="1046" cy="555.0" r="18" fill="#2563eb"/>
-<text x="1046" y="562.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
-<text x="1078" y="564.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">AI Platform Engineer</text>
-<rect x="470" y="518" width="520" height="74" rx="37" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="494" y="563.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#c2410c" text-anchor="start">golden path</text>
-<text x="966" y="563.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">agente con barandillas</text>
-<line x1="440" y1="555.0" x2="466" y2="555.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
-<line x1="990" y1="555.0" x2="1006" y2="555.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
-<rect x="60" y="636" width="380" height="118" rx="14" fill="#fff5e6" stroke="#c2410c" stroke-width="2.5"/>
-<circle cx="96" cy="695.0" r="18" fill="#c2410c"/>
-<text x="96" y="702.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
-<text x="128" y="704.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#c2410c" text-anchor="start">SRE</text>
-<rect x="1010" y="636" width="420" height="118" rx="14" fill="#eaf1ff" stroke="#2563eb" stroke-width="2.5"/>
-<circle cx="1046" cy="695.0" r="18" fill="#2563eb"/>
-<text x="1046" y="702.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
-<text x="1078" y="704.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">Eval Engineer</text>
-<rect x="470" y="658" width="520" height="74" rx="37" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="494" y="703.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#c2410c" text-anchor="start">SLO · postmortem</text>
-<text x="966" y="703.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">eval de regresión</text>
-<line x1="440" y1="695.0" x2="466" y2="695.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
-<line x1="990" y1="695.0" x2="1006" y2="695.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
-<rect x="1460" y="216" width="400" height="538" rx="20" fill="#e9f7ee" stroke="#e9f7ee" stroke-width="0"/>
-<g transform="translate(1570,466) scale(0.7,0.7)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">Cómo ha cambiado el SDLC</text>
+<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Las fases siguen ahí; cambia quién hace cada una y dónde está el cuello de botella</text>
+<rect x="60" y="136" width="120" height="6" rx="3" fill="#0e7490"/>
+<rect x="60" y="172" width="1800" height="152" rx="18" fill="#fff5e6" stroke="#fff5e6" stroke-width="0"/>
+<text x="80" y="256.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="800" fill="#c2410c" text-anchor="start">Clásico</text>
+<rect x="250" y="186" width="200" height="124" rx="12" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+<rect x="250" y="186" width="200" height="44" rx="12" fill="#fff5e6"/><rect x="250" y="218" width="200" height="12" fill="#fff5e6"/>
+<line x1="250" y1="230" x2="450" y2="230" stroke="#c2410c" stroke-width="1"/>
+<text x="264" y="216" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#c2410c" text-anchor="start">Requisitos</text>
+<text x="264" y="262" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">documento</text>
+<text x="264" y="290" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">negocio</text>
+<path d="M457.5,237.0 L467.5,248.0 L457.5,259.0" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="475" y="186" width="200" height="124" rx="12" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+<rect x="475" y="186" width="200" height="44" rx="12" fill="#fff5e6"/><rect x="475" y="218" width="200" height="12" fill="#fff5e6"/>
+<line x1="475" y1="230" x2="675" y2="230" stroke="#c2410c" stroke-width="1"/>
+<text x="489" y="216" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#c2410c" text-anchor="start">Diseño</text>
+<text x="489" y="262" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">ADR, diagramas</text>
+<text x="489" y="290" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">arquitecto</text>
+<path d="M682.5,237.0 L692.5,248.0 L682.5,259.0" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="700" y="186" width="200" height="124" rx="12" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+<rect x="700" y="186" width="200" height="44" rx="12" fill="#fff5e6"/><rect x="700" y="218" width="200" height="12" fill="#fff5e6"/>
+<line x1="700" y1="230" x2="900" y2="230" stroke="#c2410c" stroke-width="1"/>
+<text x="714" y="216" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#c2410c" text-anchor="start">Código</text>
+<text x="714" y="262" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">commits, PR</text>
+<text x="714" y="290" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">desarrollo</text>
+<path d="M907.5,237.0 L917.5,248.0 L907.5,259.0" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="925" y="186" width="200" height="124" rx="12" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+<rect x="925" y="186" width="200" height="44" rx="12" fill="#fff5e6"/><rect x="925" y="218" width="200" height="12" fill="#fff5e6"/>
+<line x1="925" y1="230" x2="1125" y2="230" stroke="#c2410c" stroke-width="1"/>
+<text x="939" y="216" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#c2410c" text-anchor="start">Build y CI</text>
+<text x="939" y="262" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">pipeline</text>
+<text x="939" y="290" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">DevOps</text>
+<path d="M1132.5,237.0 L1142.5,248.0 L1132.5,259.0" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1150" y="186" width="200" height="124" rx="12" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+<rect x="1150" y="186" width="200" height="44" rx="12" fill="#fff5e6"/><rect x="1150" y="218" width="200" height="12" fill="#fff5e6"/>
+<line x1="1150" y1="230" x2="1350" y2="230" stroke="#c2410c" stroke-width="1"/>
+<text x="1164" y="216" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#c2410c" text-anchor="start">Test</text>
+<text x="1164" y="262" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">suite, QA</text>
+<text x="1164" y="290" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">QA</text>
+<path d="M1357.5,237.0 L1367.5,248.0 L1357.5,259.0" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1375" y="186" width="200" height="124" rx="12" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+<rect x="1375" y="186" width="200" height="44" rx="12" fill="#fff5e6"/><rect x="1375" y="218" width="200" height="12" fill="#fff5e6"/>
+<line x1="1375" y1="230" x2="1575" y2="230" stroke="#c2410c" stroke-width="1"/>
+<text x="1389" y="216" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#c2410c" text-anchor="start">Deploy</text>
+<text x="1389" y="262" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">release</text>
+<text x="1389" y="290" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">DevOps</text>
+<path d="M1582.5,237.0 L1592.5,248.0 L1582.5,259.0" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1600" y="186" width="200" height="124" rx="12" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+<rect x="1600" y="186" width="200" height="44" rx="12" fill="#fff5e6"/><rect x="1600" y="218" width="200" height="12" fill="#fff5e6"/>
+<line x1="1600" y1="230" x2="1800" y2="230" stroke="#c2410c" stroke-width="1"/>
+<text x="1614" y="216" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#c2410c" text-anchor="start">Operar</text>
+<text x="1614" y="262" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">SLO, guardias</text>
+<text x="1614" y="290" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">SRE</text>
+<rect x="60" y="368" width="1800" height="152" rx="18" fill="#eaf1ff" stroke="#eaf1ff" stroke-width="0"/>
+<text x="80" y="452.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="800" fill="#2563eb" text-anchor="start">Con agentes</text>
+<rect x="250" y="382" width="200" height="124" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<rect x="250" y="382" width="200" height="44" rx="12" fill="#eaf1ff"/><rect x="250" y="414" width="200" height="12" fill="#eaf1ff"/>
+<line x1="250" y1="426" x2="450" y2="426" stroke="#2563eb" stroke-width="1"/>
+<text x="264" y="412" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#2563eb" text-anchor="start">Intención</text>
+<text x="264" y="458" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">el problema real</text>
+<text x="264" y="486" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">FDE y cliente</text>
+<path d="M457.5,433.0 L467.5,444.0 L457.5,455.0" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="475" y="382" width="200" height="124" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<rect x="475" y="382" width="200" height="44" rx="12" fill="#eaf1ff"/><rect x="475" y="414" width="200" height="12" fill="#eaf1ff"/>
+<line x1="475" y1="426" x2="675" y2="426" stroke="#2563eb" stroke-width="1"/>
+<text x="489" y="412" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#2563eb" text-anchor="start">Spec</text>
+<text x="489" y="458" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">criterios, plan</text>
+<text x="489" y="486" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">ingeniero SDD</text>
+<path d="M682.5,433.0 L692.5,444.0 L682.5,455.0" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="700" y="382" width="200" height="124" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<rect x="700" y="382" width="200" height="44" rx="12" fill="#eaf1ff"/><rect x="700" y="414" width="200" height="12" fill="#eaf1ff"/>
+<line x1="700" y1="426" x2="900" y2="426" stroke="#2563eb" stroke-width="1"/>
+<text x="714" y="412" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#2563eb" text-anchor="start">Implementar</text>
+<text x="714" y="458" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">código, IaC</text>
+<text x="714" y="486" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">agente</text>
+<path d="M907.5,433.0 L917.5,444.0 L907.5,455.0" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="925" y="382" width="200" height="124" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<rect x="925" y="382" width="200" height="44" rx="12" fill="#eaf1ff"/><rect x="925" y="414" width="200" height="12" fill="#eaf1ff"/>
+<line x1="925" y1="426" x2="1125" y2="426" stroke="#2563eb" stroke-width="1"/>
+<text x="939" y="412" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#2563eb" text-anchor="start">Verificar</text>
+<text x="939" y="458" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">tests y evals</text>
+<text x="939" y="486" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">agente + evals</text>
+<path d="M1132.5,433.0 L1142.5,444.0 L1132.5,455.0" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1150" y="382" width="200" height="124" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1150" y="382" width="200" height="44" rx="12" fill="#eaf1ff"/><rect x="1150" y="414" width="200" height="12" fill="#eaf1ff"/>
+<line x1="1150" y1="426" x2="1350" y2="426" stroke="#2563eb" stroke-width="1"/>
+<text x="1164" y="412" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#2563eb" text-anchor="start">Revisar</text>
+<text x="1164" y="458" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">el PR</text>
+<text x="1164" y="486" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">una persona</text>
+<path d="M1357.5,433.0 L1367.5,444.0 L1357.5,455.0" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1375" y="382" width="200" height="124" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1375" y="382" width="200" height="44" rx="12" fill="#eaf1ff"/><rect x="1375" y="414" width="200" height="12" fill="#eaf1ff"/>
+<line x1="1375" y1="426" x2="1575" y2="426" stroke="#2563eb" stroke-width="1"/>
+<text x="1389" y="412" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#2563eb" text-anchor="start">Desplegar</text>
+<text x="1389" y="458" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">pipeline con puertas</text>
+<text x="1389" y="486" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">plataforma</text>
+<path d="M1582.5,433.0 L1592.5,444.0 L1582.5,455.0" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1600" y="382" width="200" height="124" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1600" y="382" width="200" height="44" rx="12" fill="#eaf1ff"/><rect x="1600" y="414" width="200" height="12" fill="#eaf1ff"/>
+<line x1="1600" y1="426" x2="1800" y2="426" stroke="#2563eb" stroke-width="1"/>
+<text x="1614" y="412" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#2563eb" text-anchor="start">Observar</text>
+<text x="1614" y="458" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">trazas, coste</text>
+<text x="1614" y="486" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">AI Platform, SRE</text>
+<path d="M1700.0,508 L1700.0,554 L575.0,554 L575.0,514" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ah5)"/>
+<rect x="881.5799999999999" y="538" width="511.84000000000003" height="32" rx="16" fill="#ffffff"/>
+<text x="1137.5" y="560" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="600" fill="#2563eb" text-anchor="middle">lo que falla vuelve a la spec, no solo al código</text>
+<g filter="url(#sh5)">
+<rect x="60" y="640" width="470" height="210" rx="16" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
+</g>
+<circle cx="96" cy="686" r="18" fill="#0e7490"/>
+<text x="96" y="693" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="126" y="694" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="800" fill="#0e7490" text-anchor="start">El cuello de botella cambia</text>
+<text x="86" y="752" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="400" fill="#1f2937" text-anchor="start">de escribir código a especificar y</text>
+<text x="86" y="786" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="400" fill="#1f2937" text-anchor="start">revisar</text>
+<g filter="url(#sh5)">
+<rect x="555" y="640" width="470" height="210" rx="16" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
+</g>
+<circle cx="591" cy="686" r="18" fill="#0e7490"/>
+<text x="591" y="693" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="621" y="694" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="800" fill="#0e7490" text-anchor="start">Más ciclos, más cortos</text>
+<text x="581" y="752" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="400" fill="#1f2937" text-anchor="start">el agente itera; la persona decide</text>
+<g filter="url(#sh5)">
+<rect x="1050" y="640" width="470" height="210" rx="16" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
+</g>
+<circle cx="1086" cy="686" r="18" fill="#0e7490"/>
+<text x="1086" y="693" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1116" y="694" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="800" fill="#0e7490" text-anchor="start">Spec y evals, al repo</text>
+<text x="1076" y="752" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="400" fill="#1f2937" text-anchor="start">versionadas junto al código, como</text>
+<text x="1076" y="786" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="400" fill="#1f2937" text-anchor="start">la IaC</text>
+<rect x="1545" y="640" width="315" height="270" rx="20" fill="#ecfeff" stroke="#ecfeff" stroke-width="0"/>
+<g transform="translate(1625,670) scale(0.62,0.62)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-55" y="244" width="36" height="60" rx="10" fill="#fff5e6"/>
 <rect x="19" y="244" width="36" height="60" rx="10" fill="#fff5e6"/>
 <rect x="-68" y="296" width="58" height="20" rx="10" fill="#c2410c"/>
@@ -75,7 +146,6 @@
 <circle cx="0" cy="165" r="8" fill="#facc15"/>
 <circle cx="26" cy="165" r="8" fill="#22c55e"/>
 <rect x="-60" y="206" width="120" height="12" rx="6" fill="#c2410c"/>
-<path d="M-52.0,214.0 L-48.3,222.9 L-38.7,223.7 L-46.0,229.9 L-43.8,239.3 L-52.0,234.3 L-60.2,239.3 L-58.0,229.9 L-65.3,223.7 L-55.7,222.9 Z" fill="#facc15" stroke-width="2.5"/>
 <rect x="-16" y="98" width="32" height="18" rx="4" fill="#d1d5db"/>
 <line x1="0" y1="0" x2="0" y2="-36"/>
 <circle cx="0" cy="-42" r="10" fill="#ef4444"/>
@@ -88,11 +158,14 @@
 <circle cx="33" cy="47" r="6" fill="#1f2937"/>
 <rect x="-26" y="74" width="52" height="12" rx="4" fill="#ffffff"/>
 <line x1="-13" y1="74" x2="-13" y2="86" stroke-width="2"/><line x1="0" y1="74" x2="0" y2="86" stroke-width="2"/><line x1="13" y1="74" x2="13" y2="86" stroke-width="2"/>
-<circle cx="150" cy="214" r="16" fill="#facc15"/>
-<circle cx="150" cy="214" r="6" fill="#ffffff"/>
-<path d="M112,232 L138,222" fill="none" stroke-width="7"/>
+<rect x="96" y="168" width="70" height="92" rx="8" fill="#ffffff"/>
+<rect x="116" y="160" width="30" height="14" rx="4" fill="#9ca3af"/>
+<line x1="108" y1="192" x2="154" y2="192" stroke-width="2.5" stroke="#c2410c"/>
+<line x1="108" y1="208" x2="140" y2="208" stroke-width="2.5" stroke="#c2410c"/>
+<line x1="108" y1="224" x2="154" y2="224" stroke-width="2.5" stroke="#c2410c"/>
+<line x1="108" y1="240" x2="140" y2="240" stroke-width="2.5" stroke="#c2410c"/>
 </g>
-<g transform="translate(1765,476) scale(-0.66,0.66)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(1760,680) scale(-0.56,0.56)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-55" y="244" width="36" height="60" rx="10" fill="#eaf1ff"/>
 <rect x="19" y="244" width="36" height="60" rx="10" fill="#eaf1ff"/>
 <rect x="-68" y="296" width="58" height="20" rx="10" fill="#2563eb"/>
@@ -106,26 +179,16 @@
 <path d="M-34,165 L-18,165 L-10,150 L2,180 L12,158 L18,165 L34,165" fill="none" stroke-width="3"/>
 <rect x="-60" y="206" width="120" height="12" rx="6" fill="#2563eb"/>
 <rect x="-16" y="98" width="32" height="18" rx="4" fill="#d1d5db"/>
+<line x1="-30" y1="4" x2="-44" y2="-22"/>
+<circle cx="-46" cy="-26" r="7" fill="#0e7490"/>
 <rect x="-74" y="0" width="148" height="100" rx="48" fill="#eaf1ff"/>
 <rect x="-54" y="28" width="108" height="34" rx="17" fill="#1f2937"/>
 <ellipse cx="-24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
 <ellipse cx="24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
 <path d="M-22,76 Q0,92 22,76" fill="none" stroke-width="4"/>
-<path d="M-80,40 Q-80,-40 0,-40 Q80,-40 80,40" fill="none" stroke-width="6"/>
-<rect x="-92" y="26" width="20" height="40" rx="8" fill="#2563eb"/>
-<rect x="72" y="26" width="20" height="40" rx="8" fill="#2563eb"/>
-<path d="M-82,62 Q-80,92 -40,92" fill="none" stroke-width="3"/>
-<circle cx="-36" cy="92" r="6" fill="#1f2937"/>
+<rect x="-176" y="196" width="92" height="58" rx="6" fill="#374151"/>
+<rect x="-170" y="202" width="80" height="44" rx="3" fill="#67e8f9"/>
+<rect x="-186" y="252" width="112" height="10" rx="4" fill="#9ca3af"/>
 </g>
-<path d="M1552,351 L1570,446 L1588,351 Z" fill="#ffffff" stroke="#0e7490" stroke-width="2.5" stroke-linejoin="round"/>
-<rect x="1484" y="240" width="300" height="113" rx="18" fill="#ffffff" stroke="#0e7490" stroke-width="2.5"/>
-<rect x="1555" y="349" width="30" height="6" fill="#ffffff"/>
-<text x="1634.0" y="278.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">Toma, la llave</text>
-<text x="1634.0" y="307.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">de producción.</text>
-<text x="1634.0" y="336.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">Cuídala.</text>
-<rect x="60" y="780" width="1800" height="160" rx="20" fill="#ffffff" stroke="#15803d" stroke-width="3"/>
-<path d="M130.0,826.0 L139.0,847.6 L162.3,849.5 L144.6,864.7 L150.0,887.5 L130.0,875.3 L110.0,887.5 L115.4,864.7 L97.7,849.5 L121.0,847.6 Z" fill="#facc15" stroke="#1f2937" stroke-width="3" stroke-linejoin="round"/>
-<text x="190" y="846" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="36" font-weight="800" fill="#15803d" text-anchor="start">Nadie murió: mutaron.</text>
-<text x="190" y="896" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="500" fill="#1f2937" text-anchor="start">El agente escribe el YAML; la DevOps Star sigue de guardia… y revisa los PR del agente.</text>
-<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">El agente mató a la DevOps Star · 5/6</text>
+<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">El agente mató a la DevOps Star · 5/8</text>
 </svg>

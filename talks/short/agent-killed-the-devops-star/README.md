@@ -2,13 +2,13 @@
 
 *English below · [Español](#español)*
 
-A light, six-slide talk (~15 minutes): coding agents now write the YAML, pipelines and IaC that made the DevOps Star famous, and the talk compares the new engineering profiles (FDE, SDD engineer, AI platform engineer, eval engineer) with the classic ones (DevOps, SRE, platform engineer, cloud architect). It is drawn in the block style of the proposal diagrams, with cartoon robots, and records the field as of November 2026. It is not part of the specification.
+A light, eight-slide talk (~20 minutes): coding agents now write the YAML, pipelines and IaC that made the DevOps Star famous, and the talk shows how the SDLC changes, how DevOps transforms, and compares the new engineering profiles (FDE, SDD engineer, AI platform engineer, eval engineer) with the classic ones (DevOps, SRE, platform engineer, cloud architect). It is drawn in the block style of the proposal diagrams, with cartoon robots, and records the field as of November 2026. It is not part of the specification.
 
 | File | What |
 |---|---|
 | [`en/agent-killed-the-devops-star.html`](en/agent-killed-the-devops-star.html) | the deck: one self-contained file, slides as inline SVG |
 | [`en/agent-killed-the-devops-star.pptx`](en/agent-killed-the-devops-star.pptx) | PowerPoint, 16:9, one 1920×1080 image per slide, speaker notes included |
-| `en/slides/0N.svg` | the six slides as SVG |
+| `en/slides/0N.svg` | the eight slides as SVG |
 | `build.py` | the only source: the text of both languages and the drawing. Everything else is generated |
 
 In the HTML: `→` `←` `Space` move, `N` shows the speaker notes, `F` goes fullscreen, `P` prints one slide per page. A click on the right or left half also moves.
@@ -19,13 +19,13 @@ In the HTML: `→` `←` `Space` move, `N` shows the speaker notes, `F` goes ful
 
 ## Español
 
-Una charla distendida de seis diapositivas (~15 minutos): los agentes de código ya escriben el YAML, los pipelines y la IaC que hicieron famosa a la DevOps Star, y la charla compara los perfiles de ingeniería nuevos (FDE, ingeniero SDD, ingeniero de plataforma de IA, ingeniero de evals) con los clásicos (DevOps, SRE, platform engineer, arquitecto cloud). Está dibujada con el estilo de bloques de los diagramas de las propuestas, con robots de dibujo animado, y refleja el estado a noviembre de 2026. No forma parte de la especificación.
+Una charla distendida de ocho diapositivas (~20 minutos): los agentes de código ya escriben el YAML, los pipelines y la IaC que hicieron famosa a la DevOps Star, y la charla muestra cómo cambia el SDLC y cómo se transforma DevOps, y compara los perfiles de ingeniería nuevos (FDE, ingeniero SDD, ingeniero de plataforma de IA, ingeniero de evals) con los clásicos (DevOps, SRE, platform engineer, arquitecto cloud). Está dibujada con el estilo de bloques de los diagramas de las propuestas, con robots de dibujo animado, y refleja el estado a noviembre de 2026. No forma parte de la especificación.
 
 | Fichero | Qué es |
 |---|---|
 | [`es/agent-killed-the-devops-star.html`](es/agent-killed-the-devops-star.html) | la presentación: un único fichero autocontenido, con las diapositivas como SVG inline |
 | [`es/agent-killed-the-devops-star.pptx`](es/agent-killed-the-devops-star.pptx) | PowerPoint 16:9, una imagen de 1920×1080 por diapositiva, con las notas del ponente |
-| `es/slides/0N.svg` | las seis diapositivas en SVG |
+| `es/slides/0N.svg` | las ocho diapositivas en SVG |
 | `build.py` | la única fuente: el texto de los dos idiomas y el dibujo. Todo lo demás se genera |
 
 En el HTML: `→` `←` `Espacio` para moverse, `N` muestra las notas del ponente, `F` pasa a pantalla completa y `P` imprime una diapositiva por página. Un clic en la mitad derecha o izquierda también avanza o retrocede.

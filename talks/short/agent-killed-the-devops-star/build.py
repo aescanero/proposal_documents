@@ -28,12 +28,13 @@ pal = {'fund': ('#eaf1ff', '#2563eb'), 'prot': ('#fff5e6', '#c2410c'), 'app': ('
 OLD = 'prot'   # classic profiles: orange, everywhere
 NEW = 'fund'   # new profiles: blue, everywhere (pair validated for CVD and contrast)
 WARN = []
+TOTAL = 8
 
 # ---------------------------------------------------------------- text
 TEXT = {
  'es': {
   'lang': 'es', 'deck': 'El agente mató a la DevOps Star',
-  's1': {'kicker': 'Charla distendida · 6 diapositivas · ~15 minutos',
+  's1': {'kicker': 'Charla distendida · 8 diapositivas · ~20 minutos',
          't1': ['El ', ('agente', NEW), ' mató a'], 't2': ['la ', ('DevOps Star', OLD)],
          'sub': ['Los agentes se quedan con las tareas;', 'los perfiles cambian. Sin funeral'],
          'shuffle': 'El agente no sustituye perfiles: cambia el reparto del trabajo',
@@ -79,6 +80,26 @@ TEXT = {
          'v_old': [4, 5, 5, 2, 3, 1], 'v_new': [3, 3, 3, 5, 5, 5],
          'note': 'Opinión del ponente, no una encuesta',
          'band': ['La pregunta no es «¿qué perfil sobrevive?»', 'sino «¿dónde pongo mi próxima hora de aprendizaje?»']},
+  'sdlc': {'title': 'Cómo ha cambiado el SDLC',
+         'sub': 'Las fases siguen ahí; cambia quién hace cada una y dónde está el cuello de botella',
+         'lane_old': 'Clásico', 'lane_new': 'Con agentes',
+         'old': [('Requisitos', 'documento', 'negocio'), ('Diseño', 'ADR, diagramas', 'arquitecto'), ('Código', 'commits, PR', 'desarrollo'),
+                 ('Build y CI', 'pipeline', 'DevOps'), ('Test', 'suite, QA', 'QA'), ('Deploy', 'release', 'DevOps'), ('Operar', 'SLO, guardias', 'SRE')],
+         'new': [('Intención', 'el problema real', 'FDE y cliente'), ('Spec', 'criterios, plan', 'ingeniero SDD'), ('Implementar', 'código, IaC', 'agente'),
+                 ('Verificar', 'tests y evals', 'agente + evals'), ('Revisar', 'el PR', 'una persona'), ('Desplegar', 'pipeline con puertas', 'plataforma'), ('Observar', 'trazas, coste', 'AI Platform, SRE')],
+         'loop': 'lo que falla vuelve a la spec, no solo al código',
+         'insights': [('El cuello de botella cambia', 'de escribir código a especificar y revisar'),
+                      ('Más ciclos, más cortos', 'el agente itera; la persona decide'),
+                      ('Spec y evals, al repo', 'versionadas junto al código, como la IaC')]},
+  'devops': {'title': 'Cómo se transforma DevOps',
+         'sub': 'Del que escribe el pipeline al que diseña las barandillas por las que pasan personas y agentes',
+         'cols': [('Deja de hacer', OLD, ['escribir YAML a mano', 'ser el guardián manual del pipeline', 'cerrar tickets de «créame un entorno»', 'aprobar despliegues por intuición']),
+                  ('Sigue haciendo', 'app', ['IaC en git, revisada', 'observabilidad y guardias', 'seguridad de la cadena de suministro', 'diseñar para el fallo']),
+                  ('Empieza a hacer', NEW, ['evals como puerta en el pipeline', 'identidad y permisos para agentes', 'specs de plataforma que el agente ejecuta', 'coste por token y trazas por agente'])],
+         'bubble': ['Ahora reviso', 'los PR del agente'],
+         'motto': 'La DevOps Star no se jubila: cambia de instrumento.',
+         'chain_title': 'Tres mutaciones del mismo perfil',
+         'chain': [('2009', 'DevOps', 'automatiza el camino a producción'), ('2022', 'Platform engineering', 'autoservicio con barandillas'), ('hoy', 'Plataforma agéntica', 'barandillas para personas y agentes')]},
   's5': {'title': '¿Quién mató a quién?',
          'sub': 'Spoiler: el agente se quedó con las tareas, no con las personas. Cada perfil nuevo hereda de uno clásico',
          'pairs': [('DevOps Engineer', '«you run it»…', '…en casa del cliente', 'FDE'),
@@ -101,12 +122,14 @@ TEXT = {
     'Los cuatro perfiles que casi todo el público conoce. Para cada uno, una idea: qué artefacto produce y cómo se le mide. Preguntad a la sala cuántos se reconocen en cada tarjeta.',
     'Los perfiles nuevos. FDE: un ingeniero que vive con el cliente y lleva el prototipo a producción. El término viene de Palantir; los laboratorios de IA lo popularizaron en 2025. SDD: la especificación es el artefacto principal y los agentes de código la implementan. Recordad: los nombres cambian rápido, lo que importa es el artefacto.',
     'La tabla dice lo mismo que las dos diapositivas anteriores, por ejes. Las barras son una opinión, no datos de una encuesta: decidlo en voz alta. El mensaje es la última banda: elegir dónde invertir la siguiente hora de aprendizaje.',
+    'El ciclo de vida no desaparece, cambia de forma. Arriba, el clásico: cada fase tiene un dueño humano y lo caro es escribir código. Abajo, con agentes: la persona aporta intención, spec y revisión; el agente implementa y verifica; y lo que falla vuelve a la spec. El cuello de botella pasa a ser especificar bien y revisar bien.',
+    'Qué le pasa al DevOps. Deja lo que el agente ya hace mejor o más barato, conserva lo que da fiabilidad y empieza con lo nuevo: el agente es un tenant más, con identidad, permisos, evals y coste. Es la tercera mutación del perfil: automatizar, dar plataforma y ahora poner barandillas a los agentes.',
     'El agente se queda con tareas, no con perfiles. Cada perfil nuevo hereda algo de uno clásico: el FDE, el «you run it» de DevOps llevado al cliente; el ADR del arquitecto se vuelve una spec que un agente puede ejecutar; el SLO del SRE se vuelve una eval que bloquea un release. Es una mutación, no un asesinato.',
     'Tres acciones concretas para la semana que viene, y lo que no cambia: infraestructura como código, observabilidad, seguridad, revisión y guardias. Turno de preguntas.'],
  },
  'en': {
   'lang': 'en', 'deck': 'The agent killed the DevOps Star',
-  's1': {'kicker': 'A light talk · 6 slides · ~15 minutes',
+  's1': {'kicker': 'A light talk · 8 slides · ~20 minutes',
          't1': ['The ', ('agent', NEW), ' killed'], 't2': ['the ', ('DevOps Star', OLD)],
          'sub': ['Agents take the tasks;', 'profiles change. No funeral'],
          'shuffle': 'The agent does not replace profiles: it reshuffles the work',
@@ -152,6 +175,26 @@ TEXT = {
          'v_old': [4, 5, 5, 2, 3, 1], 'v_new': [3, 3, 3, 5, 5, 5],
          'note': "The speaker's opinion, not a survey",
          'band': ['The question is not «which profile survives?»', 'but «where do I put my next hour of learning?»']},
+  'sdlc': {'title': 'How the SDLC has changed',
+         'sub': 'The phases are still there; what changes is who does each one and where the bottleneck sits',
+         'lane_old': 'Classic', 'lane_new': 'With agents',
+         'old': [('Requirements', 'document', 'business'), ('Design', 'ADRs, diagrams', 'architect'), ('Code', 'commits, PRs', 'developers'),
+                 ('Build and CI', 'pipeline', 'DevOps'), ('Test', 'suite, QA', 'QA'), ('Deploy', 'release', 'DevOps'), ('Operate', 'SLOs, on-call', 'SRE')],
+         'new': [('Intent', 'the real problem', 'FDE and customer'), ('Spec', 'criteria, plan', 'SDD engineer'), ('Implement', 'code, IaC', 'agent'),
+                 ('Verify', 'tests and evals', 'agent + evals'), ('Review', 'the PR', 'a person'), ('Deploy', 'gated pipeline', 'platform'), ('Observe', 'traces, cost', 'AI platform, SRE')],
+         'loop': 'what fails goes back to the spec, not only to the code',
+         'insights': [('The bottleneck moves', 'from writing code to specifying and reviewing'),
+                      ('More cycles, shorter ones', 'the agent iterates; the person decides'),
+                      ('Specs and evals in the repo', 'versioned next to the code, like IaC')]},
+  'devops': {'title': 'How DevOps transforms',
+         'sub': 'From the one who writes the pipeline to the one who designs the guardrails people and agents go through',
+         'cols': [('Stop doing', OLD, ['writing YAML by hand', 'being the manual pipeline gatekeeper', 'closing «give me an environment» tickets', 'approving deploys on gut feeling']),
+                  ('Keep doing', 'app', ['IaC in git, reviewed', 'observability and on-call', 'supply-chain security', 'designing for failure']),
+                  ('Start doing', NEW, ['evals as a gate in the pipeline', 'identity and permissions for agents', 'platform specs the agent executes', 'cost per token and traces per agent'])],
+         'bubble': ['Now I review', "the agent's PRs"],
+         'motto': 'The DevOps Star does not retire: it changes instruments.',
+         'chain_title': 'Three mutations of the same profile',
+         'chain': [('2009', 'DevOps', 'automates the path to production'), ('2022', 'Platform engineering', 'self-service with guardrails'), ('now', 'Agentic platform', 'guardrails for people and agents')]},
   's5': {'title': 'Who killed whom?',
          'sub': 'Spoiler: the agent took the tasks, not the people. Each new profile inherits from a classic one',
          'pairs': [('DevOps Engineer', '«you run it»…', "…on the customer's site", 'FDE'),
@@ -174,6 +217,8 @@ TEXT = {
     'The four profiles almost everyone in the room knows. For each one, a single idea: what artefact it produces and how it is measured. Ask the room how many recognise themselves in each card.',
     'The new profiles. FDE: an engineer who lives with the customer and takes the prototype to production. The term comes from Palantir; AI labs made it popular in 2025. SDD: the specification is the main artefact and coding agents implement it. Remember: the names change fast, the artefact is what matters.',
     'The table says the same as the two previous slides, axis by axis. The bars are an opinion, not survey data: say so out loud. The message is the last band: choosing where to invest the next hour of learning.',
+    'The life cycle does not disappear, it changes shape. Top, the classic one: each phase has a human owner and writing code is the expensive part. Bottom, with agents: the person brings intent, spec and review; the agent implements and verifies; and what fails goes back to the spec. The bottleneck becomes specifying well and reviewing well.',
+    'What happens to DevOps. It drops what the agent already does better or cheaper, keeps what makes things reliable, and starts on the new: the agent is just another tenant, with identity, permissions, evals and cost. It is the third mutation of the profile: automate, provide a platform, and now put guardrails on agents.',
     "The agent takes tasks, not profiles. Each new profile inherits something from a classic one: the FDE takes DevOps' «you run it» to the customer; the architect's ADR becomes a spec an agent can execute; the SRE's SLO becomes an eval that blocks a release. It is a mutation, not a murder.",
     'Three concrete actions for next week, and what does not change: infrastructure as code, observability, security, review and on-call. Questions.'],
  },
@@ -225,7 +270,7 @@ def header(title, sub, key, where):
     o.append(f'<rect x="60" y="136" width="120" height="6" rx="3" fill="{pal[key][1]}"/>')
 
 def footer(T, n):
-    text(W - 60, H - 24, f"{T['deck']} · {n}/6", 15, 500, '#9ca3af', 'end', font=MONO)
+    text(W - 60, H - 24, f"{T['deck']} · {n}/{TOTAL}", 15, 500, '#9ca3af', 'end', font=MONO)
 
 def card(x, y, w, h, key, num, name, purpose, labels, values, where):
     bg, fg = pal[key]
@@ -409,7 +454,7 @@ def slide1(T):
     rect(0, 960, W, 120, '#f9fafb', '#f9fafb', rx=0, sw=0)
     o.append(f'<line x1="0" y1="960" x2="{W}" y2="960" stroke="#e5e7eb" stroke-width="2"/>')
     text(80, 1030, S['foot'], 22, 500, SUB)
-    text(W - 60, 1030, '1/6', 18, 500, '#9ca3af', 'end', font=MONO)
+    text(W - 60, 1030, f'1/{TOTAL}', 18, 500, '#9ca3af', 'end', font=MONO)
     o.append('</svg>'); return '\n'.join(o)
 
 def profiles(T, key, n, robot_args):
@@ -485,8 +530,8 @@ def slide4(T):
     footer(T, 4)
     o.append('</svg>'); return '\n'.join(o)
 
-def slide5(T):
-    S = T['s5']; svg_open(5, S['title'])
+def slide5(T, n):
+    S = T['s5']; svg_open(n, S['title'])
     header(S['title'], S['sub'], 'app', 's5')
     y0 = 176
     text(60, y0 + 20, S['h_old'], 18, 700, pal[OLD][1], ls='1')
@@ -507,8 +552,8 @@ def slide5(T):
         text(mx + 24, y + ch / 2 + 8, inh, 19, 500, pal[OLD][1], italic=inh.startswith('«'))
         text(mx + 496, y + ch / 2 + 8, becomes, 19, 700, pal[NEW][1], 'end')
         fit(inh + '   ' + becomes, 19, 600, 440, 's5 mid')
-        arrow(440, y + ch / 2, 466, y + ch / 2, mid='ah5')
-        arrow(990, y + ch / 2, 1006, y + ch / 2, mid='ah5')
+        arrow(440, y + ch / 2, 466, y + ch / 2, mid=f'ah{n}')
+        arrow(990, y + ch / 2, 1006, y + ch / 2, mid=f'ah{n}')
     # robots handing over the keys
     rx0 = 1460
     rect(rx0, y0 + 40, 400, 4 * ch + 3 * gap, pal['app'][0], pal['app'][0], rx=20, sw=0)
@@ -520,17 +565,17 @@ def slide5(T):
     o.append(f'<path d="{star_path(130, 860, 34)}" fill="#facc15" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>')
     text(190, 846, S['band'][0], 36, 800, pal['app'][1])
     text(190, 896, S['band'][1], 26, 500, TXT); fit(S['band'][1], 26, 500, 1640, 's5 band')
-    footer(T, 5)
+    footer(T, n)
     o.append('</svg>'); return '\n'.join(o)
 
-def slide6(T):
-    S = T['s6']; svg_open(6, S['title'])
+def slide6(T, n):
+    S = T['s6']; svg_open(n, S['title'])
     header(S['title'], S['sub'], 'ops', 's6')
     x0, y0, w, h, gap = 60, 180, 445, 470, 25
     for i, (name, bullets) in enumerate(S['cards']):
         x = x0 + i * (w + gap)
         bg, fg = pal['ops']
-        o.append(f'<g filter="url(#sh6)">'); rect(x, y0, w, h, '#ffffff', fg, rx=16, sw=2.5); o.append('</g>')
+        o.append(f'<g filter="url(#sh{n})">'); rect(x, y0, w, h, '#ffffff', fg, rx=16, sw=2.5); o.append('</g>')
         o.append(f'<rect x="{x}" y="{y0}" width="{w}" height="120" rx="16" fill="{bg}"/><rect x="{x}" y="{y0+100}" width="{w}" height="20" fill="{bg}"/>')
         o.append(f'<line x1="{x}" y1="{y0+120}" x2="{x+w}" y2="{y0+120}" stroke="{fg}" stroke-width="1.2"/>')
         o.append(f'<circle cx="{x+44}" cy="{y0+60}" r="26" fill="{fg}"/>')
@@ -557,16 +602,107 @@ def slide6(T):
         text(x + wch / 2, ky + 38, ch, 20, 600, TXT, 'middle'); x += wch + 14
     if x > 1480: WARN.append(f's6 chips overflow to {int(x)}')
     rect(0, 900, W, 180, '#f9fafb', '#f9fafb', rx=0, sw=0)
-    o.append(f'<line x1="0" y1="900" x2="{W}" y2="880" stroke="#e5e7eb" stroke-width="2"/>')
+    o.append(f'<line x1="0" y1="900" x2="{W}" y2="900" stroke="#e5e7eb" stroke-width="2"/>')
     text(W / 2, 1000, S['foot'], 40, 800, TXT, 'middle')
-    footer(T, 6)
+    footer(T, n)
+    o.append('</svg>'); return '\n'.join(o)
+
+def stage(x, y, w, h, key, name, art, who, where):
+    bg, fg = pal[key]
+    rect(x, y, w, h, '#ffffff', fg, rx=12, sw=2)
+    o.append(f'<rect x="{x}" y="{y}" width="{w}" height="44" rx="12" fill="{bg}"/><rect x="{x}" y="{y+32}" width="{w}" height="12" fill="{bg}"/>')
+    o.append(f'<line x1="{x}" y1="{y+44}" x2="{x+w}" y2="{y+44}" stroke="{fg}" stroke-width="1"/>')
+    text(x + 14, y + 30, name, 20, 800, fg); fit(name, 20, 800, w - 20, where)
+    text(x + 14, y + 76, art, 17, 500, TXT); fit(art, 17, 500, w - 20, where)
+    text(x + 14, y + 104, who, 16, 400, SUB, italic=True); fit(who, 16, 400, w - 20, where)
+
+def slide_sdlc(T, n):
+    S = T['sdlc']; svg_open(n, S['title'])
+    header(S['title'], S['sub'], 'out', 'sdlc')
+    lx, sx = 60, 250; sw_, gap, sh = 200, 25, 124
+    for row, (lab, stages, key) in enumerate(((S['lane_old'], S['old'], OLD), (S['lane_new'], S['new'], NEW))):
+        y = 186 + row * 196
+        bg, fg = pal[key]
+        rect(lx, y - 14, 1800, sh + 28, bg, bg, rx=18, sw=0)
+        text(lx + 20, y + sh / 2 + 8, lab, 22, 800, fg); fit(lab, 22, 800, sx - lx - 30, 'sdlc lane')
+        for i, (nm, art, who) in enumerate(stages):
+            x = sx + i * (sw_ + gap)
+            stage(x, y, sw_, sh, key, nm, art, who, 'sdlc stage')
+            if i < len(stages) - 1:
+                cx = x + sw_ + gap / 2; cy = y + sh / 2
+                o.append(f'<path d="M{cx-5},{cy-11} L{cx+5},{cy} L{cx-5},{cy+11}" fill="none" stroke="{fg}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
+    # feedback loop under the agentic lane: from Observe/Verify back to Spec
+    y2 = 186 + 196 + sh
+    x_spec = sx + 1 * (sw_ + gap) + sw_ / 2
+    x_last = sx + 6 * (sw_ + gap) + sw_ / 2
+    o.append(f'<path d="M{x_last},{y2+2} L{x_last},{y2+48} L{x_spec},{y2+48} L{x_spec},{y2+8}" fill="none" stroke="{pal[NEW][1]}" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ah{n})"/>')
+    o.append(f'<rect x="{(x_spec+x_last)/2 - est(S["loop"], 18, 600)/2 - 14}" y="{y2+32}" width="{est(S["loop"], 18, 600)+28}" height="32" rx="16" fill="#ffffff"/>')
+    text((x_spec + x_last) / 2, y2 + 54, S['loop'], 18, 600, pal[NEW][1], 'middle')
+    # insights
+    iy = 640; iw = 470; igap = 25
+    for i, (t, d) in enumerate(S['insights']):
+        x = 60 + i * (iw + igap)
+        bg, fg = pal['out']
+        o.append(f'<g filter="url(#sh{n})">'); rect(x, iy, iw, 210, '#ffffff', fg, rx=16, sw=2); o.append('</g>')
+        o.append(f'<circle cx="{x+36}" cy="{iy+46}" r="18" fill="{fg}"/>')
+        text(x + 36, iy + 53, str(i + 1), 18, 700, '#ffffff', 'middle')
+        text(x + 66, iy + 54, t, 23, 800, fg); fit(t, 23, 800, iw - 80, 'sdlc insight')
+        for k, ln in enumerate(wrap(d, 23, 400, iw - 50)[:2]):
+            text(x + 26, iy + 112 + k * 34, ln, 23, 400, TXT)
+    rect(1545, iy, 315, 270, pal['out'][0], pal['out'][0], rx=20, sw=0)
+    robot(1625, iy + 30, 0.62, OLD, 'retro', 'happy', ('clipboard',))
+    robot(1760, iy + 40, 0.56, NEW, 'modern', 'happy', ('laptop',), flip=True)
+    footer(T, n)
+    o.append('</svg>'); return '\n'.join(o)
+
+def slide_devops(T, n):
+    S = T['devops']; svg_open(n, S['title'])
+    header(S['title'], S['sub'], OLD, 'devops')
+    x0, y0, w, h, gap = 60, 180, 445, 430, 25
+    for i, (name, key, bullets) in enumerate(S['cols']):
+        x = x0 + i * (w + gap)
+        bg, fg = pal[key]
+        o.append(f'<g filter="url(#sh{n})">'); rect(x, y0, w, h, '#ffffff', fg, rx=16, sw=2.5); o.append('</g>')
+        o.append(f'<rect x="{x}" y="{y0}" width="{w}" height="70" rx="16" fill="{bg}"/><rect x="{x}" y="{y0+54}" width="{w}" height="16" fill="{bg}"/>')
+        o.append(f'<line x1="{x}" y1="{y0+70}" x2="{x+w}" y2="{y0+70}" stroke="{fg}" stroke-width="1.2"/>')
+        icon = {0: f'M{x+26},{y0+24} l22,22 M{x+48},{y0+24} l-22,22', 1: f'M{x+22},{y0+36} l10,10 l18,-20', 2: f'M{x+37},{y0+22} l0,28 M{x+23},{y0+36} l28,0'}[i]
+        o.append(f'<circle cx="{x+37}" cy="{y0+35}" r="21" fill="{fg}"/><path d="{icon}" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>')
+        text(x + 72, y0 + 45, name, 27, 800, fg); fit(name, 27, 800, w - 90, 'devops col')
+        yy = y0 + 118
+        for b in bullets:
+            o.append(f'<circle cx="{x+30}" cy="{yy-7}" r="5" fill="{fg}"/>')
+            lines = wrap(b, 21, 400, w - 70)[:2]
+            for k, ln in enumerate(lines):
+                text(x + 48, yy + k * 28, ln, 21, 400, TXT)
+            yy += 28 * len(lines) + 34
+    # robot: the DevOps Star, mutated
+    rect(1495, y0, 365, h, pal[OLD][0], pal[OLD][0], rx=20, sw=0)
+    robot(1680, y0 + 150, 0.72, OLD, 'retro', 'happy', ('headset', 'badge', 'clipboard'))
+    bubble(1520, y0 + 18, 315, S['bubble'], 1650, y0 + 120, 22)
+    # chain of mutations
+    cy = 650
+    text(60, cy + 24, S['chain_title'], 22, 700, TXT)
+    cw = 560; cg = 60
+    keys = ('plat', 'app', NEW)
+    for i, (yr, nm, d) in enumerate(S['chain']):
+        x = 60 + i * (cw + cg)
+        bg, fg = pal[keys[i]]
+        rect(x, cy + 48, cw, 150, bg, fg, rx=16, sw=2)
+        text(x + 24, cy + 96, yr, 22, 800, fg, font=MONO)
+        text(x + 24 + est(yr, 22, 800, MONO) + 16, cy + 96, nm, 26, 800, TXT); fit(nm, 26, 800, cw - 120, 'devops chain')
+        text(x + 24, cy + 146, d, 21, 400, SUB); fit(d, 21, 400, cw - 40, 'devops chain')
+        if i < 2:
+            arrow(x + cw + 8, cy + 123, x + cw + cg - 8, cy + 123, color='#9ca3af', w=4, mid=f'ah{n}')
+    o.append(f'<path d="{star_path(96, 950, 30)}" fill="#facc15" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>')
+    text(146, 962, S['motto'], 32, 800, pal[OLD][1]); fit(S['motto'], 32, 800, 1700, 'devops motto')
+    footer(T, n)
     o.append('</svg>'); return '\n'.join(o)
 
 def build_svgs(T):
     return [slide1(T),
             profiles(T, OLD, 2, ('retro', 'happy', ('wrench', 'pager'))),
             profiles(T, NEW, 3, ('modern', 'happy', ('clipboard', 'headset'))),
-            slide4(T), slide5(T), slide6(T)]
+            slide4(T), slide_sdlc(T, 5), slide_devops(T, 6), slide5(T, 7), slide6(T, 8)]
 
 # ---------------------------------------------------------------- html
 CSS = """
@@ -657,15 +793,15 @@ def main():
         d = os.path.join(HERE, lang); sd = os.path.join(d, 'slides')
         os.makedirs(sd, exist_ok=True)
         svgs = build_svgs(T)
-        assert len(svgs) == len(T['notes']) == 6
+        assert len(svgs) == len(T['notes']) == TOTAL
         paths = []
         for n, svg in enumerate(svgs, 1):
             p = os.path.join(sd, f'{n:02d}.svg'); open(p, 'w').write(svg + '\n'); paths.append(p)
         open(os.path.join(d, f'{NAME}.html'), 'w').write(build_html(T, svgs))
         if want_pptx:
             k = build_pptx(T, paths, os.path.join(d, f'{NAME}.pptx'))
-            assert k == 6
-        print(f'built {lang}: 6 slides' + (' + pptx' if want_pptx else ''))
+            assert k == TOTAL
+        print(f'built {lang}: {TOTAL} slides' + (' + pptx' if want_pptx else ''))
         built += 1
     for w in WARN:
         print('WARN', w, file=sys.stderr)

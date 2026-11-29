@@ -17,7 +17,7 @@ One-hour talks as self-contained HTML slide decks. Each file works offline: open
 
 | Talk | Slides | About |
 |---|---|---|
-| [`short/agent-killed-the-devops-star/`](short/agent-killed-the-devops-star/) | 6 | The agent killed the DevOps Star: agents take the tasks, and new engineering profiles (FDE, SDD engineer, AI platform, evals) against the classic ones (DevOps, SRE, platform engineering, cloud architect). As of November 2026 |
+| [`short/agent-killed-the-devops-star/`](short/agent-killed-the-devops-star/) | 8 | The agent killed the DevOps Star: agents take the tasks, the SDLC changes shape and DevOps transforms; new engineering profiles (FDE, SDD engineer, AI platform, evals) against the classic ones (DevOps, SRE, platform engineering, cloud architect). As of November 2026 |
 
 ## Presenting
 
@@ -69,6 +69,6 @@ Charlas de una hora como presentaciones HTML autocontenidas. Cada fichero funcio
 
 | Charla | Diapositivas | Tema |
 |---|---|---|
-| [`short/agent-killed-the-devops-star/`](short/agent-killed-the-devops-star/) | 6 | El agente mató a la DevOps Star: los agentes se quedan con las tareas, y los perfiles nuevos (FDE, ingeniero SDD, plataforma de IA, evals) frente a los clásicos (DevOps, SRE, platform engineering, arquitecto cloud). Estado a noviembre de 2026 |
+| [`short/agent-killed-the-devops-star/`](short/agent-killed-the-devops-star/) | 8 | El agente mató a la DevOps Star: los agentes se quedan con las tareas, el SDLC cambia de forma y DevOps se transforma; los perfiles nuevos (FDE, ingeniero SDD, plataforma de IA, evals) frente a los clásicos (DevOps, SRE, platform engineering, arquitecto cloud). Estado a noviembre de 2026 |
 
 En **tablet o móvil**: desliza, o toca el tercio derecho o izquierdo, para avanzar o retroceder; un toque en el centro muestra una barra (vista general, notas dentro de la página, pantalla completa si el navegador la tiene, volver a la lista). Necesitan un navegador que ejecute JavaScript: la vista de ficheros de GitHub muestra el código fuente y las vistas previas de ficheros (Archivos de iOS, Drive) no ejecutan scripts, así que ahí se ven todas las diapositivas seguidas. Se abren desde una copia publicada o cualquier servidor web; tras un cambio se vuelve a publicar (skill `/talk-deck`). Teclas: `→`/`←` para avanzar y retroceder; `N` abre la ventana del ponente (notas, siguiente diapositiva, cronómetro); `O` muestra la vista general; `F` pasa a pantalla completa; `P` imprime (*Guardar como PDF*: una diapositiva por página). El motor de diapositivas va copiado dentro de cada fichero. Las presentaciones construidas se generan: se editan las fuentes (`src/en/`, `src/es/`) y se reconstruye con `tools/build-all.sh`, nunca el HTML; `tools/check-all.sh` comprueba en un navegador todas las presentaciones y que cada versión en español tenga las mismas diapositivas que la inglesa. La skill `/talk-deck` describe el proceso completo. Las versiones en español traducen el texto, las notas y las etiquetas de los diagramas; el código, los identificadores y los nombres de fichero siguen en inglés. Las charlas 3 a 6 reflejan el estado a octubre de 2026: sus diapositivas de protocolos, estado de estándares y benchmarks se revisan antes de cada exposición.
