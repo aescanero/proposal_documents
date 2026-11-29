@@ -1,0 +1,673 @@
+#!/usr/bin/env python3
+"""Builds the short talk "The FDE killed the DevOps Star" in English and Spanish.
+
+Single source: the text of both languages lives in TEXT below, the drawing in the
+slide functions. Same block style as the hand-built proposal diagrams
+(docs/*/proposals/sonarqube-qa/diagrams/20-*.py): 1920x1080, white background,
+blocks with a coloured header band and a numbered circle.
+
+Outputs, per language (en/, es/):
+  slides/0N.svg                       one SVG per slide
+  fde-killed-the-devops-star.html     self-contained deck, SVG inline, speaker notes
+  fde-killed-the-devops-star.pptx     one 1920x1080 image per slide, notes included
+
+usage: python3 build.py [--no-pptx]
+Requires python-pptx and the Playwright Chromium (to rasterise the slides).
+"""
+import json, os, subprocess, sys, tempfile
+from xml.sax.saxutils import escape as e
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+NAME = "fde-killed-the-devops-star"
+W, H = 1920, 1080
+FONT = "'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif"
+MONO = "'JetBrains Mono','SFMono-Regular',Consolas,monospace"
+TXT = "#1f2937"; SUB = "#4b5563"; INK = "#1f2937"
+pal = {'fund': ('#eaf1ff', '#2563eb'), 'prot': ('#fff5e6', '#c2410c'), 'app': ('#e9f7ee', '#15803d'),
+       'ops': ('#f4ecff', '#7e22ce'), 'plat': ('#f3f4f6', '#6b7280'), 'out': ('#ecfeff', '#0e7490')}
+OLD = 'prot'   # classic profiles: orange, everywhere
+NEW = 'fund'   # new profiles: blue, everywhere (pair validated for CVD and contrast)
+WARN = []
+
+# ---------------------------------------------------------------- text
+TEXT = {
+ 'es': {
+  'lang': 'es', 'deck': 'El FDE mató a la DevOps Star',
+  's1': {'kicker': 'Charla distendida · 6 diapositivas · ~15 minutos',
+         't1': ['El ', ('FDE', NEW), ' mató a'], 't2': ['la ', ('DevOps Star', OLD)],
+         'sub': 'Perfiles nuevos frente a perfiles clásicos, sin funeral',
+         'nod': 'con perdón de The Buggles (1979)',
+         'old': 'Clásicos', 'new': 'Nuevos',
+         'chips_old': ['DevOps', 'SRE', 'Platform', 'Arq. cloud'],
+         'chips_new': ['FDE', 'Ingeniero SDD', 'AI Platform', 'Evals'],
+         'b_old': ['¿Quién ha tocado', 'mi pipeline?'], 'b_new': ['¿Dónde está', 'el cliente?'],
+         'foot': 'Perfiles de ingeniería en la era de los agentes · noviembre de 2026'},
+  's2': {'title': 'Los clásicos: lo que ya sabemos hacer',
+         'sub': 'Cuatro perfiles que maduraron entre 2009 y 2022: automatizar, fiabilizar, dar plataforma, decidir',
+         'labels': ['ARTEFACTO', 'SE MIDE POR', 'HÁBITAT', 'LEMA'],
+         'cards': [
+           ('DevOps Engineer', 'Automatiza el camino a producción', ['pipelines CI/CD e IaC', 'lead time · deploys por día', 'entre desarrollo y operación', '«You build it, you run it»']),
+           ('SRE', 'La fiabilidad tratada como ingeniería', ['SLO, runbooks, postmortems', 'error budget · MTTR', 'producción, de guardia', '«La esperanza no es un plan»']),
+           ('Platform Engineer', 'La plataforma interna como producto', ['golden paths, portal, módulos', 'adopción · carga cognitiva', 'el equipo de plataforma', '«Autoservicio con barandillas»']),
+           ('Arquitecto cloud', 'Decide antes de que se construya', ['ADR, diagramas, landing zone', 'coste · riesgo · cumplimiento', 'comités y pizarras', '«Depende»'])],
+         'bubble': ['Yo automatizaba', 'antes de que', 'fuera cool'],
+         'tl_title': 'Cómo llegaron',
+         'tl': [('2009', 'DevOpsDays en Gante'), ('2016', 'el libro de SRE de Google'), ('2019', 'Team Topologies'), ('2022', 'auge de platform engineering')]},
+  's3': {'title': 'Los nuevos: lo que el mercado pide ahora',
+         'sub': 'Llegan con los LLM y los agentes de código: el trabajo se mueve hacia el cliente y hacia la especificación',
+         'labels': ['ARTEFACTO', 'SE MIDE POR', 'HÁBITAT', 'LEMA'],
+         'cards': [
+           ('FDE', 'Forward Deployed Engineer: ingeniero embebido en el cliente', ['prototipo → producción, in situ', 'casos de uso vivos · valor', 'la oficina del cliente', '«Menos slides, más deploys»']),
+           ('Ingeniero SDD', 'Spec-Driven Development: la spec es el código fuente', ['specs, criterios, planes', 'tareas sin retrabajo', 'el repo y sus agentes', '«Sin spec, no existe»']),
+           ('AI Platform Engineer', 'Plataforma para modelos y agentes', ['gateway de modelos, MCP', 'coste por token · aislamiento', 'plataforma, otra vez', '«Un agente es un tenant más»']),
+           ('Eval Engineer', 'Mide si el agente acierta, antes y después', ['evals, datasets, contexto', 'tasa de acierto · regresiones', 'entre producto y datos', '«Sin eval no hay release»'])],
+         'bubble': ['Yo escribo la spec;', 'el código lo escribe', 'mi colega'],
+         'tl_title': 'Cómo llegaron',
+         'tl': [('2010s', 'Palantir acuña el FDE'), ('2022', 'ChatGPT llega a la oficina'), ('2024', 'MCP: agentes con herramientas'), ('2025', 'Spec Kit, Kiro, FDE en los labs de IA')]},
+  's4': {'title': 'Cara a cara',
+         'sub': 'El mismo oficio con otro centro de gravedad: de dentro de casa a casa del cliente',
+         'h_axis': 'Eje', 'h_old': 'Clásicos', 'h_new': 'Nuevos',
+         'rows': [('Dónde trabaja', 'el equipo y el cluster', 'el cliente y el agente'),
+                  ('Artefacto', 'pipeline, módulo, ADR', 'spec, eval, integración'),
+                  ('Su cliente', 'desarrolladores internos', 'negocio y usuario final'),
+                  ('Se mide por', 'DORA, SLO, coste', 'valor, acierto, retrabajo'),
+                  ('Riesgo típico', 'burocracia de plataforma', 'la demo que nunca llega a prod'),
+                  ('Quién escribe código', 'personas', 'personas y agentes')],
+         'chart': 'Peso de cada habilidad (1 a 5)',
+         'skills': ['Código', 'Infraestructura', 'Operación', 'Trato con cliente', 'Especificación', 'LLM y agentes'],
+         'v_old': [4, 5, 5, 2, 3, 1], 'v_new': [3, 3, 3, 5, 5, 5],
+         'note': 'Opinión del ponente, no una encuesta',
+         'band': ['La pregunta no es «¿qué perfil sobrevive?»', 'sino «¿dónde pongo mi próxima hora de aprendizaje?»']},
+  's5': {'title': '¿Quién mató a quién?',
+         'sub': 'Spoiler: nadie. Cada perfil nuevo hereda de uno clásico y cambia el artefacto',
+         'pairs': [('DevOps Engineer', '«you run it»…', '…en casa del cliente', 'FDE'),
+                   ('Arquitecto cloud', 'ADR', 'spec ejecutable', 'Ingeniero SDD'),
+                   ('Platform Engineer', 'golden path', 'agente con barandillas', 'AI Platform Engineer'),
+                   ('SRE', 'SLO · postmortem', 'eval de regresión', 'Eval Engineer')],
+         'h_old': 'De', 'h_mid': 'Lo que hereda → en qué se convierte', 'h_new': 'A',
+         'bubble': ['Toma, la llave', 'de producción.', 'Cuídala.'],
+         'band': ['Nadie murió: mutaron.', 'La DevOps Star sigue de guardia… y ahora también revisa los PR de los agentes.']},
+  's6': {'title': 'Qué hacer el lunes',
+         'sub': 'Tres movimientos para no acabar como la estrella de la radio',
+         'cards': [('Escribe specs, no solo YAML', ['criterios de aceptación verificables', 'el agente implementa, tú revisas', 'la spec vive en el repo, versionada']),
+                   ('Sal a ver al cliente', ['una semana con quien usa el sistema', 'mide valor, no solo métricas DORA', 'lleva la plataforma contigo']),
+                   ('Trata al agente como un tenant', ['identidad propia, mínimos permisos', 'evals en el pipeline, como los tests', 'coste y trazas por agente'])],
+         'keep': 'Lo que no cambia', 'chips': ['IaC', 'observabilidad', 'seguridad', 'revisión de código', 'on-call'],
+         'bubble': ['Nos vemos', 'en producción'],
+         'foot': 'Estado a noviembre de 2026 · ¿preguntas?'},
+  'notes': [
+    'Bienvenida. Quince minutos, tono distendido. El título juega con «Video Killed the Radio Star»: una tecnología nueva parece matar a la anterior. La tesis es que aquí no muere nadie; cambia dónde se pone el esfuerzo.',
+    'Los cuatro perfiles que casi todo el público conoce. Para cada uno, una idea: qué artefacto produce y cómo se le mide. Preguntad a la sala cuántos se reconocen en cada tarjeta.',
+    'Los perfiles nuevos. FDE: un ingeniero que vive con el cliente y lleva el prototipo a producción. El término viene de Palantir; los laboratorios de IA lo popularizaron en 2025. SDD: la especificación es el artefacto principal y los agentes de código la implementan. Recordad: los nombres cambian rápido, lo que importa es el artefacto.',
+    'La tabla dice lo mismo que las dos diapositivas anteriores, por ejes. Las barras son una opinión, no datos de una encuesta: decidlo en voz alta. El mensaje es la última banda: elegir dónde invertir la siguiente hora de aprendizaje.',
+    'Cada perfil nuevo hereda algo de uno clásico. El ADR del arquitecto se vuelve una spec que un agente puede ejecutar; el SLO del SRE se vuelve una eval que bloquea un release. Es una mutación, no un asesinato.',
+    'Tres acciones concretas para la semana que viene, y lo que no cambia: infraestructura como código, observabilidad, seguridad, revisión y guardias. Turno de preguntas.'],
+ },
+ 'en': {
+  'lang': 'en', 'deck': 'The FDE killed the DevOps Star',
+  's1': {'kicker': 'A light talk · 6 slides · ~15 minutes',
+         't1': ['The ', ('FDE', NEW), ' killed'], 't2': ['the ', ('DevOps Star', OLD)],
+         'sub': 'New profiles versus classic ones, no funeral',
+         'nod': 'with apologies to The Buggles (1979)',
+         'old': 'Classic', 'new': 'New',
+         'chips_old': ['DevOps', 'SRE', 'Platform', 'Cloud arch.'],
+         'chips_new': ['FDE', 'SDD engineer', 'AI Platform', 'Evals'],
+         'b_old': ['Who touched', 'my pipeline?'], 'b_new': ['Where is', 'the customer?'],
+         'foot': 'Engineering profiles in the age of agents · November 2026'},
+  's2': {'title': 'The classics: what we already know how to do',
+         'sub': 'Four profiles that matured between 2009 and 2022: automate, make reliable, provide a platform, decide',
+         'labels': ['ARTEFACT', 'MEASURED BY', 'HABITAT', 'MOTTO'],
+         'cards': [
+           ('DevOps Engineer', 'Automates the path to production', ['CI/CD pipelines and IaC', 'lead time · deploys per day', 'between development and ops', '«You build it, you run it»']),
+           ('SRE', 'Reliability treated as engineering', ['SLOs, runbooks, postmortems', 'error budget · MTTR', 'production, on call', '«Hope is not a strategy»']),
+           ('Platform Engineer', 'The internal platform as a product', ['golden paths, portal, modules', 'adoption · cognitive load', 'the platform team', '«Self-service with guardrails»']),
+           ('Cloud Architect', 'Decides before anything is built', ['ADRs, diagrams, landing zone', 'cost · risk · compliance', 'boards and whiteboards', '«It depends»'])],
+         'bubble': ['I automated', 'before it', 'was cool'],
+         'tl_title': 'How they arrived',
+         'tl': [('2009', 'DevOpsDays in Ghent'), ('2016', "Google's SRE book"), ('2019', 'Team Topologies'), ('2022', 'platform engineering takes off')]},
+  's3': {'title': 'The new ones: what the market asks for now',
+         'sub': 'They arrive with LLMs and coding agents: the work moves towards the customer and towards the spec',
+         'labels': ['ARTEFACT', 'MEASURED BY', 'HABITAT', 'MOTTO'],
+         'cards': [
+           ('FDE', 'Forward Deployed Engineer: an engineer embedded at the customer', ['prototype → production, on site', 'live use cases · value', "the customer's office", '«Fewer slides, more deploys»']),
+           ('SDD Engineer', 'Spec-Driven Development: the spec is the source code', ['specs, criteria, plans', 'tasks with no rework', 'the repo and its agents', '«No spec, no feature»']),
+           ('AI Platform Engineer', 'A platform for models and agents', ['model gateway, MCP, sandbox', 'cost per token · isolation', 'the platform team, again', '«An agent is just a tenant»']),
+           ('Eval Engineer', 'Measures whether the agent is right, before and after', ['evals, datasets, context', 'pass rate · regressions', 'between product and data', '«No eval, no release»'])],
+         'bubble': ['I write the spec;', 'my colleague', 'writes the code'],
+         'tl_title': 'How they arrived',
+         'tl': [('2010s', 'Palantir coins the FDE'), ('2022', 'ChatGPT reaches the office'), ('2024', 'MCP: agents with tools'), ('2025', 'Spec Kit, Kiro, FDEs at AI labs')]},
+  's4': {'title': 'Head to head',
+         'sub': 'The same craft with a different centre of gravity: from in-house to the customer',
+         'h_axis': 'Axis', 'h_old': 'Classic', 'h_new': 'New',
+         'rows': [('Where they work', 'the team and the cluster', 'the customer and the agent'),
+                  ('Artefact', 'pipeline, module, ADR', 'spec, eval, integration'),
+                  ('Their customer', 'internal developers', 'business and end user'),
+                  ('Measured by', 'DORA, SLOs, cost', 'value, pass rate, rework'),
+                  ('Typical risk', 'platform bureaucracy', 'the demo that never ships'),
+                  ('Who writes code', 'people', 'people and agents')],
+         'chart': 'Weight of each skill (1 to 5)',
+         'skills': ['Code', 'Infrastructure', 'Operations', 'Customer contact', 'Specification', 'LLMs and agents'],
+         'v_old': [4, 5, 5, 2, 3, 1], 'v_new': [3, 3, 3, 5, 5, 5],
+         'note': "The speaker's opinion, not a survey",
+         'band': ['The question is not «which profile survives?»', 'but «where do I put my next hour of learning?»']},
+  's5': {'title': 'Who killed whom?',
+         'sub': 'Spoiler: nobody. Each new profile inherits from a classic one and changes the artefact',
+         'pairs': [('DevOps Engineer', '«you run it»…', "…on the customer's site", 'FDE'),
+                   ('Cloud Architect', 'ADR', 'executable spec', 'SDD Engineer'),
+                   ('Platform Engineer', 'golden path', 'agent with guardrails', 'AI Platform Engineer'),
+                   ('SRE', 'SLO · postmortem', 'regression eval', 'Eval Engineer')],
+         'h_old': 'From', 'h_mid': 'What it inherits → what it becomes', 'h_new': 'To',
+         'bubble': ['Here, the keys', 'to production.', 'Look after them.'],
+         'band': ['Nobody died: they mutated.', "The DevOps Star is still on call… and now also reviews the agents' PRs."]},
+  's6': {'title': 'What to do on Monday',
+         'sub': 'Three moves so you do not end up as the radio star',
+         'cards': [('Write specs, not just YAML', ['verifiable acceptance criteria', 'the agent implements, you review', 'the spec lives in the repo, versioned']),
+                   ('Go and see the customer', ['a week with real users', 'measure value, not only DORA', 'take the platform with you']),
+                   ('Treat the agent as a tenant', ['its own identity, least privilege', 'evals in the pipeline, like tests', 'cost and traces per agent'])],
+         'keep': 'What does not change', 'chips': ['IaC', 'observability', 'security', 'code review', 'on-call'],
+         'bubble': ['See you', 'in production'],
+         'foot': 'As of November 2026 · questions?'},
+  'notes': [
+    'Welcome. Fifteen minutes, relaxed tone. The title plays on «Video Killed the Radio Star»: a new technology seems to kill the old one. The thesis is that nobody dies here; what changes is where the effort goes.',
+    'The four profiles almost everyone in the room knows. For each one, a single idea: what artefact it produces and how it is measured. Ask the room how many recognise themselves in each card.',
+    'The new profiles. FDE: an engineer who lives with the customer and takes the prototype to production. The term comes from Palantir; AI labs made it popular in 2025. SDD: the specification is the main artefact and coding agents implement it. Remember: the names change fast, the artefact is what matters.',
+    'The table says the same as the two previous slides, axis by axis. The bars are an opinion, not survey data: say so out loud. The message is the last band: choosing where to invest the next hour of learning.',
+    "Each new profile inherits something from a classic one. The architect's ADR becomes a spec an agent can execute; the SRE's SLO becomes an eval that blocks a release. It is a mutation, not a murder.",
+    'Three concrete actions for next week, and what does not change: infrastructure as code, observability, security, review and on-call. Questions.'],
+ },
+}
+
+# ---------------------------------------------------------------- drawing primitives
+o = []
+
+def est(s, size, weight=400, font=FONT):
+    k = 0.6 if font == MONO else (0.56 if weight >= 600 else 0.52)
+    return len(s) * size * k
+
+def fit(s, size, weight, maxw, where, font=FONT):
+    if est(s, size, weight, font) > maxw:
+        WARN.append(f'{where}: "{s}" ~{int(est(s, size, weight, font))}px > {int(maxw)}px')
+
+def wrap(s, size, weight, maxw):
+    lines, cur = [], ''
+    for w in s.split():
+        t = (cur + ' ' + w).strip()
+        if est(t, size, weight) <= maxw or not cur:
+            cur = t
+        else:
+            lines.append(cur); cur = w
+    lines.append(cur)
+    return lines
+
+def rect(x, y, w, h, fill, stroke, rx=14, sw=2, dash=None, extra=''):
+    d = f' stroke-dasharray="{dash}"' if dash else ''
+    o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}{extra}/>')
+
+def text(x, y, s, size=16, weight=400, fill=TXT, anchor='start', font=FONT, italic=False, ls=None):
+    st = ' font-style="italic"' if italic else ''
+    if ls: st += f' letter-spacing="{ls}"'
+    o.append(f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="{anchor}"{st}>{e(s)}</text>')
+
+def rich(x, y, parts, size, weight=800):
+    spans = ''.join(f'<tspan fill="{pal[p[1]][1]}">{e(p[0])}</tspan>' if isinstance(p, tuple) else f'<tspan>{e(p)}</tspan>' for p in parts)
+    o.append(f'<text x="{x}" y="{y}" font-family="{FONT}" font-size="{size}" font-weight="{weight}" fill="{TXT}">{spans}</text>')
+
+def arrow(x1, y1, x2, y2, color='#9ca3af', w=3, mid='ah'):
+    o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="{w}" marker-end="url(#{mid})"/>')
+
+def header(title, sub, key, where):
+    text(60, 78, title, 44, 800)
+    fit(title, 44, 800, 1800, where)
+    text(60, 118, sub, 21, 400, SUB)
+    fit(sub, 21, 400, 1800, where)
+    o.append(f'<rect x="60" y="136" width="120" height="6" rx="3" fill="{pal[key][1]}"/>')
+
+def footer(T, n):
+    text(W - 60, H - 24, f"{T['deck']} · {n}/6", 15, 500, '#9ca3af', 'end', font=MONO)
+
+def card(x, y, w, h, key, num, name, purpose, labels, values, where):
+    bg, fg = pal[key]
+    rect(x, y, w, h, '#ffffff', fg, rx=14, sw=2.5)
+    o.append(f'<rect x="{x}" y="{y}" width="{w}" height="58" rx="14" fill="{bg}"/>')
+    o.append(f'<rect x="{x}" y="{y+44}" width="{w}" height="14" fill="{bg}"/>')
+    o.append(f'<line x1="{x}" y1="{y+58}" x2="{x+w}" y2="{y+58}" stroke="{fg}" stroke-width="1.2"/>')
+    o.append(f'<circle cx="{x+30}" cy="{y+29}" r="17" fill="{fg}"/>')
+    text(x + 30, y + 36, str(num), 18, 700, '#ffffff', 'middle')
+    text(x + 58, y + 38, name, 25, 800, fg)
+    fit(name, 25, 800, w - 70, where)
+    yy = y + 92
+    for ln in wrap(purpose, 20, 600, w - 40)[:3]:
+        text(x + 20, yy, ln, 20, 600, TXT); yy += 27
+    yy = y + 92 + 3 * 27 + 8
+    for lab, val in zip(labels, values):
+        text(x + 20, yy, lab, 13, 700, fg, ls='1.2')
+        text(x + 20, yy + 27, val, 19, 400 if not val.startswith('«') else 500, SUB, italic=val.startswith('«'))
+        fit(val, 19, 400, w - 36, where)
+        yy += 78
+
+def bubble(x, y, w, lines, tx, ty, size=22):
+    h = 26 + len(lines) * (size + 8)
+    bx = min(max(tx - 18, x + 24), x + w - 60)
+    o.append(f'<path d="M{bx},{y+h-2} L{tx},{ty} L{bx+36},{y+h-2} Z" fill="#ffffff" stroke="{pal["out"][1]}" stroke-width="2.5" stroke-linejoin="round"/>')
+    rect(x, y, w, h, '#ffffff', pal['out'][1], rx=18, sw=2.5)
+    o.append(f'<rect x="{bx+3}" y="{y+h-4}" width="30" height="6" fill="#ffffff"/>')
+    for i, l in enumerate(lines):
+        text(x + w / 2, y + 22 + size * 0.8 + i * (size + 8), l, size, 600, TXT, 'middle')
+        fit(l, size, 600, w - 24, 'bubble')
+
+def star_path(cx, cy, r, ri=None):
+    import math
+    ri = ri or r * 0.45
+    pts = []
+    for i in range(10):
+        a = -math.pi / 2 + i * math.pi / 5
+        rr = r if i % 2 == 0 else ri
+        pts.append(f'{cx + rr*math.cos(a):.1f},{cy + rr*math.sin(a):.1f}')
+    return 'M' + ' L'.join(pts) + ' Z'
+
+def robot(cx, top, s, key, style='retro', mood='happy', acc=(), flip=False):
+    """A cartoon robot, about 220 x 330 units at scale 1, head top at `top`."""
+    bg, fg = pal[key]
+    sx = -s if flip else s
+    g = [f'<g transform="translate({cx},{top}) scale({sx},{s})" stroke="{INK}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">']
+    def r(x, y, w, h, rx, fill, extra=''):
+        g.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"{extra}/>')
+    def c(x, y, rr, fill):
+        g.append(f'<circle cx="{x}" cy="{y}" r="{rr}" fill="{fill}"/>')
+    def p(d, fill='none', sw=None):
+        w_ = f' stroke-width="{sw}"' if sw else ''
+        g.append(f'<path d="{d}" fill="{fill}"{w_}/>')
+    wave = 'wave' in acc
+    # legs and feet
+    r(-55, 244, 36, 60, 10, bg); r(19, 244, 36, 60, 10, bg)
+    r(-68, 296, 58, 20, 10, fg); r(10, 296, 58, 20, 10, fg)
+    # left arm (viewer's left)
+    r(-112, 126, 28, 98, 14, bg); c(-98, 232, 15, bg)
+    # right arm, raised when waving
+    if wave:
+        g.append(f'<g transform="rotate(-140 90 140)">'); r(82, 126, 28, 98, 14, bg); c(96, 232, 15, bg); g.append('</g>')
+    else:
+        r(84, 126, 28, 98, 14, bg); c(98, 232, 15, bg)
+    # body
+    r(-82, 114, 164, 136, 20, bg)
+    r(-48, 138, 96, 54, 9, '#ffffff')
+    if style == 'retro':
+        for i, col in enumerate(['#ef4444', '#facc15', '#22c55e']):
+            c(-26 + i * 26, 165, 8, col)
+    else:
+        p('M-34,165 L-18,165 L-10,150 L2,180 L12,158 L18,165 L34,165', sw=3)
+    r(-60, 206, 120, 12, 6, fg)
+    if 'pager' in acc:
+        r(26, 200, 34, 24, 4, '#374151'); r(31, 205, 24, 8, 2, '#a3e635')
+    if 'badge' in acc:
+        p(star_path(-52, 228, 14), '#facc15', 2.5)
+    # neck and head
+    r(-16, 98, 32, 18, 4, '#d1d5db')
+    if style == 'retro':
+        if 'hardhat' not in acc:
+            g.append('<line x1="0" y1="0" x2="0" y2="-36"/>'); c(0, -42, 10, '#ef4444')
+        r(-74, 0, 148, 100, 14, bg)
+        r(-86, 34, 14, 30, 4, '#d1d5db'); r(72, 34, 14, 30, 4, '#d1d5db')
+    else:
+        if 'hardhat' not in acc and 'headset' not in acc:
+            g.append('<line x1="-30" y1="4" x2="-44" y2="-22"/>'); c(-46, -26, 7, pal['out'][1])
+        r(-74, 0, 148, 100, 48, bg)
+    # face
+    if style == 'retro':
+        if mood == 'dizzy':
+            for ex in (-30, 30):
+                p(f'M{ex-11},{34} L{ex+11},{56} M{ex+11},{34} L{ex-11},{56}', sw=4.5)
+        else:
+            c(-30, 45, 14, '#ffffff'); c(30, 45, 14, '#ffffff'); c(-27, 47, 6, INK); c(33, 47, 6, INK)
+        if mood == 'dizzy':
+            p('M-26,82 Q-13,72 0,82 T26,82', sw=3.5)
+        else:
+            r(-26, 74, 52, 12, 4, '#ffffff')
+            g.append('<line x1="-13" y1="74" x2="-13" y2="86" stroke-width="2"/><line x1="0" y1="74" x2="0" y2="86" stroke-width="2"/><line x1="13" y1="74" x2="13" y2="86" stroke-width="2"/>')
+    else:
+        r(-54, 28, 108, 34, 17, INK)
+        g.append(f'<ellipse cx="-24" cy="45" rx="11" ry="{4 if mood == "wink" else 8}" fill="#67e8f9" stroke="none"/>')
+        g.append('<ellipse cx="24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>')
+        p('M-22,76 Q0,92 22,76', sw=4)
+    # accessories
+    if 'hardhat' in acc:
+        p('M-70,10 Q-72,-48 0,-50 Q72,-48 70,10 Z', '#facc15')
+        r(-92, 2, 184, 14, 7, '#eab308')
+        g.append('<line x1="0" y1="-48" x2="0" y2="6" stroke-width="2.5"/>')
+    if 'headset' in acc:
+        p('M-80,40 Q-80,-40 0,-40 Q80,-40 80,40', sw=6)
+        r(-92, 26, 20, 40, 8, fg); r(72, 26, 20, 40, 8, fg)
+        p('M-82,62 Q-80,92 -40,92', sw=3); c(-36, 92, 6, INK)
+    if 'radio' in acc:
+        r(-170, 210, 96, 62, 10, '#fdba74')
+        c(-146, 241, 18, '#ffffff'); c(-146, 241, 7, INK)
+        r(-120, 222, 36, 10, 3, '#ffffff'); r(-120, 240, 36, 6, 3, INK); r(-120, 254, 36, 6, 3, INK)
+        g.append('<line x1="-160" y1="210" x2="-186" y2="168"/>'); c(-188, 164, 5, INK)
+    if 'briefcase' in acc:
+        p('M106,236 L106,226 Q106,218 116,218 L140,218 Q150,218 150,226 L150,236', sw=4)
+        r(88, 234, 82, 58, 8, '#92400e'); g.append('<line x1="88" y1="256" x2="170" y2="256" stroke-width="2.5"/>')
+        r(121, 250, 14, 12, 2, '#facc15')
+    if 'clipboard' in acc:
+        r(96, 168, 70, 92, 8, '#ffffff'); r(116, 160, 30, 14, 4, '#9ca3af')
+        for i in range(4):
+            g.append(f'<line x1="108" y1="{192+i*16}" x2="{154 - (i%2)*14}" y2="{192+i*16}" stroke-width="2.5" stroke="{fg}"/>')
+    if 'wrench' in acc:
+        p('M98,232 L150,180', sw=10)
+        p('M140,168 a16,16 0 1 0 22,22 l-10,-2 l-4,-8 l-2,-10 z', '#9ca3af', 3)
+    if 'key' in acc:
+        c(150, 214, 16, '#facc15'); c(150, 214, 6, '#ffffff')
+        p('M112,232 L138,222', sw=7)
+    if 'laptop' in acc:
+        r(-176, 196, 92, 58, 6, '#374151'); r(-170, 202, 80, 44, 3, '#67e8f9')
+        r(-186, 252, 112, 10, 4, '#9ca3af')
+    g.append('</g>')
+    o.extend(g)
+
+def svg_open(n, label):
+    o.clear()
+    o.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{e(label)}">')
+    o.append(f'<defs><marker id="ah{n}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>'
+             f'<filter id="sh{n}" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>')
+    o.append(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
+
+# ---------------------------------------------------------------- slides
+def slide1(T):
+    S = T['s1']; svg_open(1, T['deck'])
+    text(80, 150, S['kicker'], 22, 600, pal['out'][1], ls='0.5')
+    rich(76, 300, S['t1'], 104); rich(76, 418, S['t2'], 104)
+    fit(''.join(p if isinstance(p, str) else p[0] for p in S['t2']), 104, 800, 980, 's1 title', )
+    text(80, 494, S['sub'], 32, 500, SUB)
+    text(80, 538, S['nod'], 20, 400, '#9ca3af', italic=True)
+    # chip rows
+    for row, (lab, chips, key) in enumerate([(S['old'], S['chips_old'], OLD), (S['new'], S['chips_new'], NEW)]):
+        y = 620 + row * 92
+        bg, fg = pal[key]
+        text(80, y + 40, lab, 20, 700, fg)
+        x = 210
+        for ch in chips:
+            w = est(ch, 20, 600) + 44
+            rect(x, y, w, 58, bg, fg, rx=29, sw=2)
+            text(x + w / 2, y + 37, ch, 20, 600, TXT, 'middle')
+            x += w + 16
+    o.append(f'<path d="M150,684 l0,40" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah1)"/>')
+    # scene
+    o.append(f'<ellipse cx="1470" cy="880" rx="420" ry="26" fill="#f3f4f6"/>')
+    robot(1230, 535, 1.05, OLD, 'retro', 'dizzy', ('radio', 'pager'))
+    o.append(f'<g transform="rotate(-24 1080 560)"><path d="{star_path(1080, 560, 46)}" fill="#facc15" stroke="{INK}" stroke-width="3.2" stroke-linejoin="round"/>'
+             f'<path d="M1066,526 L1082,552 L1070,568 L1088,594" fill="none" stroke="{INK}" stroke-width="3"/></g>')
+    for dx, dy in ((1150, 520), (1310, 512), (1340, 548)):
+        o.append(f'<path d="{star_path(dx, dy, 9)}" fill="#fde68a" stroke="#ca8a04" stroke-width="1.5"/>')
+    robot(1660, 520, 1.1, NEW, 'modern', 'happy', ('hardhat', 'briefcase'))
+    for i in range(3):
+        o.append(f'<line x1="{1490 - i*30}" y1="{760 + i*26}" x2="{1440 - i*30}" y2="{760 + i*26}" stroke="#93c5fd" stroke-width="5" stroke-linecap="round"/>')
+    bubble(1020, 300, 320, S['b_old'], 1215, 478, 23)
+    bubble(1560, 300, 290, S['b_new'], 1640, 450, 23)
+    rect(0, 960, W, 120, '#f9fafb', '#f9fafb', rx=0, sw=0)
+    o.append(f'<line x1="0" y1="960" x2="{W}" y2="960" stroke="#e5e7eb" stroke-width="2"/>')
+    text(80, 1030, S['foot'], 22, 500, SUB)
+    text(W - 60, 1030, '1/6', 18, 500, '#9ca3af', 'end', font=MONO)
+    o.append('</svg>'); return '\n'.join(o)
+
+def profiles(T, key, n, robot_args):
+    S = T[f's{n}']; svg_open(n, S['title'])
+    header(S['title'], S['sub'], key, f's{n}')
+    x0, y0, w, h, gap = 60, 176, 352, 560, 22
+    for i, (name, purpose, vals) in enumerate(S['cards']):
+        card(x0 + i * (w + gap), y0, w, h, key, i + 1, name, purpose, S['labels'], vals, f's{n} card {i+1}')
+    # robot area
+    rect(1556, y0, 304, h, pal[key][0], pal[key][0], rx=20, sw=0)
+    robot(1708, y0 + 222, 0.78, key, *robot_args)
+    bubble(1578, y0 + 22, 260, S['bubble'], 1700, y0 + 200, 21)
+    # timeline
+    ty = 830
+    text(60, ty - 22, S['tl_title'], 20, 700, TXT)
+    o.append(f'<line x1="60" y1="{ty+40}" x2="1860" y2="{ty+40}" stroke="{pal[key][1]}" stroke-width="3" opacity="0.35"/>')
+    sx = 60; step = 1800 / len(S['tl'])
+    for i, (yr, what) in enumerate(S['tl']):
+        x = sx + i * step + 30
+        o.append(f'<circle cx="{x}" cy="{ty+40}" r="11" fill="#ffffff" stroke="{pal[key][1]}" stroke-width="4"/>')
+        o.append(f'<rect x="{x+20}" y="{ty+22}" width="{est(yr, 24, 800, MONO)+16}" height="36" fill="#ffffff"/>')
+        text(x + 28, ty + 49, yr, 24, 800, pal[key][1], font=MONO)
+        text(x, ty + 100, what, 21, 400, SUB)
+        fit(what, 20, 400, step - 20, f's{n} timeline')
+    footer(T, n)
+    o.append('</svg>'); return '\n'.join(o)
+
+def slide4(T):
+    S = T['s4']; svg_open(4, S['title'])
+    header(S['title'], S['sub'], 'ops', 's4')
+    x0, y0 = 60, 176
+    cw = [250, 395, 395]; rh = 82
+    heads = [(S['h_axis'], 'plat'), (S['h_old'], OLD), (S['h_new'], NEW)]
+    x = x0
+    for (hd, k), w in zip(heads, cw):
+        rect(x, y0, w - 8, 52, pal[k][0], pal[k][1], rx=10, sw=2)
+        text(x + 18, y0 + 34, hd, 21, 800, pal[k][1]); x += w
+    for i, (ax, a, b) in enumerate(S['rows']):
+        y = y0 + 64 + i * rh
+        if i % 2 == 0:
+            rect(x0, y, sum(cw) - 8, rh - 6, '#f9fafb', '#f9fafb', rx=8, sw=0)
+        text(x0 + 18, y + 46, ax, 20, 700, TXT); fit(ax, 20, 700, cw[0] - 24, 's4 axis')
+        text(x0 + cw[0] + 18, y + 46, a, 20, 400, SUB); fit(a, 20, 400, cw[1] - 30, 's4 old')
+        text(x0 + cw[0] + cw[1] + 18, y + 46, b, 20, 500, TXT); fit(b, 20, 500, cw[2] - 30, 's4 new')
+    # chart
+    cx0, cy0, cwid, chei = 1130, 176, 730, 562
+    rect(cx0, cy0, cwid, chei, '#ffffff', '#e5e7eb', rx=16, sw=1.5)
+    text(cx0 + 28, cy0 + 44, S['chart'], 22, 700, TXT)
+    lx = cx0 + 28
+    for lab, k in ((S['h_old'], OLD), (S['h_new'], NEW)):
+        rect(lx, cy0 + 64, 18, 18, pal[k][1], pal[k][1], rx=4, sw=0)
+        text(lx + 28, cy0 + 79, lab, 18, 500, SUB); lx += est(lab, 18) + 70
+    bx = cx0 + 230; bw = 440; unit = bw / 5
+    gy0 = cy0 + 108; gy1 = cy0 + chei - 58
+    for v in range(0, 6):
+        gx = bx + v * unit
+        o.append(f'<line x1="{gx}" y1="{gy0}" x2="{gx}" y2="{gy1}" stroke="#e5e7eb" stroke-width="1"/>')
+        text(gx, gy1 + 24, str(v), 15, 400, '#9ca3af', 'middle')
+    step = (gy1 - gy0) / len(S['skills'])
+    for i, sk in enumerate(S['skills']):
+        y = gy0 + i * step + 12
+        text(bx - 16, y + 30, sk, 19, 500, TXT, 'end'); fit(sk, 19, 500, 200, 's4 skill')
+        for j, (vals, k, lab) in enumerate(((S['v_old'], OLD, S['h_old']), (S['v_new'], NEW, S['h_new']))):
+            v = vals[i]; yy = y + j * 22
+            o.append(f'<rect x="{bx}" y="{yy}" width="{v*unit}" height="20" rx="4" fill="{pal[k][1]}"><title>{e(sk)} · {e(lab)}: {v}</title></rect>')
+            text(bx + v * unit + 8, yy + 16, str(v), 15, 600, SUB)
+    text(cx0 + cwid - 24, cy0 + chei - 12, S['note'], 15, 400, '#9ca3af', 'end', italic=True)
+    # band
+    rect(60, 780, 1800, 180, pal['ops'][0], pal['ops'][1], rx=20, sw=2)
+    robot(200, 800, 0.44, 'ops', 'modern', 'wink', ())
+    text(340, 856, S['band'][0], 30, 700, TXT); text(340, 904, S['band'][1], 30, 700, pal['ops'][1])
+    fit(S['band'][1], 30, 700, 1480, 's4 band')
+    footer(T, 4)
+    o.append('</svg>'); return '\n'.join(o)
+
+def slide5(T):
+    S = T['s5']; svg_open(5, S['title'])
+    header(S['title'], S['sub'], 'app', 's5')
+    y0 = 176
+    text(60, y0 + 20, S['h_old'], 18, 700, pal[OLD][1], ls='1')
+    text(470 + 260, y0 + 20, S['h_mid'], 18, 700, SUB, 'middle', ls='0.5')
+    text(1010, y0 + 20, S['h_new'], 18, 700, pal[NEW][1], ls='1')
+    ch, gap = 118, 22
+    for i, (a, inh, becomes, b) in enumerate(S['pairs']):
+        y = y0 + 40 + i * (ch + gap)
+        for (xx, ww, k, nm) in ((60, 380, OLD, a), (1010, 420, NEW, b)):
+            bg, fg = pal[k]
+            rect(xx, y, ww, ch, bg, fg, rx=14, sw=2.5)
+            o.append(f'<circle cx="{xx+36}" cy="{y+ch/2}" r="18" fill="{fg}"/>')
+            text(xx + 36, y + ch / 2 + 7, str(i + 1), 18, 700, '#ffffff', 'middle')
+            text(xx + 68, y + ch / 2 + 9, nm, 26, 800, fg); fit(nm, 26, 800, ww - 80, 's5 name')
+        # middle: inherited → becomes
+        mx = 470
+        rect(mx, y + 22, 520, ch - 44, '#ffffff', '#d1d5db', rx=37, sw=1.5)
+        text(mx + 24, y + ch / 2 + 8, inh, 19, 500, pal[OLD][1], italic=inh.startswith('«'))
+        text(mx + 496, y + ch / 2 + 8, becomes, 19, 700, pal[NEW][1], 'end')
+        fit(inh + '   ' + becomes, 19, 600, 440, 's5 mid')
+        arrow(440, y + ch / 2, 466, y + ch / 2, mid='ah5')
+        arrow(990, y + ch / 2, 1006, y + ch / 2, mid='ah5')
+    # robots handing over the keys
+    rx0 = 1460
+    rect(rx0, y0 + 40, 400, 4 * ch + 3 * gap, pal['app'][0], pal['app'][0], rx=20, sw=0)
+    robot(rx0 + 110, y0 + 290, 0.7, OLD, 'retro', 'happy', ('key', 'badge'))
+    robot(rx0 + 305, y0 + 300, 0.66, NEW, 'modern', 'happy', ('headset',), flip=True)
+    bubble(rx0 + 24, y0 + 64, 300, S['bubble'], rx0 + 110, y0 + 270, 21)
+    # band
+    rect(60, 780, 1800, 160, '#ffffff', pal['app'][1], rx=20, sw=3)
+    o.append(f'<path d="{star_path(130, 860, 34)}" fill="#facc15" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>')
+    text(190, 846, S['band'][0], 36, 800, pal['app'][1])
+    text(190, 896, S['band'][1], 26, 500, TXT); fit(S['band'][1], 26, 500, 1640, 's5 band')
+    footer(T, 5)
+    o.append('</svg>'); return '\n'.join(o)
+
+def slide6(T):
+    S = T['s6']; svg_open(6, S['title'])
+    header(S['title'], S['sub'], 'ops', 's6')
+    x0, y0, w, h, gap = 60, 180, 445, 470, 25
+    for i, (name, bullets) in enumerate(S['cards']):
+        x = x0 + i * (w + gap)
+        bg, fg = pal['ops']
+        o.append(f'<g filter="url(#sh6)">'); rect(x, y0, w, h, '#ffffff', fg, rx=16, sw=2.5); o.append('</g>')
+        o.append(f'<rect x="{x}" y="{y0}" width="{w}" height="120" rx="16" fill="{bg}"/><rect x="{x}" y="{y0+100}" width="{w}" height="20" fill="{bg}"/>')
+        o.append(f'<line x1="{x}" y1="{y0+120}" x2="{x+w}" y2="{y0+120}" stroke="{fg}" stroke-width="1.2"/>')
+        o.append(f'<circle cx="{x+44}" cy="{y0+60}" r="26" fill="{fg}"/>')
+        text(x + 44, y0 + 70, str(i + 1), 26, 800, '#ffffff', 'middle')
+        for j, ln in enumerate(wrap(name, 27, 800, w - 110)[:2]):
+            text(x + 86, y0 + 54 + j * 34 + (17 if len(wrap(name, 27, 800, w - 110)) == 1 else 0), ln, 27, 800, fg)
+        yy = y0 + 180
+        for b in bullets:
+            o.append(f'<path d="M{x+30},{yy-14} l8,8 l14,-16" fill="none" stroke="{pal["app"][1]}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
+            for k, ln in enumerate(wrap(b, 22, 400, w - 90)[:2]):
+                text(x + 66, yy + k * 30, ln, 22, 400, TXT)
+            yy += 30 * len(wrap(b, 22, 400, w - 90)[:2]) + 48
+    # robot
+    rect(1495, y0, 365, h + 110, pal['out'][0], pal['out'][0], rx=20, sw=0)
+    robot(1680, y0 + 220, 0.92, NEW, 'modern', 'happy', ('wave',))
+    bubble(1530, y0 + 26, 290, S['bubble'], 1640, y0 + 210, 24)
+    # what does not change
+    ky = 700
+    text(60, ky + 38, S['keep'], 22, 700, pal['app'][1])
+    x = 60 + est(S['keep'], 22, 700) + 30
+    for ch in S['chips']:
+        wch = est(ch, 20, 600) + 44
+        rect(x, ky + 4, wch, 52, pal['app'][0], pal['app'][1], rx=26, sw=2)
+        text(x + wch / 2, ky + 38, ch, 20, 600, TXT, 'middle'); x += wch + 14
+    if x > 1480: WARN.append(f's6 chips overflow to {int(x)}')
+    rect(0, 900, W, 180, '#f9fafb', '#f9fafb', rx=0, sw=0)
+    o.append(f'<line x1="0" y1="900" x2="{W}" y2="880" stroke="#e5e7eb" stroke-width="2"/>')
+    text(W / 2, 1000, S['foot'], 40, 800, TXT, 'middle')
+    footer(T, 6)
+    o.append('</svg>'); return '\n'.join(o)
+
+def build_svgs(T):
+    return [slide1(T),
+            profiles(T, OLD, 2, ('retro', 'happy', ('wrench', 'pager'))),
+            profiles(T, NEW, 3, ('modern', 'happy', ('clipboard', 'headset'))),
+            slide4(T), slide5(T), slide6(T)]
+
+# ---------------------------------------------------------------- html
+CSS = """
+*{box-sizing:border-box}html,body{margin:0;background:#0f172a;color:#e5e7eb;font-family:Inter,'Segoe UI',Arial,sans-serif}
+.slide{display:flex;flex-direction:column;align-items:center;margin:24px auto;width:min(100vw - 32px,1600px)}
+.slide svg{display:block;width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.notes{max-width:1200px;margin:12px 16px;color:#cbd5e1;font-size:15px;line-height:1.5}
+.js .slide{display:none;position:fixed;inset:0;margin:0;width:auto;justify-content:center}
+.js .slide.active{display:flex}
+.js .slide svg{width:min(100vw,calc(100vh * 16 / 9));border-radius:0;box-shadow:none}
+.js .notes{display:none}
+.js.show-notes .slide.active .notes{display:block;position:fixed;left:0;right:0;bottom:0;margin:0;padding:16px 24px;max-width:none;background:rgba(15,23,42,.94);font-size:18px}
+#hint{position:fixed;right:12px;top:10px;font:12px 'JetBrains Mono',monospace;color:#64748b;display:none;transition:opacity 1s}
+.js #hint{display:block}
+@media print{@page{size:16in 9in;margin:0}html,body{background:#fff}#hint{display:none}
+ .slide,.js .slide{display:block!important;position:static;width:16in;height:9in;margin:0;page-break-after:always;break-after:page}
+ .slide svg,.js .slide svg{width:16in;height:9in;box-shadow:none;border-radius:0}.notes,.js .notes{display:none!important}}
+"""
+JS = """
+(function(){var d=document.documentElement;d.classList.add('js');
+var s=[].slice.call(document.querySelectorAll('.slide'));var i=0;
+function go(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach(function(x,k){x.classList.toggle('active',k===i)});history.replaceState(null,'','#'+(i+1))}
+var h=parseInt(location.hash.slice(1),10);go(isNaN(h)?0:h-1);setTimeout(function(){var t=document.getElementById('hint');if(t)t.style.opacity=0},4000);
+document.addEventListener('keydown',function(ev){var k=ev.key;
+ if(k==='ArrowRight'||k===' '||k==='PageDown'){go(i+1);ev.preventDefault()}
+ else if(k==='ArrowLeft'||k==='PageUp'){go(i-1);ev.preventDefault()}
+ else if(k==='Home'){go(0)}else if(k==='End'){go(s.length-1)}
+ else if(k==='n'||k==='N'){d.classList.toggle('show-notes')}
+ else if(k==='f'||k==='F'){if(!document.fullscreenElement){d.requestFullscreen&&d.requestFullscreen()}else{document.exitFullscreen()}}});
+document.addEventListener('click',function(ev){if(ev.target.closest('.notes'))return;go(ev.clientX>innerWidth/2?i+1:i-1)});
+window.addEventListener('hashchange',function(){var n=parseInt(location.hash.slice(1),10);if(!isNaN(n)&&n-1!==i)go(n-1)});
+})();
+"""
+
+def build_html(T, svgs):
+    hint = '← → · N notas · F pantalla completa · P imprimir' if T['lang'] == 'es' else '← → · N notes · F fullscreen · P print'
+    parts = [f'<!doctype html>\n<html lang="{T["lang"]}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+             f'<title>{e(T["deck"])}</title>\n<style>{CSS}</style>\n</head>\n<body>\n<main>']
+    for n, (svg, note) in enumerate(zip(svgs, T['notes']), 1):
+        parts.append(f'<section class="slide" id="s{n}">\n{svg}\n<aside class="notes"><p>{e(note)}</p></aside>\n</section>')
+    parts.append(f'</main>\n<div id="hint">{e(hint)}</div>\n<script>{JS}</script>\n</body>\n</html>\n')
+    return '\n'.join(parts)
+
+# ---------------------------------------------------------------- pptx
+RENDER_JS = r"""
+const { chromium } = require('playwright');
+const fs = require('fs');
+(async () => {
+  const jobs = JSON.parse(process.argv[2]);
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
+  for (const [src, dst] of jobs) {
+    const svg = fs.readFileSync(src, 'utf8');
+    await p.setContent('<html><body style="margin:0">' + svg + '</body></html>');
+    await p.evaluate(() => document.fonts.ready);
+    await p.screenshot({ path: dst, clip: { x: 0, y: 0, width: 1920, height: 1080 } });
+  }
+  await b.close();
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+
+def build_pptx(T, svg_paths, out):
+    from pptx import Presentation
+    from pptx.util import Emu
+    tmp = tempfile.mkdtemp()
+    js = os.path.join(tmp, 'render.js')
+    open(js, 'w').write(RENDER_JS)
+    pngs = [os.path.join(tmp, f'{i:02d}.png') for i in range(1, len(svg_paths) + 1)]
+    subprocess.run(['node', js, json.dumps(list(zip(svg_paths, pngs)))], check=True)
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Emu(12192000), Emu(6858000)   # 16:9, 13.333 x 7.5 in
+    blank = prs.slide_layouts[6]
+    for png, note in zip(pngs, T['notes']):
+        s = prs.slides.add_slide(blank)
+        s.shapes.add_picture(png, 0, 0, prs.slide_width, prs.slide_height)
+        s.notes_slide.notes_text_frame.text = note
+    cp = prs.core_properties
+    cp.title = T['deck']; cp.author = ''; cp.last_modified_by = ''; cp.language = T['lang']
+    cp.comments = ''; cp.subject = ''; cp.keywords = ''
+    prs.save(out)
+    return len(pngs)
+
+# ---------------------------------------------------------------- main
+def main():
+    want_pptx = '--no-pptx' not in sys.argv
+    built = 0
+    for lang, T in TEXT.items():
+        d = os.path.join(HERE, lang); sd = os.path.join(d, 'slides')
+        os.makedirs(sd, exist_ok=True)
+        svgs = build_svgs(T)
+        assert len(svgs) == len(T['notes']) == 6
+        paths = []
+        for n, svg in enumerate(svgs, 1):
+            p = os.path.join(sd, f'{n:02d}.svg'); open(p, 'w').write(svg + '\n'); paths.append(p)
+        open(os.path.join(d, f'{NAME}.html'), 'w').write(build_html(T, svgs))
+        if want_pptx:
+            k = build_pptx(T, paths, os.path.join(d, f'{NAME}.pptx'))
+            assert k == 6
+        print(f'built {lang}: 6 slides' + (' + pptx' if want_pptx else ''))
+        built += 1
+    for w in WARN:
+        print('WARN', w, file=sys.stderr)
+    # A build that built nothing proves nothing.
+    if built != 2: sys.exit('expected 2 languages')
+    if WARN: sys.exit(f'{len(WARN)} text-fit warnings')
+
+if __name__ == '__main__':
+    main()

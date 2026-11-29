@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The FDE killed the DevOps Star</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#0f172a;color:#e5e7eb;font-family:Inter,'Segoe UI',Arial,sans-serif}
+.slide{display:flex;flex-direction:column;align-items:center;margin:24px auto;width:min(100vw - 32px,1600px)}
+.slide svg{display:block;width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.notes{max-width:1200px;margin:12px 16px;color:#cbd5e1;font-size:15px;line-height:1.5}
+.js .slide{display:none;position:fixed;inset:0;margin:0;width:auto;justify-content:center}
+.js .slide.active{display:flex}
+.js .slide svg{width:min(100vw,calc(100vh * 16 / 9));border-radius:0;box-shadow:none}
+.js .notes{display:none}
+.js.show-notes .slide.active .notes{display:block;position:fixed;left:0;right:0;bottom:0;margin:0;padding:16px 24px;max-width:none;background:rgba(15,23,42,.94);font-size:18px}
+#hint{position:fixed;right:12px;top:10px;font:12px 'JetBrains Mono',monospace;color:#64748b;display:none;transition:opacity 1s}
+.js #hint{display:block}
+@media print{@page{size:16in 9in;margin:0}html,body{background:#fff}#hint{display:none}
+ .slide,.js .slide{display:block!important;position:static;width:16in;height:9in;margin:0;page-break-after:always;break-after:page}
+ .slide svg,.js .slide svg{width:16in;height:9in;box-shadow:none;border-radius:0}.notes,.js .notes{display:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="slide" id="s1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="The FDE killed the DevOps Star">
+<defs><marker id="ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh1" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
+<rect width="1920" height="1080" fill="#ffffff"/>
+<text x="80" y="150" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="600" fill="#0e7490" text-anchor="start" letter-spacing="0.5">A light talk · 6 slides · ~15 minutes</text>
+<text x="76" y="300" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="104" font-weight="800" fill="#1f2937"><tspan>The </tspan><tspan fill="#2563eb">FDE</tspan><tspan> killed</tspan></text>
+<text x="76" y="418" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="104" font-weight="800" fill="#1f2937"><tspan>the </tspan><tspan fill="#c2410c">DevOps Star</tspan></text>
+<text x="80" y="494" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="500" fill="#4b5563" text-anchor="start">New profiles versus classic ones, no funeral</text>
+<text x="80" y="538" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#9ca3af" text-anchor="start" font-style="italic">with apologies to The Buggles (1979)</text>
+<text x="80" y="660" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#c2410c" text-anchor="start">Classic</text>
+<rect x="210" y="620" width="111.2" height="58" rx="29" fill="#fff5e6" stroke="#c2410c" stroke-width="2"/>
+<text x="265.6" y="657" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">DevOps</text>
+<rect x="337.2" y="620" width="77.6" height="58" rx="29" fill="#fff5e6" stroke="#c2410c" stroke-width="2"/>
+<text x="376.0" y="657" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">SRE</text>
+<rect x="430.79999999999995" y="620" width="133.60000000000002" height="58" rx="29" fill="#fff5e6" stroke="#c2410c" stroke-width="2"/>
+<text x="497.59999999999997" y="657" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">Platform</text>
+<rect x="580.4" y="620" width="167.20000000000002" height="58" rx="29" fill="#fff5e6" stroke="#c2410c" stroke-width="2"/>
+<text x="664.0" y="657" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">Cloud arch.</text>
+<text x="80" y="752" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#2563eb" text-anchor="start">New</text>
+<rect x="210" y="712" width="77.6" height="58" rx="29" fill="#eaf1ff" stroke="#2563eb" stroke-width="2"/>
+<text x="248.8" y="749" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">FDE</text>
+<rect x="303.6" y="712" width="178.4" height="58" rx="29" fill="#eaf1ff" stroke="#2563eb" stroke-width="2"/>
+<text x="392.8" y="749" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">SDD engineer</text>
+<rect x="498.0" y="712" width="167.20000000000002" height="58" rx="29" fill="#eaf1ff" stroke="#2563eb" stroke-width="2"/>
+<text x="581.6" y="749" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">AI Platform</text>
+<rect x="681.2" y="712" width="100.0" height="58" rx="29" fill="#eaf1ff" stroke="#2563eb" stroke-width="2"/>
+<text x="731.2" y="749" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">Evals</text>
+<path d="M150,684 l0,40" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah1)"/>
+<ellipse cx="1470" cy="880" rx="420" ry="26" fill="#f3f4f6"/>
+<g transform="translate(1230,535) scale(1.05,1.05)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-55" y="244" width="36" height="60" rx="10" fill="#fff5e6"/>
+<rect x="19" y="244" width="36" height="60" rx="10" fill="#fff5e6"/>
+<rect x="-68" y="296" width="58" height="20" rx="10" fill="#c2410c"/>
+<rect x="10" y="296" width="58" height="20" rx="10" fill="#c2410c"/>
+<rect x="-112" y="126" width="28" height="98" rx="14" fill="#fff5e6"/>
+<circle cx="-98" cy="232" r="15" fill="#fff5e6"/>
+<rect x="84" y="126" width="28" height="98" rx="14" fill="#fff5e6"/>
+<circle cx="98" cy="232" r="15" fill="#fff5e6"/>
+<rect x="-82" y="114" width="164" height="136" rx="20" fill="#fff5e6"/>
+<rect x="-48" y="138" width="96" height="54" rx="9" fill="#ffffff"/>
+<circle cx="-26" cy="165" r="8" fill="#ef4444"/>
+<circle cx="0" cy="165" r="8" fill="#facc15"/>
+<circle cx="26" cy="165" r="8" fill="#22c55e"/>
+<rect x="-60" y="206" width="120" height="12" rx="6" fill="#c2410c"/>
+<rect x="26" y="200" width="34" height="24" rx="4" fill="#374151"/>
+<rect x="31" y="205" width="24" height="8" rx="2" fill="#a3e635"/>
+<rect x="-16" y="98" width="32" height="18" rx="4" fill="#d1d5db"/>
+<line x1="0" y1="0" x2="0" y2="-36"/>
+<circle cx="0" cy="-42" r="10" fill="#ef4444"/>
+<rect x="-74" y="0" width="148" height="100" rx="14" fill="#fff5e6"/>
+<rect x="-86" y="34" width="14" height="30" rx="4" fill="#d1d5db"/>
+<rect x="72" y="34" width="14" height="30" rx="4" fill="#d1d5db"/>
+<path d="M-41,34 L-19,56 M-19,34 L-41,56" fill="none" stroke-width="4.5"/>
+<path d="M19,34 L41,56 M41,34 L19,56" fill="none" stroke-width="4.5"/>
+<path d="M-26,82 Q-13,72 0,82 T26,82" fill="none" stroke-width="3.5"/>
+<rect x="-170" y="210" width="96" height="62" rx="10" fill="#fdba74"/>
+<circle cx="-146" cy="241" r="18" fill="#ffffff"/>
+<circle cx="-146" cy="241" r="7" fill="#1f2937"/>
+<rect x="-120" y="222" width="36" height="10" rx="3" fill="#ffffff"/>
+<rect x="-120" y="240" width="36" height="6" rx="3" fill="#1f2937"/>
+<rect x="-120" y="254" width="36" height="6" rx="3" fill="#1f2937"/>
+<line x1="-160" y1="210" x2="-186" y2="168"/>
+<circle cx="-188" cy="164" r="5" fill="#1f2937"/>
+</g>
+<g transform="rotate(-24 1080 560)"><path d="M1080.0,514.0 L1092.2,543.3 L1123.7,545.8 L1099.7,566.4 L1107.0,597.2 L1080.0,580.7 L1053.0,597.2 L1060.3,566.4 L1036.3,545.8 L1067.8,543.3 Z" fill="#facc15" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round"/><path d="M1066,526 L1082,552 L1070,568 L1088,594" fill="none" stroke="#1f2937" stroke-width="3"/></g>
+<path d="M1150.0,511.0 L1152.4,516.7 L1158.6,517.2 L1153.9,521.3 L1155.3,527.3 L1150.0,524.0 L1144.7,527.3 L1146.1,521.3 L1141.4,517.2 L1147.6,516.7 Z" fill="#fde68a" stroke="#ca8a04" stroke-width="1.5"/>
+<path d="M1310.0,503.0 L1312.4,508.7 L1318.6,509.2 L1313.9,513.3 L1315.3,519.3 L1310.0,516.0 L1304.7,519.3 L1306.1,513.3 L1301.4,509.2 L1307.6,508.7 Z" fill="#fde68a" stroke="#ca8a04" stroke-width="1.5"/>
+<path d="M1340.0,539.0 L1342.4,544.7 L1348.6,545.2 L1343.9,549.3 L1345.3,555.3 L1340.0,552.0 L1334.7,555.3 L1336.1,549.3 L1331.4,545.2 L1337.6,544.7 Z" fill="#fde68a" stroke="#ca8a04" stroke-width="1.5"/>
+<g transform="translate(1660,520) scale(1.1,1.1)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-55" y="244" width="36" height="60" rx="10" fill="#eaf1ff"/>
+<rect x="19" y="244" width="36" height="60" rx="10" fill="#eaf1ff"/>
+<rect x="-68" y="296" width="58" height="20" rx="10" fill="#2563eb"/>
+<rect x="10" y="296" width="58" height="20" rx="10" fill="#2563eb"/>
+<rect x="-112" y="126" width="28" height="98" rx="14" fill="#eaf1ff"/>
+<circle cx="-98" cy="232" r="15" fill="#eaf1ff"/>
+<rect x="84" y="126" width="28" height="98" rx="14" fill="#eaf1ff"/>
+<circle cx="98" cy="232" r="15" fill="#eaf1ff"/>
+<rect x="-82" y="114" width="164" height="136" rx="20" fill="#eaf1ff"/>
+<rect x="-48" y="138" width="96" height="54" rx="9" fill="#ffffff"/>
+<path d="M-34,165 L-18,165 L-10,150 L2,180 L12,158 L18,165 L34,165" fill="none" stroke-width="3"/>
+<rect x="-60" y="206" width="120" height="12" rx="6" fill="#2563eb"/>
+<rect x="-16" y="98" width="32" height="18" rx="4" fill="#d1d5db"/>
+<rect x="-74" y="0" width="148" height="100" rx="48" fill="#eaf1ff"/>
+<rect x="-54" y="28" width="108" height="34" rx="17" fill="#1f2937"/>
+<ellipse cx="-24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
+<ellipse cx="24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
+<path d="M-22,76 Q0,92 22,76" fill="none" stroke-width="4"/>
+<path d="M-70,10 Q-72,-48 0,-50 Q72,-48 70,10 Z" fill="#facc15"/>
+<rect x="-92" y="2" width="184" height="14" rx="7" fill="#eab308"/>
+<line x1="0" y1="-48" x2="0" y2="6" stroke-width="2.5"/>
+<path d="M106,236 L106,226 Q106,218 116,218 L140,218 Q150,218 150,226 L150,236" fill="none" stroke-width="4"/>
+<rect x="88" y="234" width="82" height="58" rx="8" fill="#92400e"/>
+<line x1="88" y1="256" x2="170" y2="256" stroke-width="2.5"/>
+<rect x="121" y="250" width="14" height="12" rx="2" fill="#facc15"/>
+</g>
+<line x1="1490" y1="760" x2="1440" y2="760" stroke="#93c5fd" stroke-width="5" stroke-linecap="round"/>
+<line x1="1460" y1="786" x2="1410" y2="786" stroke="#93c5fd" stroke-width="5" stroke-linecap="round"/>
+<line x1="1430" y1="812" x2="1380" y2="812" stroke="#93c5fd" stroke-width="5" stroke-linecap="round"/>
+<path d="M1197,386 L1215,478 L1233,386 Z" fill="#ffffff" stroke="#0e7490" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="1020" y="300" width="320" height="88" rx="18" fill="#ffffff" stroke="#0e7490" stroke-width="2.5"/>
+<rect x="1200" y="384" width="30" height="6" fill="#ffffff"/>
+<text x="1180.0" y="340.4" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="600" fill="#1f2937" text-anchor="middle">Who touched</text>
+<text x="1180.0" y="371.4" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="600" fill="#1f2937" text-anchor="middle">my pipeline?</text>
+<path d="M1622,386 L1640,450 L1658,386 Z" fill="#ffffff" stroke="#0e7490" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="1560" y="300" width="290" height="88" rx="18" fill="#ffffff" stroke="#0e7490" stroke-width="2.5"/>
+<rect x="1625" y="384" width="30" height="6" fill="#ffffff"/>
+<text x="1705.0" y="340.4" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="600" fill="#1f2937" text-anchor="middle">Where is</text>
+<text x="1705.0" y="371.4" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="600" fill="#1f2937" text-anchor="middle">the customer?</text>
+<rect x="0" y="960" width="1920" height="120" rx="0" fill="#f9fafb" stroke="#f9fafb" stroke-width="0"/>
+<line x1="0" y1="960" x2="1920" y2="960" stroke="#e5e7eb" stroke-width="2"/>
+<text x="80" y="1030" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="500" fill="#4b5563" text-anchor="start">Engineering profiles in the age of agents · November 2026</text>
+<text x="1860" y="1030" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="18" font-weight="500" fill="#9ca3af" text-anchor="end">1/6</text>
+</svg>
+<aside class="notes"><p>Welcome. Fifteen minutes, relaxed tone. The title plays on «Video Killed the Radio Star»: a new technology seems to kill the old one. The thesis is that nobody dies here; what changes is where the effort goes.</p></aside>
+</section>
+<section class="slide" id="s2">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="The classics: what we already know how to do">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh2" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
+<rect width="1920" height="1080" fill="#ffffff"/>
+<text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">The classics: what we already know how to do</text>
+<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Four profiles that matured between 2009 and 2022: automate, make reliable, provide a platform, decide</text>
+<rect x="60" y="136" width="120" height="6" rx="3" fill="#c2410c"/>
+<rect x="60" y="176" width="352" height="560" rx="14" fill="#ffffff" stroke="#c2410c" stroke-width="2.5"/>
+<rect x="60" y="176" width="352" height="58" rx="14" fill="#fff5e6"/>
+<rect x="60" y="220" width="352" height="14" fill="#fff5e6"/>
+<line x1="60" y1="234" x2="412" y2="234" stroke="#c2410c" stroke-width="1.2"/>
+<circle cx="90" cy="205" r="17" fill="#c2410c"/>
+<text x="90" y="212" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="118" y="214" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#c2410c" text-anchor="start">DevOps Engineer</text>
+<text x="80" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">Automates the path to</text>
+<text x="80" y="295" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">production</text>
+<text x="80" y="357" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">ARTEFACT</text>
+<text x="80" y="384" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">CI/CD pipelines and IaC</text>
+<text x="80" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">MEASURED BY</text>
+<text x="80" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">lead time · deploys per day</text>
+<text x="80" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">HABITAT</text>
+<text x="80" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">between development and ops</text>
+<text x="80" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">MOTTO</text>
+<text x="80" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«You build it, you run it»</text>
+<rect x="434" y="176" width="352" height="560" rx="14" fill="#ffffff" stroke="#c2410c" stroke-width="2.5"/>
+<rect x="434" y="176" width="352" height="58" rx="14" fill="#fff5e6"/>
+<rect x="434" y="220" width="352" height="14" fill="#fff5e6"/>
+<line x1="434" y1="234" x2="786" y2="234" stroke="#c2410c" stroke-width="1.2"/>
+<circle cx="464" cy="205" r="17" fill="#c2410c"/>
+<text x="464" y="212" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="492" y="214" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#c2410c" text-anchor="start">SRE</text>
+<text x="454" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">Reliability treated as</text>
+<text x="454" y="295" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">engineering</text>
+<text x="454" y="357" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">ARTEFACT</text>
+<text x="454" y="384" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">SLOs, runbooks, postmortems</text>
+<text x="454" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">MEASURED BY</text>
+<text x="454" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">error budget · MTTR</text>
+<text x="454" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">HABITAT</text>
+<text x="454" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">production, on call</text>
+<text x="454" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">MOTTO</text>
+<text x="454" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«Hope is not a strategy»</text>
+<rect x="808" y="176" width="352" height="560" rx="14" fill="#ffffff" stroke="#c2410c" stroke-width="2.5"/>
+<rect x="808" y="176" width="352" height="58" rx="14" fill="#fff5e6"/>
+<rect x="808" y="220" width="352" height="14" fill="#fff5e6"/>
+<line x1="808" y1="234" x2="1160" y2="234" stroke="#c2410c" stroke-width="1.2"/>
+<circle cx="838" cy="205" r="17" fill="#c2410c"/>
+<text x="838" y="212" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="866" y="214" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#c2410c" text-anchor="start">Platform Engineer</text>
+<text x="828" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">The internal platform as a</text>
+<text x="828" y="295" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">product</text>
+<text x="828" y="357" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">ARTEFACT</text>
+<text x="828" y="384" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">golden paths, portal, modules</text>
+<text x="828" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">MEASURED BY</text>
+<text x="828" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">adoption · cognitive load</text>
+<text x="828" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">HABITAT</text>
+<text x="828" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">the platform team</text>
+<text x="828" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">MOTTO</text>
+<text x="828" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«Self-service with guardrails»</text>
+<rect x="1182" y="176" width="352" height="560" rx="14" fill="#ffffff" stroke="#c2410c" stroke-width="2.5"/>
+<rect x="1182" y="176" width="352" height="58" rx="14" fill="#fff5e6"/>
+<rect x="1182" y="220" width="352" height="14" fill="#fff5e6"/>
+<line x1="1182" y1="234" x2="1534" y2="234" stroke="#c2410c" stroke-width="1.2"/>
+<circle cx="1212" cy="205" r="17" fill="#c2410c"/>
+<text x="1212" y="212" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="1240" y="214" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#c2410c" text-anchor="start">Cloud Architect</text>
+<text x="1202" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">Decides before anything is</text>
+<text x="1202" y="295" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">built</text>
+<text x="1202" y="357" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">ARTEFACT</text>
+<text x="1202" y="384" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">ADRs, diagrams, landing zone</text>
+<text x="1202" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">MEASURED BY</text>
+<text x="1202" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">cost · risk · compliance</text>
+<text x="1202" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">HABITAT</text>
+<text x="1202" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">boards and whiteboards</text>
+<text x="1202" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">MOTTO</text>
+<text x="1202" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«It depends»</text>
+<rect x="1556" y="176" width="304" height="560" rx="20" fill="#fff5e6" stroke="#fff5e6" stroke-width="0"/>
+<g transform="translate(1708,398) scale(0.78,0.78)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-55" y="244" width="36" height="60" rx="10" fill="#fff5e6"/>
+<rect x="19" y="244" width="36" height="60" rx="10" fill="#fff5e6"/>
+<rect x="-68" y="296" width="58" height="20" rx="10" fill="#c2410c"/>
+<rect x="10" y="296" width="58" height="20" rx="10" fill="#c2410c"/>
+<rect x="-112" y="126" width="28" height="98" rx="14" fill="#fff5e6"/>
+<circle cx="-98" cy="232" r="15" fill="#fff5e6"/>
+<rect x="84" y="126" width="28" height="98" rx="14" fill="#fff5e6"/>
+<circle cx="98" cy="232" r="15" fill="#fff5e6"/>
+<rect x="-82" y="114" width="164" height="136" rx="20" fill="#fff5e6"/>
+<rect x="-48" y="138" width="96" height="54" rx="9" fill="#ffffff"/>
+<circle cx="-26" cy="165" r="8" fill="#ef4444"/>
+<circle cx="0" cy="165" r="8" fill="#facc15"/>
+<circle cx="26" cy="165" r="8" fill="#22c55e"/>
+<rect x="-60" y="206" width="120" height="12" rx="6" fill="#c2410c"/>
+<rect x="26" y="200" width="34" height="24" rx="4" fill="#374151"/>
+<rect x="31" y="205" width="24" height="8" rx="2" fill="#a3e635"/>
+<rect x="-16" y="98" width="32" height="18" rx="4" fill="#d1d5db"/>
+<line x1="0" y1="0" x2="0" y2="-36"/>
+<circle cx="0" cy="-42" r="10" fill="#ef4444"/>
+<rect x="-74" y="0" width="148" height="100" rx="14" fill="#fff5e6"/>
+<rect x="-86" y="34" width="14" height="30" rx="4" fill="#d1d5db"/>
+<rect x="72" y="34" width="14" height="30" rx="4" fill="#d1d5db"/>
+<circle cx="-30" cy="45" r="14" fill="#ffffff"/>
+<circle cx="30" cy="45" r="14" fill="#ffffff"/>
+<circle cx="-27" cy="47" r="6" fill="#1f2937"/>
+<circle cx="33" cy="47" r="6" fill="#1f2937"/>
+<rect x="-26" y="74" width="52" height="12" rx="4" fill="#ffffff"/>
+<line x1="-13" y1="74" x2="-13" y2="86" stroke-width="2"/><line x1="0" y1="74" x2="0" y2="86" stroke-width="2"/><line x1="13" y1="74" x2="13" y2="86" stroke-width="2"/>
+<path d="M98,232 L150,180" fill="none" stroke-width="10"/>
+<path d="M140,168 a16,16 0 1 0 22,22 l-10,-2 l-4,-8 l-2,-10 z" fill="#9ca3af" stroke-width="3"/>
+</g>
+<path d="M1682,309 L1700,376 L1718,309 Z" fill="#ffffff" stroke="#0e7490" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="1578" y="198" width="260" height="113" rx="18" fill="#ffffff" stroke="#0e7490" stroke-width="2.5"/>
+<rect x="1685" y="307" width="30" height="6" fill="#ffffff"/>
+<text x="1708.0" y="236.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">I automated</text>
+<text x="1708.0" y="265.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">before it</text>
+<text x="1708.0" y="294.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">was cool</text>
+<text x="60" y="808" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">How they arrived</text>
+<line x1="60" y1="870" x2="1860" y2="870" stroke="#c2410c" stroke-width="3" opacity="0.35"/>
+<circle cx="90.0" cy="870" r="11" fill="#ffffff" stroke="#c2410c" stroke-width="4"/>
+<rect x="110.0" y="852" width="73.6" height="36" fill="#ffffff"/>
+<text x="118.0" y="879" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="24" font-weight="800" fill="#c2410c" text-anchor="start">2009</text>
+<text x="90.0" y="930" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">DevOpsDays in Ghent</text>
+<circle cx="540.0" cy="870" r="11" fill="#ffffff" stroke="#c2410c" stroke-width="4"/>
+<rect x="560.0" y="852" width="73.6" height="36" fill="#ffffff"/>
+<text x="568.0" y="879" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="24" font-weight="800" fill="#c2410c" text-anchor="start">2016</text>
+<text x="540.0" y="930" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Google's SRE book</text>
+<circle cx="990.0" cy="870" r="11" fill="#ffffff" stroke="#c2410c" stroke-width="4"/>
+<rect x="1010.0" y="852" width="73.6" height="36" fill="#ffffff"/>
+<text x="1018.0" y="879" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="24" font-weight="800" fill="#c2410c" text-anchor="start">2019</text>
+<text x="990.0" y="930" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Team Topologies</text>
+<circle cx="1440.0" cy="870" r="11" fill="#ffffff" stroke="#c2410c" stroke-width="4"/>
+<rect x="1460.0" y="852" width="73.6" height="36" fill="#ffffff"/>
+<text x="1468.0" y="879" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="24" font-weight="800" fill="#c2410c" text-anchor="start">2022</text>
+<text x="1440.0" y="930" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">platform engineering takes off</text>
+<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">The FDE killed the DevOps Star · 2/6</text>
+</svg>
+<aside class="notes"><p>The four profiles almost everyone in the room knows. For each one, a single idea: what artefact it produces and how it is measured. Ask the room how many recognise themselves in each card.</p></aside>
+</section>
+<section class="slide" id="s3">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="The new ones: what the market asks for now">
+<defs><marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh3" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
+<rect width="1920" height="1080" fill="#ffffff"/>
+<text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">The new ones: what the market asks for now</text>
+<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">They arrive with LLMs and coding agents: the work moves towards the customer and towards the spec</text>
+<rect x="60" y="136" width="120" height="6" rx="3" fill="#2563eb"/>
+<rect x="60" y="176" width="352" height="560" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="60" y="176" width="352" height="58" rx="14" fill="#eaf1ff"/>
+<rect x="60" y="220" width="352" height="14" fill="#eaf1ff"/>
+<line x1="60" y1="234" x2="412" y2="234" stroke="#2563eb" stroke-width="1.2"/>
+<circle cx="90" cy="205" r="17" fill="#2563eb"/>
+<text x="90" y="212" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="118" y="214" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#2563eb" text-anchor="start">FDE</text>
+<text x="80" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">Forward Deployed Engineer:</text>
+<text x="80" y="295" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">an engineer embedded at the</text>
+<text x="80" y="322" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">customer</text>
+<text x="80" y="357" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">ARTEFACT</text>
+<text x="80" y="384" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">prototype → production, on site</text>
+<text x="80" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">MEASURED BY</text>
+<text x="80" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">live use cases · value</text>
+<text x="80" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">HABITAT</text>
+<text x="80" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">the customer's office</text>
+<text x="80" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">MOTTO</text>
+<text x="80" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«Fewer slides, more deploys»</text>
+<rect x="434" y="176" width="352" height="560" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="434" y="176" width="352" height="58" rx="14" fill="#eaf1ff"/>
+<rect x="434" y="220" width="352" height="14" fill="#eaf1ff"/>
+<line x1="434" y1="234" x2="786" y2="234" stroke="#2563eb" stroke-width="1.2"/>
+<circle cx="464" cy="205" r="17" fill="#2563eb"/>
+<text x="464" y="212" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="492" y="214" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#2563eb" text-anchor="start">SDD Engineer</text>
+<text x="454" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">Spec-Driven Development:</text>
+<text x="454" y="295" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">the spec is the source code</text>
+<text x="454" y="357" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">ARTEFACT</text>
+<text x="454" y="384" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">specs, criteria, plans</text>
+<text x="454" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">MEASURED BY</text>
+<text x="454" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">tasks with no rework</text>
+<text x="454" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">HABITAT</text>
+<text x="454" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">the repo and its agents</text>
+<text x="454" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">MOTTO</text>
+<text x="454" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«No spec, no feature»</text>
+<rect x="808" y="176" width="352" height="560" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="808" y="176" width="352" height="58" rx="14" fill="#eaf1ff"/>
+<rect x="808" y="220" width="352" height="14" fill="#eaf1ff"/>
+<line x1="808" y1="234" x2="1160" y2="234" stroke="#2563eb" stroke-width="1.2"/>
+<circle cx="838" cy="205" r="17" fill="#2563eb"/>
+<text x="838" y="212" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="866" y="214" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#2563eb" text-anchor="start">AI Platform Engineer</text>
+<text x="828" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">A platform for models and</text>
+<text x="828" y="295" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">agents</text>
+<text x="828" y="357" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">ARTEFACT</text>
+<text x="828" y="384" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">model gateway, MCP, sandbox</text>
+<text x="828" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">MEASURED BY</text>
+<text x="828" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">cost per token · isolation</text>
+<text x="828" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">HABITAT</text>
+<text x="828" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">the platform team, again</text>
+<text x="828" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">MOTTO</text>
+<text x="828" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«An agent is just a tenant»</text>
+<rect x="1182" y="176" width="352" height="560" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="1182" y="176" width="352" height="58" rx="14" fill="#eaf1ff"/>
+<rect x="1182" y="220" width="352" height="14" fill="#eaf1ff"/>
+<line x1="1182" y1="234" x2="1534" y2="234" stroke="#2563eb" stroke-width="1.2"/>
+<circle cx="1212" cy="205" r="17" fill="#2563eb"/>
+<text x="1212" y="212" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="1240" y="214" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#2563eb" text-anchor="start">Eval Engineer</text>
+<text x="1202" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">Measures whether the agent</text>
+<text x="1202" y="295" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">is right, before and after</text>
+<text x="1202" y="357" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">ARTEFACT</text>
+<text x="1202" y="384" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">evals, datasets, context</text>
+<text x="1202" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">MEASURED BY</text>
+<text x="1202" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">pass rate · regressions</text>
+<text x="1202" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">HABITAT</text>
+<text x="1202" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">between product and data</text>
+<text x="1202" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">MOTTO</text>
+<text x="1202" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«No eval, no release»</text>
+<rect x="1556" y="176" width="304" height="560" rx="20" fill="#eaf1ff" stroke="#eaf1ff" stroke-width="0"/>
+<g transform="translate(1708,398) scale(0.78,0.78)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-55" y="244" width="36" height="60" rx="10" fill="#eaf1ff"/>
+<rect x="19" y="244" width="36" height="60" rx="10" fill="#eaf1ff"/>
+<rect x="-68" y="296" width="58" height="20" rx="10" fill="#2563eb"/>
+<rect x="10" y="296" width="58" height="20" rx="10" fill="#2563eb"/>
+<rect x="-112" y="126" width="28" height="98" rx="14" fill="#eaf1ff"/>
+<circle cx="-98" cy="232" r="15" fill="#eaf1ff"/>
+<rect x="84" y="126" width="28" height="98" rx="14" fill="#eaf1ff"/>
+<circle cx="98" cy="232" r="15" fill="#eaf1ff"/>
+<rect x="-82" y="114" width="164" height="136" rx="20" fill="#eaf1ff"/>
+<rect x="-48" y="138" width="96" height="54" rx="9" fill="#ffffff"/>
+<path d="M-34,165 L-18,165 L-10,150 L2,180 L12,158 L18,165 L34,165" fill="none" stroke-width="3"/>
+<rect x="-60" y="206" width="120" height="12" rx="6" fill="#2563eb"/>
+<rect x="-16" y="98" width="32" height="18" rx="4" fill="#d1d5db"/>
+<rect x="-74" y="0" width="148" height="100" rx="48" fill="#eaf1ff"/>
+<rect x="-54" y="28" width="108" height="34" rx="17" fill="#1f2937"/>
+<ellipse cx="-24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
+<ellipse cx="24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
+<path d="M-22,76 Q0,92 22,76" fill="none" stroke-width="4"/>
+<path d="M-80,40 Q-80,-40 0,-40 Q80,-40 80,40" fill="none" stroke-width="6"/>
+<rect x="-92" y="26" width="20" height="40" rx="8" fill="#2563eb"/>
+<rect x="72" y="26" width="20" height="40" rx="8" fill="#2563eb"/>
+<path d="M-82,62 Q-80,92 -40,92" fill="none" stroke-width="3"/>
+<circle cx="-36" cy="92" r="6" fill="#1f2937"/>
+<rect x="96" y="168" width="70" height="92" rx="8" fill="#ffffff"/>
+<rect x="116" y="160" width="30" height="14" rx="4" fill="#9ca3af"/>
+<line x1="108" y1="192" x2="154" y2="192" stroke-width="2.5" stroke="#2563eb"/>
+<line x1="108" y1="208" x2="140" y2="208" stroke-width="2.5" stroke="#2563eb"/>
+<line x1="108" y1="224" x2="154" y2="224" stroke-width="2.5" stroke="#2563eb"/>
+<line x1="108" y1="240" x2="140" y2="240" stroke-width="2.5" stroke="#2563eb"/>
+</g>
+<path d="M1682,309 L1700,376 L1718,309 Z" fill="#ffffff" stroke="#0e7490" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="1578" y="198" width="260" height="113" rx="18" fill="#ffffff" stroke="#0e7490" stroke-width="2.5"/>
+<rect x="1685" y="307" width="30" height="6" fill="#ffffff"/>
+<text x="1708.0" y="236.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">I write the spec;</text>
+<text x="1708.0" y="265.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">my colleague</text>
+<text x="1708.0" y="294.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">writes the code</text>
+<text x="60" y="808" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">How they arrived</text>
+<line x1="60" y1="870" x2="1860" y2="870" stroke="#2563eb" stroke-width="3" opacity="0.35"/>
+<circle cx="90.0" cy="870" r="11" fill="#ffffff" stroke="#2563eb" stroke-width="4"/>
+<rect x="110.0" y="852" width="88.0" height="36" fill="#ffffff"/>
+<text x="118.0" y="879" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="24" font-weight="800" fill="#2563eb" text-anchor="start">2010s</text>
+<text x="90.0" y="930" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Palantir coins the FDE</text>
+<circle cx="540.0" cy="870" r="11" fill="#ffffff" stroke="#2563eb" stroke-width="4"/>
+<rect x="560.0" y="852" width="73.6" height="36" fill="#ffffff"/>
+<text x="568.0" y="879" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="24" font-weight="800" fill="#2563eb" text-anchor="start">2022</text>
+<text x="540.0" y="930" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">ChatGPT reaches the office</text>
+<circle cx="990.0" cy="870" r="11" fill="#ffffff" stroke="#2563eb" stroke-width="4"/>
+<rect x="1010.0" y="852" width="73.6" height="36" fill="#ffffff"/>
+<text x="1018.0" y="879" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="24" font-weight="800" fill="#2563eb" text-anchor="start">2024</text>
+<text x="990.0" y="930" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">MCP: agents with tools</text>
+<circle cx="1440.0" cy="870" r="11" fill="#ffffff" stroke="#2563eb" stroke-width="4"/>
+<rect x="1460.0" y="852" width="73.6" height="36" fill="#ffffff"/>
+<text x="1468.0" y="879" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="24" font-weight="800" fill="#2563eb" text-anchor="start">2025</text>
+<text x="1440.0" y="930" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Spec Kit, Kiro, FDEs at AI labs</text>
+<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">The FDE killed the DevOps Star · 3/6</text>
+</svg>
+<aside class="notes"><p>The new profiles. FDE: an engineer who lives with the customer and takes the prototype to production. The term comes from Palantir; AI labs made it popular in 2025. SDD: the specification is the main artefact and coding agents implement it. Remember: the names change fast, the artefact is what matters.</p></aside>
+</section>
+<section class="slide" id="s4">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Head to head">
+<defs><marker id="ah4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh4" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
+<rect width="1920" height="1080" fill="#ffffff"/>
+<text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">Head to head</text>
+<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">The same craft with a different centre of gravity: from in-house to the customer</text>
+<rect x="60" y="136" width="120" height="6" rx="3" fill="#7e22ce"/>
+<rect x="60" y="176" width="242" height="52" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<text x="78" y="210" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="800" fill="#6b7280" text-anchor="start">Axis</text>
+<rect x="310" y="176" width="387" height="52" rx="10" fill="#fff5e6" stroke="#c2410c" stroke-width="2"/>
+<text x="328" y="210" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="800" fill="#c2410c" text-anchor="start">Classic</text>
+<rect x="705" y="176" width="387" height="52" rx="10" fill="#eaf1ff" stroke="#2563eb" stroke-width="2"/>
+<text x="723" y="210" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="800" fill="#2563eb" text-anchor="start">New</text>
+<rect x="60" y="240" width="1032" height="76" rx="8" fill="#f9fafb" stroke="#f9fafb" stroke-width="0"/>
+<text x="78" y="286" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Where they work</text>
+<text x="328" y="286" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">the team and the cluster</text>
+<text x="723" y="286" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">the customer and the agent</text>
+<text x="78" y="368" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Artefact</text>
+<text x="328" y="368" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">pipeline, module, ADR</text>
+<text x="723" y="368" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">spec, eval, integration</text>
+<rect x="60" y="404" width="1032" height="76" rx="8" fill="#f9fafb" stroke="#f9fafb" stroke-width="0"/>
+<text x="78" y="450" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Their customer</text>
+<text x="328" y="450" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">internal developers</text>
+<text x="723" y="450" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">business and end user</text>
+<text x="78" y="532" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Measured by</text>
+<text x="328" y="532" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">DORA, SLOs, cost</text>
+<text x="723" y="532" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">value, pass rate, rework</text>
+<rect x="60" y="568" width="1032" height="76" rx="8" fill="#f9fafb" stroke="#f9fafb" stroke-width="0"/>
+<text x="78" y="614" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Typical risk</text>
+<text x="328" y="614" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">platform bureaucracy</text>
+<text x="723" y="614" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">the demo that never ships</text>
+<text x="78" y="696" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Who writes code</text>
+<text x="328" y="696" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">people</text>
+<text x="723" y="696" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">people and agents</text>
+<rect x="1130" y="176" width="730" height="562" rx="16" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="1158" y="220" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="700" fill="#1f2937" text-anchor="start">Weight of each skill (1 to 5)</text>
+<rect x="1158" y="240" width="18" height="18" rx="4" fill="#c2410c" stroke="#c2410c" stroke-width="0"/>
+<text x="1186" y="255" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="500" fill="#4b5563" text-anchor="start">Classic</text>
+<rect x="1293.52" y="240" width="18" height="18" rx="4" fill="#2563eb" stroke="#2563eb" stroke-width="0"/>
+<text x="1321.52" y="255" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="500" fill="#4b5563" text-anchor="start">New</text>
+<line x1="1360.0" y1="284" x2="1360.0" y2="680" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1360.0" y="704" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="middle">0</text>
+<line x1="1448.0" y1="284" x2="1448.0" y2="680" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1448.0" y="704" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="middle">1</text>
+<line x1="1536.0" y1="284" x2="1536.0" y2="680" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1536.0" y="704" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="middle">2</text>
+<line x1="1624.0" y1="284" x2="1624.0" y2="680" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1624.0" y="704" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="middle">3</text>
+<line x1="1712.0" y1="284" x2="1712.0" y2="680" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1712.0" y="704" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="middle">4</text>
+<line x1="1800.0" y1="284" x2="1800.0" y2="680" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1800.0" y="704" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="middle">5</text>
+<text x="1344" y="326.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#1f2937" text-anchor="end">Code</text>
+<rect x="1360" y="296.0" width="352.0" height="20" rx="4" fill="#c2410c"><title>Code · Classic: 4</title></rect>
+<text x="1720.0" y="312.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">4</text>
+<rect x="1360" y="318.0" width="264.0" height="20" rx="4" fill="#2563eb"><title>Code · New: 3</title></rect>
+<text x="1632.0" y="334.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">3</text>
+<text x="1344" y="392.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#1f2937" text-anchor="end">Infrastructure</text>
+<rect x="1360" y="362.0" width="440.0" height="20" rx="4" fill="#c2410c"><title>Infrastructure · Classic: 5</title></rect>
+<text x="1808.0" y="378.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">5</text>
+<rect x="1360" y="384.0" width="264.0" height="20" rx="4" fill="#2563eb"><title>Infrastructure · New: 3</title></rect>
+<text x="1632.0" y="400.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">3</text>
+<text x="1344" y="458.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#1f2937" text-anchor="end">Operations</text>
+<rect x="1360" y="428.0" width="440.0" height="20" rx="4" fill="#c2410c"><title>Operations · Classic: 5</title></rect>
+<text x="1808.0" y="444.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">5</text>
+<rect x="1360" y="450.0" width="264.0" height="20" rx="4" fill="#2563eb"><title>Operations · New: 3</title></rect>
+<text x="1632.0" y="466.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">3</text>
+<text x="1344" y="524.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#1f2937" text-anchor="end">Customer contact</text>
+<rect x="1360" y="494.0" width="176.0" height="20" rx="4" fill="#c2410c"><title>Customer contact · Classic: 2</title></rect>
+<text x="1544.0" y="510.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">2</text>
+<rect x="1360" y="516.0" width="440.0" height="20" rx="4" fill="#2563eb"><title>Customer contact · New: 5</title></rect>
+<text x="1808.0" y="532.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">5</text>
+<text x="1344" y="590.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#1f2937" text-anchor="end">Specification</text>
+<rect x="1360" y="560.0" width="264.0" height="20" rx="4" fill="#c2410c"><title>Specification · Classic: 3</title></rect>
+<text x="1632.0" y="576.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">3</text>
+<rect x="1360" y="582.0" width="440.0" height="20" rx="4" fill="#2563eb"><title>Specification · New: 5</title></rect>
+<text x="1808.0" y="598.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">5</text>
+<text x="1344" y="656.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#1f2937" text-anchor="end">LLMs and agents</text>
+<rect x="1360" y="626.0" width="88.0" height="20" rx="4" fill="#c2410c"><title>LLMs and agents · Classic: 1</title></rect>
+<text x="1456.0" y="642.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">1</text>
+<rect x="1360" y="648.0" width="440.0" height="20" rx="4" fill="#2563eb"><title>LLMs and agents · New: 5</title></rect>
+<text x="1808.0" y="664.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">5</text>
+<text x="1836" y="726" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="end" font-style="italic">The speaker's opinion, not a survey</text>
+<rect x="60" y="780" width="1800" height="180" rx="20" fill="#f4ecff" stroke="#7e22ce" stroke-width="2"/>
+<g transform="translate(200,800) scale(0.44,0.44)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-55" y="244" width="36" height="60" rx="10" fill="#f4ecff"/>
+<rect x="19" y="244" width="36" height="60" rx="10" fill="#f4ecff"/>
+<rect x="-68" y="296" width="58" height="20" rx="10" fill="#7e22ce"/>
+<rect x="10" y="296" width="58" height="20" rx="10" fill="#7e22ce"/>
+<rect x="-112" y="126" width="28" height="98" rx="14" fill="#f4ecff"/>
+<circle cx="-98" cy="232" r="15" fill="#f4ecff"/>
+<rect x="84" y="126" width="28" height="98" rx="14" fill="#f4ecff"/>
+<circle cx="98" cy="232" r="15" fill="#f4ecff"/>
+<rect x="-82" y="114" width="164" height="136" rx="20" fill="#f4ecff"/>
+<rect x="-48" y="138" width="96" height="54" rx="9" fill="#ffffff"/>
+<path d="M-34,165 L-18,165 L-10,150 L2,180 L12,158 L18,165 L34,165" fill="none" stroke-width="3"/>
+<rect x="-60" y="206" width="120" height="12" rx="6" fill="#7e22ce"/>
+<rect x="-16" y="98" width="32" height="18" rx="4" fill="#d1d5db"/>
+<line x1="-30" y1="4" x2="-44" y2="-22"/>
+<circle cx="-46" cy="-26" r="7" fill="#0e7490"/>
+<rect x="-74" y="0" width="148" height="100" rx="48" fill="#f4ecff"/>
+<rect x="-54" y="28" width="108" height="34" rx="17" fill="#1f2937"/>
+<ellipse cx="-24" cy="45" rx="11" ry="4" fill="#67e8f9" stroke="none"/>
+<ellipse cx="24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
+<path d="M-22,76 Q0,92 22,76" fill="none" stroke-width="4"/>
+</g>
+<text x="340" y="856" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="30" font-weight="700" fill="#1f2937" text-anchor="start">The question is not «which profile survives?»</text>
+<text x="340" y="904" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="30" font-weight="700" fill="#7e22ce" text-anchor="start">but «where do I put my next hour of learning?»</text>
+<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">The FDE killed the DevOps Star · 4/6</text>
+</svg>
+<aside class="notes"><p>The table says the same as the two previous slides, axis by axis. The bars are an opinion, not survey data: say so out loud. The message is the last band: choosing where to invest the next hour of learning.</p></aside>
+</section>
+<section class="slide" id="s5">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Who killed whom?">
+<defs><marker id="ah5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh5" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
+<rect width="1920" height="1080" fill="#ffffff"/>
+<text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">Who killed whom?</text>
+<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Spoiler: nobody. Each new profile inherits from a classic one and changes the artefact</text>
+<rect x="60" y="136" width="120" height="6" rx="3" fill="#15803d"/>
+<text x="60" y="196" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1">From</text>
+<text x="730" y="196" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#4b5563" text-anchor="middle" letter-spacing="0.5">What it inherits → what it becomes</text>
+<text x="1010" y="196" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1">To</text>
+<rect x="60" y="216" width="380" height="118" rx="14" fill="#fff5e6" stroke="#c2410c" stroke-width="2.5"/>
+<circle cx="96" cy="275.0" r="18" fill="#c2410c"/>
+<text x="96" y="282.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="128" y="284.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#c2410c" text-anchor="start">DevOps Engineer</text>
+<rect x="1010" y="216" width="420" height="118" rx="14" fill="#eaf1ff" stroke="#2563eb" stroke-width="2.5"/>
+<circle cx="1046" cy="275.0" r="18" fill="#2563eb"/>
+<text x="1046" y="282.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="1078" y="284.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">FDE</text>
+<rect x="470" y="238" width="520" height="74" rx="37" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="494" y="283.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#c2410c" text-anchor="start" font-style="italic">«you run it»…</text>
+<text x="966" y="283.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">…on the customer's site</text>
+<line x1="440" y1="275.0" x2="466" y2="275.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
+<line x1="990" y1="275.0" x2="1006" y2="275.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
+<rect x="60" y="356" width="380" height="118" rx="14" fill="#fff5e6" stroke="#c2410c" stroke-width="2.5"/>
+<circle cx="96" cy="415.0" r="18" fill="#c2410c"/>
+<text x="96" y="422.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="128" y="424.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#c2410c" text-anchor="start">Cloud Architect</text>
+<rect x="1010" y="356" width="420" height="118" rx="14" fill="#eaf1ff" stroke="#2563eb" stroke-width="2.5"/>
+<circle cx="1046" cy="415.0" r="18" fill="#2563eb"/>
+<text x="1046" y="422.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="1078" y="424.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">SDD Engineer</text>
+<rect x="470" y="378" width="520" height="74" rx="37" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="494" y="423.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#c2410c" text-anchor="start">ADR</text>
+<text x="966" y="423.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">executable spec</text>
+<line x1="440" y1="415.0" x2="466" y2="415.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
+<line x1="990" y1="415.0" x2="1006" y2="415.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
+<rect x="60" y="496" width="380" height="118" rx="14" fill="#fff5e6" stroke="#c2410c" stroke-width="2.5"/>
+<circle cx="96" cy="555.0" r="18" fill="#c2410c"/>
+<text x="96" y="562.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="128" y="564.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#c2410c" text-anchor="start">Platform Engineer</text>
+<rect x="1010" y="496" width="420" height="118" rx="14" fill="#eaf1ff" stroke="#2563eb" stroke-width="2.5"/>
+<circle cx="1046" cy="555.0" r="18" fill="#2563eb"/>
+<text x="1046" y="562.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1078" y="564.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">AI Platform Engineer</text>
+<rect x="470" y="518" width="520" height="74" rx="37" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="494" y="563.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#c2410c" text-anchor="start">golden path</text>
+<text x="966" y="563.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">agent with guardrails</text>
+<line x1="440" y1="555.0" x2="466" y2="555.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
+<line x1="990" y1="555.0" x2="1006" y2="555.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
+<rect x="60" y="636" width="380" height="118" rx="14" fill="#fff5e6" stroke="#c2410c" stroke-width="2.5"/>
+<circle cx="96" cy="695.0" r="18" fill="#c2410c"/>
+<text x="96" y="702.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="128" y="704.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#c2410c" text-anchor="start">SRE</text>
+<rect x="1010" y="636" width="420" height="118" rx="14" fill="#eaf1ff" stroke="#2563eb" stroke-width="2.5"/>
+<circle cx="1046" cy="695.0" r="18" fill="#2563eb"/>
+<text x="1046" y="702.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="1078" y="704.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">Eval Engineer</text>
+<rect x="470" y="658" width="520" height="74" rx="37" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="494" y="703.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#c2410c" text-anchor="start">SLO · postmortem</text>
+<text x="966" y="703.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">regression eval</text>
+<line x1="440" y1="695.0" x2="466" y2="695.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
+<line x1="990" y1="695.0" x2="1006" y2="695.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
+<rect x="1460" y="216" width="400" height="538" rx="20" fill="#e9f7ee" stroke="#e9f7ee" stroke-width="0"/>
+<g transform="translate(1570,466) scale(0.7,0.7)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-55" y="244" width="36" height="60" rx="10" fill="#fff5e6"/>
+<rect x="19" y="244" width="36" height="60" rx="10" fill="#fff5e6"/>
+<rect x="-68" y="296" width="58" height="20" rx="10" fill="#c2410c"/>
+<rect x="10" y="296" width="58" height="20" rx="10" fill="#c2410c"/>
+<rect x="-112" y="126" width="28" height="98" rx="14" fill="#fff5e6"/>
+<circle cx="-98" cy="232" r="15" fill="#fff5e6"/>
+<rect x="84" y="126" width="28" height="98" rx="14" fill="#fff5e6"/>
+<circle cx="98" cy="232" r="15" fill="#fff5e6"/>
+<rect x="-82" y="114" width="164" height="136" rx="20" fill="#fff5e6"/>
+<rect x="-48" y="138" width="96" height="54" rx="9" fill="#ffffff"/>
+<circle cx="-26" cy="165" r="8" fill="#ef4444"/>
+<circle cx="0" cy="165" r="8" fill="#facc15"/>
+<circle cx="26" cy="165" r="8" fill="#22c55e"/>
+<rect x="-60" y="206" width="120" height="12" rx="6" fill="#c2410c"/>
+<path d="M-52.0,214.0 L-48.3,222.9 L-38.7,223.7 L-46.0,229.9 L-43.8,239.3 L-52.0,234.3 L-60.2,239.3 L-58.0,229.9 L-65.3,223.7 L-55.7,222.9 Z" fill="#facc15" stroke-width="2.5"/>
+<rect x="-16" y="98" width="32" height="18" rx="4" fill="#d1d5db"/>
+<line x1="0" y1="0" x2="0" y2="-36"/>
+<circle cx="0" cy="-42" r="10" fill="#ef4444"/>
+<rect x="-74" y="0" width="148" height="100" rx="14" fill="#fff5e6"/>
+<rect x="-86" y="34" width="14" height="30" rx="4" fill="#d1d5db"/>
+<rect x="72" y="34" width="14" height="30" rx="4" fill="#d1d5db"/>
+<circle cx="-30" cy="45" r="14" fill="#ffffff"/>
+<circle cx="30" cy="45" r="14" fill="#ffffff"/>
+<circle cx="-27" cy="47" r="6" fill="#1f2937"/>
+<circle cx="33" cy="47" r="6" fill="#1f2937"/>
+<rect x="-26" y="74" width="52" height="12" rx="4" fill="#ffffff"/>
+<line x1="-13" y1="74" x2="-13" y2="86" stroke-width="2"/><line x1="0" y1="74" x2="0" y2="86" stroke-width="2"/><line x1="13" y1="74" x2="13" y2="86" stroke-width="2"/>
+<circle cx="150" cy="214" r="16" fill="#facc15"/>
+<circle cx="150" cy="214" r="6" fill="#ffffff"/>
+<path d="M112,232 L138,222" fill="none" stroke-width="7"/>
+</g>
+<g transform="translate(1765,476) scale(-0.66,0.66)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-55" y="244" width="36" height="60" rx="10" fill="#eaf1ff"/>
+<rect x="19" y="244" width="36" height="60" rx="10" fill="#eaf1ff"/>
+<rect x="-68" y="296" width="58" height="20" rx="10" fill="#2563eb"/>
+<rect x="10" y="296" width="58" height="20" rx="10" fill="#2563eb"/>
+<rect x="-112" y="126" width="28" height="98" rx="14" fill="#eaf1ff"/>
+<circle cx="-98" cy="232" r="15" fill="#eaf1ff"/>
+<rect x="84" y="126" width="28" height="98" rx="14" fill="#eaf1ff"/>
+<circle cx="98" cy="232" r="15" fill="#eaf1ff"/>
+<rect x="-82" y="114" width="164" height="136" rx="20" fill="#eaf1ff"/>
+<rect x="-48" y="138" width="96" height="54" rx="9" fill="#ffffff"/>
+<path d="M-34,165 L-18,165 L-10,150 L2,180 L12,158 L18,165 L34,165" fill="none" stroke-width="3"/>
+<rect x="-60" y="206" width="120" height="12" rx="6" fill="#2563eb"/>
+<rect x="-16" y="98" width="32" height="18" rx="4" fill="#d1d5db"/>
+<rect x="-74" y="0" width="148" height="100" rx="48" fill="#eaf1ff"/>
+<rect x="-54" y="28" width="108" height="34" rx="17" fill="#1f2937"/>
+<ellipse cx="-24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
+<ellipse cx="24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
+<path d="M-22,76 Q0,92 22,76" fill="none" stroke-width="4"/>
+<path d="M-80,40 Q-80,-40 0,-40 Q80,-40 80,40" fill="none" stroke-width="6"/>
+<rect x="-92" y="26" width="20" height="40" rx="8" fill="#2563eb"/>
+<rect x="72" y="26" width="20" height="40" rx="8" fill="#2563eb"/>
+<path d="M-82,62 Q-80,92 -40,92" fill="none" stroke-width="3"/>
+<circle cx="-36" cy="92" r="6" fill="#1f2937"/>
+</g>
+<path d="M1552,351 L1570,446 L1588,351 Z" fill="#ffffff" stroke="#0e7490" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="1484" y="240" width="300" height="113" rx="18" fill="#ffffff" stroke="#0e7490" stroke-width="2.5"/>
+<rect x="1555" y="349" width="30" height="6" fill="#ffffff"/>
+<text x="1634.0" y="278.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">Here, the keys</text>
+<text x="1634.0" y="307.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">to production.</text>
+<text x="1634.0" y="336.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">Look after them.</text>
+<rect x="60" y="780" width="1800" height="160" rx="20" fill="#ffffff" stroke="#15803d" stroke-width="3"/>
+<path d="M130.0,826.0 L139.0,847.6 L162.3,849.5 L144.6,864.7 L150.0,887.5 L130.0,875.3 L110.0,887.5 L115.4,864.7 L97.7,849.5 L121.0,847.6 Z" fill="#facc15" stroke="#1f2937" stroke-width="3" stroke-linejoin="round"/>
+<text x="190" y="846" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="36" font-weight="800" fill="#15803d" text-anchor="start">Nobody died: they mutated.</text>
+<text x="190" y="896" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="500" fill="#1f2937" text-anchor="start">The DevOps Star is still on call… and now also reviews the agents' PRs.</text>
+<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">The FDE killed the DevOps Star · 5/6</text>
+</svg>
+<aside class="notes"><p>Each new profile inherits something from a classic one. The architect's ADR becomes a spec an agent can execute; the SRE's SLO becomes an eval that blocks a release. It is a mutation, not a murder.</p></aside>
+</section>
+<section class="slide" id="s6">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="What to do on Monday">
+<defs><marker id="ah6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh6" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
+<rect width="1920" height="1080" fill="#ffffff"/>
+<text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">What to do on Monday</text>
+<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Three moves so you do not end up as the radio star</text>
+<rect x="60" y="136" width="120" height="6" rx="3" fill="#7e22ce"/>
+<g filter="url(#sh6)">
+<rect x="60" y="180" width="445" height="470" rx="16" fill="#ffffff" stroke="#7e22ce" stroke-width="2.5"/>
+</g>
+<rect x="60" y="180" width="445" height="120" rx="16" fill="#f4ecff"/><rect x="60" y="280" width="445" height="20" fill="#f4ecff"/>
+<line x1="60" y1="300" x2="505" y2="300" stroke="#7e22ce" stroke-width="1.2"/>
+<circle cx="104" cy="240" r="26" fill="#7e22ce"/>
+<text x="104" y="250" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+<text x="146" y="234" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="27" font-weight="800" fill="#7e22ce" text-anchor="start">Write specs, not just</text>
+<text x="146" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="27" font-weight="800" fill="#7e22ce" text-anchor="start">YAML</text>
+<path d="M90,346 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="126" y="360" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">verifiable acceptance criteria</text>
+<path d="M90,424 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="126" y="438" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">the agent implements, you</text>
+<text x="126" y="468" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">review</text>
+<path d="M90,532 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="126" y="546" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">the spec lives in the repo,</text>
+<text x="126" y="576" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">versioned</text>
+<g filter="url(#sh6)">
+<rect x="530" y="180" width="445" height="470" rx="16" fill="#ffffff" stroke="#7e22ce" stroke-width="2.5"/>
+</g>
+<rect x="530" y="180" width="445" height="120" rx="16" fill="#f4ecff"/><rect x="530" y="280" width="445" height="20" fill="#f4ecff"/>
+<line x1="530" y1="300" x2="975" y2="300" stroke="#7e22ce" stroke-width="1.2"/>
+<circle cx="574" cy="240" r="26" fill="#7e22ce"/>
+<text x="574" y="250" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#ffffff" text-anchor="middle">2</text>
+<text x="616" y="234" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="27" font-weight="800" fill="#7e22ce" text-anchor="start">Go and see the</text>
+<text x="616" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="27" font-weight="800" fill="#7e22ce" text-anchor="start">customer</text>
+<path d="M560,346 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="596" y="360" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">a week with real users</text>
+<path d="M560,424 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="596" y="438" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">measure value, not only DORA</text>
+<path d="M560,502 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="596" y="516" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">take the platform with you</text>
+<g filter="url(#sh6)">
+<rect x="1000" y="180" width="445" height="470" rx="16" fill="#ffffff" stroke="#7e22ce" stroke-width="2.5"/>
+</g>
+<rect x="1000" y="180" width="445" height="120" rx="16" fill="#f4ecff"/><rect x="1000" y="280" width="445" height="20" fill="#f4ecff"/>
+<line x1="1000" y1="300" x2="1445" y2="300" stroke="#7e22ce" stroke-width="1.2"/>
+<circle cx="1044" cy="240" r="26" fill="#7e22ce"/>
+<text x="1044" y="250" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1086" y="234" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="27" font-weight="800" fill="#7e22ce" text-anchor="start">Treat the agent as a</text>
+<text x="1086" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="27" font-weight="800" fill="#7e22ce" text-anchor="start">tenant</text>
+<path d="M1030,346 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1066" y="360" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">its own identity, least</text>
+<text x="1066" y="390" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">privilege</text>
+<path d="M1030,454 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1066" y="468" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">evals in the pipeline, like</text>
+<text x="1066" y="498" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">tests</text>
+<path d="M1030,562 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1066" y="576" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">cost and traces per agent</text>
+<rect x="1495" y="180" width="365" height="580" rx="20" fill="#ecfeff" stroke="#ecfeff" stroke-width="0"/>
+<g transform="translate(1680,400) scale(0.92,0.92)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-55" y="244" width="36" height="60" rx="10" fill="#eaf1ff"/>
+<rect x="19" y="244" width="36" height="60" rx="10" fill="#eaf1ff"/>
+<rect x="-68" y="296" width="58" height="20" rx="10" fill="#2563eb"/>
+<rect x="10" y="296" width="58" height="20" rx="10" fill="#2563eb"/>
+<rect x="-112" y="126" width="28" height="98" rx="14" fill="#eaf1ff"/>
+<circle cx="-98" cy="232" r="15" fill="#eaf1ff"/>
+<g transform="rotate(-140 90 140)">
+<rect x="82" y="126" width="28" height="98" rx="14" fill="#eaf1ff"/>
+<circle cx="96" cy="232" r="15" fill="#eaf1ff"/>
+</g>
+<rect x="-82" y="114" width="164" height="136" rx="20" fill="#eaf1ff"/>
+<rect x="-48" y="138" width="96" height="54" rx="9" fill="#ffffff"/>
+<path d="M-34,165 L-18,165 L-10,150 L2,180 L12,158 L18,165 L34,165" fill="none" stroke-width="3"/>
+<rect x="-60" y="206" width="120" height="12" rx="6" fill="#2563eb"/>
+<rect x="-16" y="98" width="32" height="18" rx="4" fill="#d1d5db"/>
+<line x1="-30" y1="4" x2="-44" y2="-22"/>
+<circle cx="-46" cy="-26" r="7" fill="#0e7490"/>
+<rect x="-74" y="0" width="148" height="100" rx="48" fill="#eaf1ff"/>
+<rect x="-54" y="28" width="108" height="34" rx="17" fill="#1f2937"/>
+<ellipse cx="-24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
+<ellipse cx="24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
+<path d="M-22,76 Q0,92 22,76" fill="none" stroke-width="4"/>
+</g>
+<path d="M1622,294 L1640,390 L1658,294 Z" fill="#ffffff" stroke="#0e7490" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="1530" y="206" width="290" height="90" rx="18" fill="#ffffff" stroke="#0e7490" stroke-width="2.5"/>
+<rect x="1625" y="292" width="30" height="6" fill="#ffffff"/>
+<text x="1675.0" y="247.2" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="600" fill="#1f2937" text-anchor="middle">See you</text>
+<text x="1675.0" y="279.2" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="600" fill="#1f2937" text-anchor="middle">in production</text>
+<text x="60" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="700" fill="#15803d" text-anchor="start">What does not change</text>
+<rect x="336.40000000000003" y="704" width="77.6" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
+<text x="375.20000000000005" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">IaC</text>
+<rect x="428.0" y="704" width="189.60000000000002" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
+<text x="522.8" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">observability</text>
+<rect x="631.6" y="704" width="133.60000000000002" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
+<text x="698.4000000000001" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">security</text>
+<rect x="779.2" y="704" width="167.20000000000002" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
+<text x="862.8000000000001" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">code review</text>
+<rect x="960.4000000000001" y="704" width="122.4" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
+<text x="1021.6000000000001" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">on-call</text>
+<rect x="0" y="900" width="1920" height="180" rx="0" fill="#f9fafb" stroke="#f9fafb" stroke-width="0"/>
+<line x1="0" y1="900" x2="1920" y2="880" stroke="#e5e7eb" stroke-width="2"/>
+<text x="960.0" y="1000" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="40" font-weight="800" fill="#1f2937" text-anchor="middle">As of November 2026 · questions?</text>
+<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">The FDE killed the DevOps Star · 6/6</text>
+</svg>
+<aside class="notes"><p>Three concrete actions for next week, and what does not change: infrastructure as code, observability, security, review and on-call. Questions.</p></aside>
+</section>
+</main>
+<div id="hint">← → · N notes · F fullscreen · P print</div>
+<script>
+(function(){var d=document.documentElement;d.classList.add('js');
+var s=[].slice.call(document.querySelectorAll('.slide'));var i=0;
+function go(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach(function(x,k){x.classList.toggle('active',k===i)});history.replaceState(null,'','#'+(i+1))}
+var h=parseInt(location.hash.slice(1),10);go(isNaN(h)?0:h-1);setTimeout(function(){var t=document.getElementById('hint');if(t)t.style.opacity=0},4000);
+document.addEventListener('keydown',function(ev){var k=ev.key;
+ if(k==='ArrowRight'||k===' '||k==='PageDown'){go(i+1);ev.preventDefault()}
+ else if(k==='ArrowLeft'||k==='PageUp'){go(i-1);ev.preventDefault()}
+ else if(k==='Home'){go(0)}else if(k==='End'){go(s.length-1)}
+ else if(k==='n'||k==='N'){d.classList.toggle('show-notes')}
+ else if(k==='f'||k==='F'){if(!document.fullscreenElement){d.requestFullscreen&&d.requestFullscreen()}else{document.exitFullscreen()}}});
+document.addEventListener('click',function(ev){if(ev.target.closest('.notes'))return;go(ev.clientX>innerWidth/2?i+1:i-1)});
+window.addEventListener('hashchange',function(){var n=parseInt(location.hash.slice(1),10);if(!isNaN(n)&&n-1!==i)go(n-1)});
+})();
+</script>
+</body>
+</html>

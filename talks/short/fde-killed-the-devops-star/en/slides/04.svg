@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Head to head">
+<defs><marker id="ah4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh4" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
+<rect width="1920" height="1080" fill="#ffffff"/>
+<text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">Head to head</text>
+<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">The same craft with a different centre of gravity: from in-house to the customer</text>
+<rect x="60" y="136" width="120" height="6" rx="3" fill="#7e22ce"/>
+<rect x="60" y="176" width="242" height="52" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<text x="78" y="210" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="800" fill="#6b7280" text-anchor="start">Axis</text>
+<rect x="310" y="176" width="387" height="52" rx="10" fill="#fff5e6" stroke="#c2410c" stroke-width="2"/>
+<text x="328" y="210" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="800" fill="#c2410c" text-anchor="start">Classic</text>
+<rect x="705" y="176" width="387" height="52" rx="10" fill="#eaf1ff" stroke="#2563eb" stroke-width="2"/>
+<text x="723" y="210" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="800" fill="#2563eb" text-anchor="start">New</text>
+<rect x="60" y="240" width="1032" height="76" rx="8" fill="#f9fafb" stroke="#f9fafb" stroke-width="0"/>
+<text x="78" y="286" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Where they work</text>
+<text x="328" y="286" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">the team and the cluster</text>
+<text x="723" y="286" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">the customer and the agent</text>
+<text x="78" y="368" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Artefact</text>
+<text x="328" y="368" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">pipeline, module, ADR</text>
+<text x="723" y="368" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">spec, eval, integration</text>
+<rect x="60" y="404" width="1032" height="76" rx="8" fill="#f9fafb" stroke="#f9fafb" stroke-width="0"/>
+<text x="78" y="450" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Their customer</text>
+<text x="328" y="450" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">internal developers</text>
+<text x="723" y="450" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">business and end user</text>
+<text x="78" y="532" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Measured by</text>
+<text x="328" y="532" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">DORA, SLOs, cost</text>
+<text x="723" y="532" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">value, pass rate, rework</text>
+<rect x="60" y="568" width="1032" height="76" rx="8" fill="#f9fafb" stroke="#f9fafb" stroke-width="0"/>
+<text x="78" y="614" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Typical risk</text>
+<text x="328" y="614" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">platform bureaucracy</text>
+<text x="723" y="614" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">the demo that never ships</text>
+<text x="78" y="696" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Who writes code</text>
+<text x="328" y="696" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">people</text>
+<text x="723" y="696" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">people and agents</text>
+<rect x="1130" y="176" width="730" height="562" rx="16" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="1158" y="220" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="700" fill="#1f2937" text-anchor="start">Weight of each skill (1 to 5)</text>
+<rect x="1158" y="240" width="18" height="18" rx="4" fill="#c2410c" stroke="#c2410c" stroke-width="0"/>
+<text x="1186" y="255" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="500" fill="#4b5563" text-anchor="start">Classic</text>
+<rect x="1293.52" y="240" width="18" height="18" rx="4" fill="#2563eb" stroke="#2563eb" stroke-width="0"/>
+<text x="1321.52" y="255" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="500" fill="#4b5563" text-anchor="start">New</text>
+<line x1="1360.0" y1="284" x2="1360.0" y2="680" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1360.0" y="704" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="middle">0</text>
+<line x1="1448.0" y1="284" x2="1448.0" y2="680" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1448.0" y="704" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="middle">1</text>
+<line x1="1536.0" y1="284" x2="1536.0" y2="680" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1536.0" y="704" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="middle">2</text>
+<line x1="1624.0" y1="284" x2="1624.0" y2="680" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1624.0" y="704" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="middle">3</text>
+<line x1="1712.0" y1="284" x2="1712.0" y2="680" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1712.0" y="704" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="middle">4</text>
+<line x1="1800.0" y1="284" x2="1800.0" y2="680" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1800.0" y="704" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="middle">5</text>
+<text x="1344" y="326.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#1f2937" text-anchor="end">Code</text>
+<rect x="1360" y="296.0" width="352.0" height="20" rx="4" fill="#c2410c"><title>Code · Classic: 4</title></rect>
+<text x="1720.0" y="312.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">4</text>
+<rect x="1360" y="318.0" width="264.0" height="20" rx="4" fill="#2563eb"><title>Code · New: 3</title></rect>
+<text x="1632.0" y="334.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">3</text>
+<text x="1344" y="392.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#1f2937" text-anchor="end">Infrastructure</text>
+<rect x="1360" y="362.0" width="440.0" height="20" rx="4" fill="#c2410c"><title>Infrastructure · Classic: 5</title></rect>
+<text x="1808.0" y="378.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">5</text>
+<rect x="1360" y="384.0" width="264.0" height="20" rx="4" fill="#2563eb"><title>Infrastructure · New: 3</title></rect>
+<text x="1632.0" y="400.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">3</text>
+<text x="1344" y="458.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#1f2937" text-anchor="end">Operations</text>
+<rect x="1360" y="428.0" width="440.0" height="20" rx="4" fill="#c2410c"><title>Operations · Classic: 5</title></rect>
+<text x="1808.0" y="444.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">5</text>
+<rect x="1360" y="450.0" width="264.0" height="20" rx="4" fill="#2563eb"><title>Operations · New: 3</title></rect>
+<text x="1632.0" y="466.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">3</text>
+<text x="1344" y="524.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#1f2937" text-anchor="end">Customer contact</text>
+<rect x="1360" y="494.0" width="176.0" height="20" rx="4" fill="#c2410c"><title>Customer contact · Classic: 2</title></rect>
+<text x="1544.0" y="510.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">2</text>
+<rect x="1360" y="516.0" width="440.0" height="20" rx="4" fill="#2563eb"><title>Customer contact · New: 5</title></rect>
+<text x="1808.0" y="532.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">5</text>
+<text x="1344" y="590.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#1f2937" text-anchor="end">Specification</text>
+<rect x="1360" y="560.0" width="264.0" height="20" rx="4" fill="#c2410c"><title>Specification · Classic: 3</title></rect>
+<text x="1632.0" y="576.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">3</text>
+<rect x="1360" y="582.0" width="440.0" height="20" rx="4" fill="#2563eb"><title>Specification · New: 5</title></rect>
+<text x="1808.0" y="598.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">5</text>
+<text x="1344" y="656.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#1f2937" text-anchor="end">LLMs and agents</text>
+<rect x="1360" y="626.0" width="88.0" height="20" rx="4" fill="#c2410c"><title>LLMs and agents · Classic: 1</title></rect>
+<text x="1456.0" y="642.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">1</text>
+<rect x="1360" y="648.0" width="440.0" height="20" rx="4" fill="#2563eb"><title>LLMs and agents · New: 5</title></rect>
+<text x="1808.0" y="664.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="600" fill="#4b5563" text-anchor="start">5</text>
+<text x="1836" y="726" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#9ca3af" text-anchor="end" font-style="italic">The speaker's opinion, not a survey</text>
+<rect x="60" y="780" width="1800" height="180" rx="20" fill="#f4ecff" stroke="#7e22ce" stroke-width="2"/>
+<g transform="translate(200,800) scale(0.44,0.44)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-55" y="244" width="36" height="60" rx="10" fill="#f4ecff"/>
+<rect x="19" y="244" width="36" height="60" rx="10" fill="#f4ecff"/>
+<rect x="-68" y="296" width="58" height="20" rx="10" fill="#7e22ce"/>
+<rect x="10" y="296" width="58" height="20" rx="10" fill="#7e22ce"/>
+<rect x="-112" y="126" width="28" height="98" rx="14" fill="#f4ecff"/>
+<circle cx="-98" cy="232" r="15" fill="#f4ecff"/>
+<rect x="84" y="126" width="28" height="98" rx="14" fill="#f4ecff"/>
+<circle cx="98" cy="232" r="15" fill="#f4ecff"/>
+<rect x="-82" y="114" width="164" height="136" rx="20" fill="#f4ecff"/>
+<rect x="-48" y="138" width="96" height="54" rx="9" fill="#ffffff"/>
+<path d="M-34,165 L-18,165 L-10,150 L2,180 L12,158 L18,165 L34,165" fill="none" stroke-width="3"/>
+<rect x="-60" y="206" width="120" height="12" rx="6" fill="#7e22ce"/>
+<rect x="-16" y="98" width="32" height="18" rx="4" fill="#d1d5db"/>
+<line x1="-30" y1="4" x2="-44" y2="-22"/>
+<circle cx="-46" cy="-26" r="7" fill="#0e7490"/>
+<rect x="-74" y="0" width="148" height="100" rx="48" fill="#f4ecff"/>
+<rect x="-54" y="28" width="108" height="34" rx="17" fill="#1f2937"/>
+<ellipse cx="-24" cy="45" rx="11" ry="4" fill="#67e8f9" stroke="none"/>
+<ellipse cx="24" cy="45" rx="11" ry="8" fill="#67e8f9" stroke="none"/>
+<path d="M-22,76 Q0,92 22,76" fill="none" stroke-width="4"/>
+</g>
+<text x="340" y="856" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="30" font-weight="700" fill="#1f2937" text-anchor="start">The question is not «which profile survives?»</text>
+<text x="340" y="904" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="30" font-weight="700" fill="#7e22ce" text-anchor="start">but «where do I put my next hour of learning?»</text>
+<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">The FDE killed the DevOps Star · 4/6</text>
+</svg>
