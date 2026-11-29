@@ -18,7 +18,7 @@
 <text x="80" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">SE MIDE POR</text>
 <text x="80" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">lead time · deploys por día</text>
 <text x="80" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">HÁBITAT</text>
-<text x="80" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">entre desarrollo y operación</text>
+<text x="80" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">entre Dev y Ops</text>
 <text x="80" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">LEMA</text>
 <text x="80" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«You build it, you run it»</text>
 <rect x="434" y="176" width="352" height="560" rx="14" fill="#ffffff" stroke="#c2410c" stroke-width="2.5"/>
@@ -35,9 +35,9 @@
 <text x="454" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">SE MIDE POR</text>
 <text x="454" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">error budget · MTTR</text>
 <text x="454" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">HÁBITAT</text>
-<text x="454" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">producción, de guardia</text>
+<text x="454" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">producción, on-call</text>
 <text x="454" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">LEMA</text>
-<text x="454" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«La esperanza no es un plan»</text>
+<text x="454" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«Hope is not a strategy»</text>
 <rect x="808" y="176" width="352" height="560" rx="14" fill="#ffffff" stroke="#c2410c" stroke-width="2.5"/>
 <rect x="808" y="176" width="352" height="58" rx="14" fill="#fff5e6"/>
 <rect x="808" y="220" width="352" height="14" fill="#fff5e6"/>
@@ -50,11 +50,11 @@
 <text x="828" y="357" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">ARTEFACTO</text>
 <text x="828" y="384" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">golden paths, portal, módulos</text>
 <text x="828" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">SE MIDE POR</text>
-<text x="828" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">adopción · carga cognitiva</text>
+<text x="828" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">adopción · cognitive load</text>
 <text x="828" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">HÁBITAT</text>
 <text x="828" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">el equipo de plataforma</text>
 <text x="828" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">LEMA</text>
-<text x="828" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«Autoservicio con barandillas»</text>
+<text x="828" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«Self-service con guardrails»</text>
 <rect x="1182" y="176" width="352" height="560" rx="14" fill="#ffffff" stroke="#c2410c" stroke-width="2.5"/>
 <rect x="1182" y="176" width="352" height="58" rx="14" fill="#fff5e6"/>
 <rect x="1182" y="220" width="352" height="14" fill="#fff5e6"/>

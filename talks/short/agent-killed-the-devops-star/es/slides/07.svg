@@ -43,7 +43,7 @@
 <text x="1078" y="564.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">AI Platform Engineer</text>
 <rect x="470" y="518" width="520" height="74" rx="37" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="494" y="563.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#c2410c" text-anchor="start">golden path</text>
-<text x="966" y="563.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">agente con barandillas</text>
+<text x="966" y="563.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">agente con guardrails</text>
 <line x1="440" y1="555.0" x2="466" y2="555.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah7)"/>
 <line x1="990" y1="555.0" x2="1006" y2="555.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah7)"/>
 <rect x="60" y="636" width="380" height="118" rx="14" fill="#fff5e6" stroke="#c2410c" stroke-width="2.5"/>
@@ -126,6 +126,6 @@
 <rect x="60" y="780" width="1800" height="160" rx="20" fill="#ffffff" stroke="#15803d" stroke-width="3"/>
 <path d="M130.0,826.0 L139.0,847.6 L162.3,849.5 L144.6,864.7 L150.0,887.5 L130.0,875.3 L110.0,887.5 L115.4,864.7 L97.7,849.5 L121.0,847.6 Z" fill="#facc15" stroke="#1f2937" stroke-width="3" stroke-linejoin="round"/>
 <text x="190" y="846" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="36" font-weight="800" fill="#15803d" text-anchor="start">Nadie murió: mutaron.</text>
-<text x="190" y="896" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="500" fill="#1f2937" text-anchor="start">El agente escribe el YAML; la DevOps Star sigue de guardia… y revisa los PR del agente.</text>
+<text x="190" y="896" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="500" fill="#1f2937" text-anchor="start">El agente escribe el YAML; la DevOps Star sigue on-call… y revisa los PR del agente.</text>
 <text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">El agente mató a la DevOps Star · 7/8</text>
 </svg>

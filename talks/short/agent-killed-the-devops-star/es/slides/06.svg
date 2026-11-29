@@ -2,7 +2,7 @@
 <defs><marker id="ah6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh6" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
 <rect width="1920" height="1080" fill="#ffffff"/>
 <text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">Cómo se transforma DevOps</text>
-<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Del que escribe el pipeline al que diseña las barandillas por las que pasan personas y agentes</text>
+<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Del que escribe el pipeline al que diseña los guardrails por los que pasan personas y agentes</text>
 <rect x="60" y="136" width="120" height="6" rx="3" fill="#c2410c"/>
 <g filter="url(#sh6)">
 <rect x="60" y="180" width="445" height="430" rx="16" fill="#ffffff" stroke="#c2410c" stroke-width="2.5"/>
@@ -14,13 +14,13 @@
 <circle cx="90" cy="291" r="5" fill="#c2410c"/>
 <text x="108" y="298" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">escribir YAML a mano</text>
 <circle cx="90" cy="353" r="5" fill="#c2410c"/>
-<text x="108" y="360" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">ser el guardián manual del</text>
+<text x="108" y="360" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">ser el gatekeeper manual del</text>
 <text x="108" y="388" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">pipeline</text>
 <circle cx="90" cy="443" r="5" fill="#c2410c"/>
 <text x="108" y="450" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">cerrar tickets de «créame un</text>
 <text x="108" y="478" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">entorno»</text>
 <circle cx="90" cy="533" r="5" fill="#c2410c"/>
-<text x="108" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">aprobar despliegues por intuición</text>
+<text x="108" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">aprobar deploys por intuición</text>
 <g filter="url(#sh6)">
 <rect x="530" y="180" width="445" height="430" rx="16" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
 </g>
@@ -31,12 +31,11 @@
 <circle cx="560" cy="291" r="5" fill="#15803d"/>
 <text x="578" y="298" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">IaC en git, revisada</text>
 <circle cx="560" cy="353" r="5" fill="#15803d"/>
-<text x="578" y="360" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">observabilidad y guardias</text>
+<text x="578" y="360" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">observabilidad y on-call</text>
 <circle cx="560" cy="415" r="5" fill="#15803d"/>
-<text x="578" y="422" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">seguridad de la cadena de</text>
-<text x="578" y="450" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">suministro</text>
-<circle cx="560" cy="505" r="5" fill="#15803d"/>
-<text x="578" y="512" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">diseñar para el fallo</text>
+<text x="578" y="422" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">seguridad de la supply chain</text>
+<circle cx="560" cy="477" r="5" fill="#15803d"/>
+<text x="578" y="484" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">diseñar para el fallo</text>
 <g filter="url(#sh6)">
 <rect x="1000" y="180" width="445" height="430" rx="16" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
 </g>
@@ -45,14 +44,14 @@
 <circle cx="1037" cy="215" r="21" fill="#2563eb"/><path d="M1037,202 l0,28 M1023,216 l28,0" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1072" y="225" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="27" font-weight="800" fill="#2563eb" text-anchor="start">Empieza a hacer</text>
 <circle cx="1030" cy="291" r="5" fill="#2563eb"/>
-<text x="1048" y="298" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">evals como puerta en el pipeline</text>
+<text x="1048" y="298" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">evals como gate en el pipeline</text>
 <circle cx="1030" cy="353" r="5" fill="#2563eb"/>
 <text x="1048" y="360" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">identidad y permisos para agentes</text>
 <circle cx="1030" cy="415" r="5" fill="#2563eb"/>
 <text x="1048" y="422" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">specs de plataforma que el agente</text>
 <text x="1048" y="450" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">ejecuta</text>
 <circle cx="1030" cy="505" r="5" fill="#2563eb"/>
-<text x="1048" y="512" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">coste por token y trazas por</text>
+<text x="1048" y="512" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">coste por token y traces por</text>
 <text x="1048" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#1f2937" text-anchor="start">agente</text>
 <rect x="1495" y="180" width="365" height="430" rx="20" fill="#fff5e6" stroke="#fff5e6" stroke-width="0"/>
 <g transform="translate(1680,330) scale(0.72,0.72)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
@@ -109,12 +108,12 @@
 <rect x="680" y="698" width="560" height="150" rx="16" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
 <text x="704" y="746" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="22" font-weight="800" fill="#15803d" text-anchor="start">2022</text>
 <text x="772.8" y="746" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#1f2937" text-anchor="start">Platform engineering</text>
-<text x="704" y="796" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">autoservicio con barandillas</text>
+<text x="704" y="796" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">self-service con guardrails</text>
 <line x1="1248" y1="773" x2="1292" y2="773" stroke="#9ca3af" stroke-width="4" marker-end="url(#ah6)"/>
 <rect x="1300" y="698" width="560" height="150" rx="16" fill="#eaf1ff" stroke="#2563eb" stroke-width="2"/>
 <text x="1324" y="746" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="22" font-weight="800" fill="#2563eb" text-anchor="start">hoy</text>
 <text x="1379.6" y="746" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#1f2937" text-anchor="start">Plataforma agéntica</text>
-<text x="1324" y="796" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">barandillas para personas y agentes</text>
+<text x="1324" y="796" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">guardrails para personas y agentes</text>
 <path d="M96.0,920.0 L103.9,939.1 L124.5,940.7 L108.8,954.2 L113.6,974.3 L96.0,963.5 L78.4,974.3 L83.2,954.2 L67.5,940.7 L88.1,939.1 Z" fill="#facc15" stroke="#1f2937" stroke-width="3" stroke-linejoin="round"/>
 <text x="146" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="800" fill="#c2410c" text-anchor="start">La DevOps Star no se jubila: cambia de instrumento.</text>
 <text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">El agente mató a la DevOps Star · 6/8</text>

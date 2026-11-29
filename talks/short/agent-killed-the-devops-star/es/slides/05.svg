@@ -52,7 +52,7 @@
 <rect x="1600" y="186" width="200" height="44" rx="12" fill="#fff5e6"/><rect x="1600" y="218" width="200" height="12" fill="#fff5e6"/>
 <line x1="1600" y1="230" x2="1800" y2="230" stroke="#c2410c" stroke-width="1"/>
 <text x="1614" y="216" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#c2410c" text-anchor="start">Operar</text>
-<text x="1614" y="262" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">SLO, guardias</text>
+<text x="1614" y="262" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">SLO, on-call</text>
 <text x="1614" y="290" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">SRE</text>
 <rect x="60" y="368" width="1800" height="152" rx="18" fill="#eaf1ff" stroke="#eaf1ff" stroke-width="0"/>
 <text x="80" y="452.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="800" fill="#2563eb" text-anchor="start">Con agentes</text>
@@ -94,15 +94,15 @@
 <rect x="1375" y="382" width="200" height="124" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
 <rect x="1375" y="382" width="200" height="44" rx="12" fill="#eaf1ff"/><rect x="1375" y="414" width="200" height="12" fill="#eaf1ff"/>
 <line x1="1375" y1="426" x2="1575" y2="426" stroke="#2563eb" stroke-width="1"/>
-<text x="1389" y="412" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#2563eb" text-anchor="start">Desplegar</text>
-<text x="1389" y="458" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">pipeline con puertas</text>
+<text x="1389" y="412" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#2563eb" text-anchor="start">Deploy</text>
+<text x="1389" y="458" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">pipeline con gates</text>
 <text x="1389" y="486" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">plataforma</text>
 <path d="M1582.5,433.0 L1592.5,444.0 L1582.5,455.0" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="1600" y="382" width="200" height="124" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
 <rect x="1600" y="382" width="200" height="44" rx="12" fill="#eaf1ff"/><rect x="1600" y="414" width="200" height="12" fill="#eaf1ff"/>
 <line x1="1600" y1="426" x2="1800" y2="426" stroke="#2563eb" stroke-width="1"/>
 <text x="1614" y="412" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="800" fill="#2563eb" text-anchor="start">Observar</text>
-<text x="1614" y="458" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">trazas, coste</text>
+<text x="1614" y="458" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="500" fill="#1f2937" text-anchor="start">traces, coste</text>
 <text x="1614" y="486" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">AI Platform, SRE</text>
 <path d="M1700.0,508 L1700.0,554 L575.0,554 L575.0,514" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ah5)"/>
 <rect x="881.5799999999999" y="538" width="511.84000000000003" height="32" rx="16" fill="#ffffff"/>

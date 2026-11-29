@@ -54,7 +54,7 @@
 <text x="1066" y="468" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">evals en el pipeline, como los</text>
 <text x="1066" y="498" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">tests</text>
 <path d="M1030,562 l8,8 l14,-16" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1066" y="576" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">coste y trazas por agente</text>
+<text x="1066" y="576" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="400" fill="#1f2937" text-anchor="start">coste y traces por agente</text>
 <rect x="1495" y="180" width="365" height="580" rx="20" fill="#ecfeff" stroke="#ecfeff" stroke-width="0"/>
 <g transform="translate(1680,400) scale(0.92,0.92)" stroke="#1f2937" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-55" y="244" width="36" height="60" rx="10" fill="#eaf1ff"/>
@@ -92,10 +92,10 @@
 <text x="479.12" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">observabilidad</text>
 <rect x="593.52" y="704" width="144.8" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
 <text x="665.92" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">seguridad</text>
-<rect x="752.3199999999999" y="704" width="245.60000000000002" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
-<text x="875.1199999999999" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">revisión de código</text>
-<rect x="1011.92" y="704" width="122.4" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
-<text x="1073.12" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">on-call</text>
+<rect x="752.3199999999999" y="704" width="167.20000000000002" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
+<text x="835.92" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">code review</text>
+<rect x="933.52" y="704" width="122.4" height="52" rx="26" fill="#e9f7ee" stroke="#15803d" stroke-width="2"/>
+<text x="994.72" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">on-call</text>
 <rect x="0" y="900" width="1920" height="180" rx="0" fill="#f9fafb" stroke="#f9fafb" stroke-width="0"/>
 <line x1="0" y1="900" x2="1920" y2="900" stroke="#e5e7eb" stroke-width="2"/>
 <text x="960.0" y="1000" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="40" font-weight="800" fill="#1f2937" text-anchor="middle">Estado a noviembre de 2026 · ¿preguntas?</text>

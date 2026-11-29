@@ -34,7 +34,7 @@
 <text x="454" y="357" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">ARTEFACTO</text>
 <text x="454" y="384" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">specs, criterios, planes</text>
 <text x="454" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">SE MIDE POR</text>
-<text x="454" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">tareas sin retrabajo</text>
+<text x="454" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">tareas sin rework</text>
 <text x="454" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">HÁBITAT</text>
 <text x="454" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">el repo y sus agentes</text>
 <text x="454" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">LEMA</text>
@@ -68,7 +68,7 @@
 <text x="1202" y="357" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">ARTEFACTO</text>
 <text x="1202" y="384" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">evals, datasets, contexto</text>
 <text x="1202" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">SE MIDE POR</text>
-<text x="1202" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">tasa de acierto · regresiones</text>
+<text x="1202" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">pass rate · regresiones</text>
 <text x="1202" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">HÁBITAT</text>
 <text x="1202" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">entre producto y datos</text>
 <text x="1202" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1.2">LEMA</text>

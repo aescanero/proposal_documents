@@ -23,7 +23,7 @@
 <text x="723" y="450" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">negocio y usuario final</text>
 <text x="78" y="532" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Se mide por</text>
 <text x="328" y="532" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">DORA, SLO, coste</text>
-<text x="723" y="532" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">valor, acierto, retrabajo</text>
+<text x="723" y="532" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">valor, pass rate, rework</text>
 <rect x="60" y="568" width="1032" height="76" rx="8" fill="#f9fafb" stroke="#f9fafb" stroke-width="0"/>
 <text x="78" y="614" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Riesgo típico</text>
 <text x="328" y="614" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">burocracia de plataforma</text>
