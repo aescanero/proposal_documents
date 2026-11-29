@@ -15,7 +15,7 @@
 <text x="328" y="286" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">el equipo y el cluster</text>
 <text x="723" y="286" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">el cliente y el agente</text>
 <text x="78" y="368" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Artefacto</text>
-<text x="328" y="368" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">pipeline, módulo, ADR</text>
+<text x="328" y="368" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="start">pipeline, módulo, propuesta</text>
 <text x="723" y="368" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="500" fill="#1f2937" text-anchor="start">spec, eval, integración</text>
 <rect x="60" y="404" width="1032" height="76" rx="8" fill="#f9fafb" stroke="#f9fafb" stroke-width="0"/>
 <text x="78" y="450" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="start">Su cliente</text>
@@ -105,5 +105,5 @@
 </g>
 <text x="340" y="856" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="30" font-weight="700" fill="#1f2937" text-anchor="start">La pregunta no es «¿qué perfil sobrevive?»</text>
 <text x="340" y="904" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="30" font-weight="700" fill="#7e22ce" text-anchor="start">sino «¿dónde pongo mi próxima hora de aprendizaje?»</text>
-<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">El agente mató a la DevOps Star · 4/8</text>
+<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">El agente mató a la DevOps Star · 4/9</text>
 </svg>

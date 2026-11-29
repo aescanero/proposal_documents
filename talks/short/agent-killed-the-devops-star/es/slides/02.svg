@@ -2,7 +2,7 @@
 <defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh2" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
 <rect width="1920" height="1080" fill="#ffffff"/>
 <text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">Los clásicos: lo que ya sabemos hacer</text>
-<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Cuatro perfiles que maduraron entre 2009 y 2022: automatizar, fiabilizar, dar plataforma, decidir</text>
+<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Cuatro perfiles que maduraron entre 2009 y 2022: automatizar, fiabilizar, dar plataforma, diseñar la solución</text>
 <rect x="60" y="136" width="120" height="6" rx="3" fill="#c2410c"/>
 <rect x="60" y="176" width="352" height="560" rx="14" fill="#ffffff" stroke="#c2410c" stroke-width="2.5"/>
 <rect x="60" y="176" width="352" height="58" rx="14" fill="#fff5e6"/>
@@ -61,15 +61,15 @@
 <line x1="1182" y1="234" x2="1534" y2="234" stroke="#c2410c" stroke-width="1.2"/>
 <circle cx="1212" cy="205" r="17" fill="#c2410c"/>
 <text x="1212" y="212" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
-<text x="1240" y="214" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#c2410c" text-anchor="start">Arquitecto cloud</text>
-<text x="1202" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">Decide antes de que se</text>
-<text x="1202" y="295" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">construya</text>
+<text x="1240" y="214" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#c2410c" text-anchor="start">Solutions Architect</text>
+<text x="1202" y="268" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">Diseña la solución que se</text>
+<text x="1202" y="295" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">vende al cliente</text>
 <text x="1202" y="357" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">ARTEFACTO</text>
-<text x="1202" y="384" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">ADR, diagramas, landing zone</text>
+<text x="1202" y="384" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">demo, propuesta, diagramas</text>
 <text x="1202" y="435" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">SE MIDE POR</text>
-<text x="1202" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">coste · riesgo · cumplimiento</text>
+<text x="1202" y="462" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">preventa ganada · adopción</text>
 <text x="1202" y="513" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">HÁBITAT</text>
-<text x="1202" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">comités y pizarras</text>
+<text x="1202" y="540" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">entre ventas y el cliente</text>
 <text x="1202" y="591" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1.2">LEMA</text>
 <text x="1202" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#4b5563" text-anchor="start" font-style="italic">«Depende»</text>
 <rect x="1556" y="176" width="304" height="560" rx="20" fill="#fff5e6" stroke="#fff5e6" stroke-width="0"/>
@@ -129,5 +129,5 @@
 <rect x="1460.0" y="852" width="73.6" height="36" fill="#ffffff"/>
 <text x="1468.0" y="879" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="24" font-weight="800" fill="#c2410c" text-anchor="start">2022</text>
 <text x="1440.0" y="930" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">auge de platform engineering</text>
-<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">El agente mató a la DevOps Star · 2/8</text>
+<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">El agente mató a la DevOps Star · 2/9</text>
 </svg>

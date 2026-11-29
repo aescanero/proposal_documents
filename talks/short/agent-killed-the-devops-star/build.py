@@ -28,30 +28,30 @@ pal = {'fund': ('#eaf1ff', '#2563eb'), 'prot': ('#fff5e6', '#c2410c'), 'app': ('
 OLD = 'prot'   # classic profiles: orange, everywhere
 NEW = 'fund'   # new profiles: blue, everywhere (pair validated for CVD and contrast)
 WARN = []
-TOTAL = 8
+TOTAL = 9
 
 # ---------------------------------------------------------------- text
 TEXT = {
  'es': {
   'lang': 'es', 'deck': 'El agente mató a la DevOps Star',
-  's1': {'kicker': 'Charla distendida · 8 diapositivas · ~20 minutos',
+  's1': {'kicker': 'Charla distendida · 9 diapositivas · ~20 minutos',
          't1': ['El ', ('agente', NEW), ' mató a'], 't2': ['la ', ('DevOps Star', OLD)],
          'sub': ['Los agentes se quedan con las tareas;', 'los perfiles cambian. Sin funeral'],
          'shuffle': 'El agente no sustituye perfiles: cambia el reparto del trabajo',
          'nod': 'con perdón de The Buggles (1979)',
          'old': 'Clásicos', 'new': 'Nuevos',
-         'chips_old': ['DevOps', 'SRE', 'Platform', 'Arq. cloud'],
+         'chips_old': ['DevOps', 'SRE', 'Platform', 'Solutions Arch.'],
          'chips_new': ['FDE', 'Ingeniero SDD', 'AI Platform', 'Evals'],
          'b_old': ['¿Quién ha tocado', 'mi pipeline?'], 'b_new': ['Ya te he escrito', 'el pipeline'],
          'foot': 'Perfiles de ingeniería en la era de los agentes · noviembre de 2026'},
   's2': {'title': 'Los clásicos: lo que ya sabemos hacer',
-         'sub': 'Cuatro perfiles que maduraron entre 2009 y 2022: automatizar, fiabilizar, dar plataforma, decidir',
+         'sub': 'Cuatro perfiles que maduraron entre 2009 y 2022: automatizar, fiabilizar, dar plataforma, diseñar la solución',
          'labels': ['ARTEFACTO', 'SE MIDE POR', 'HÁBITAT', 'LEMA'],
          'cards': [
            ('DevOps Engineer', 'Automatiza el camino a producción', ['pipelines CI/CD e IaC', 'lead time · deploys por día', 'entre Dev y Ops', '«You build it, you run it»']),
            ('SRE', 'La fiabilidad tratada como ingeniería', ['SLO, runbooks, postmortems', 'error budget · MTTR', 'producción, on-call', '«Hope is not a strategy»']),
            ('Platform Engineer', 'La plataforma interna como producto', ['golden paths, portal, módulos', 'adopción · cognitive load', 'el equipo de plataforma', '«Self-service con guardrails»']),
-           ('Arquitecto cloud', 'Decide antes de que se construya', ['ADR, diagramas, landing zone', 'coste · riesgo · cumplimiento', 'comités y pizarras', '«Depende»'])],
+           ('Solutions Architect', 'Diseña la solución que se vende al cliente', ['demo, propuesta, diagramas', 'preventa ganada · adopción', 'entre ventas y el cliente', '«Depende»'])],
          'bubble': ['Yo automatizaba', 'antes de que', 'fuera cool'],
          'tl_title': 'Cómo llegaron',
          'tl': [('2009', 'DevOpsDays en Gante'), ('2016', 'el libro de SRE de Google'), ('2019', 'Team Topologies'), ('2022', 'auge de platform engineering')]},
@@ -70,7 +70,7 @@ TEXT = {
          'sub': 'El mismo oficio con otro centro de gravedad: de dentro de casa a casa del cliente',
          'h_axis': 'Eje', 'h_old': 'Clásicos', 'h_new': 'Nuevos',
          'rows': [('Dónde trabaja', 'el equipo y el cluster', 'el cliente y el agente'),
-                  ('Artefacto', 'pipeline, módulo, ADR', 'spec, eval, integración'),
+                  ('Artefacto', 'pipeline, módulo, propuesta', 'spec, eval, integración'),
                   ('Su cliente', 'desarrolladores internos', 'negocio y usuario final'),
                   ('Se mide por', 'DORA, SLO, coste', 'valor, pass rate, rework'),
                   ('Riesgo típico', 'burocracia de plataforma', 'la demo que nunca llega a prod'),
@@ -100,10 +100,20 @@ TEXT = {
          'motto': 'La DevOps Star no se jubila: cambia de instrumento.',
          'chain_title': 'Tres mutaciones del mismo perfil',
          'chain': [('2009', 'DevOps', 'automatiza el camino a producción'), ('2022', 'Platform engineering', 'self-service con guardrails'), ('hoy', 'Plataforma agéntica', 'guardrails para personas y agentes')]},
+  'platform': {'title': 'Cómo evoluciona el Platform Engineer',
+         'sub': 'La idea no cambia, self-service con guardrails; cambia el usuario, que ahora también es un agente',
+         'h_axis': 'Eje', 'h_old': 'Antes (2022)', 'h_new': 'Ahora',
+         'rows': [('Golden paths', 'para desarrolladores', 'también para agentes: MCP, plantillas que ejecutan'),
+                  ('Self-service', 'portal y self-service de entornos', 'gateway de modelos y sandboxes para su código'),
+                  ('Identidad', 'personas y servicios', 'identidad, mínimos permisos y traces por agente'),
+                  ('FinOps', 'coste de infraestructura', 'coste por token y por agente'),
+                  ('Gates', 'tests y políticas', 'además, evals como gate del pipeline')],
+         'bubble': ['Mi nuevo usuario', 'no toma café'],
+         'band': ['El que mejor sale parado:', 'el agente no lo sustituye, es su nuevo usuario.']},
   's5': {'title': '¿Quién mató a quién?',
          'sub': 'Spoiler: el agente se quedó con las tareas, no con las personas. Cada perfil nuevo hereda de uno clásico',
-         'pairs': [('DevOps Engineer', '«you run it»…', '…en casa del cliente', 'FDE'),
-                   ('Arquitecto cloud', 'ADR', 'spec ejecutable', 'Ingeniero SDD'),
+         'pairs': [('Solutions Architect', 'demo y propuesta', 'en producción, in situ', 'FDE'),
+                   ('DevOps Engineer', 'YAML a mano', 'spec que ejecuta el agente', 'Ingeniero SDD'),
                    ('Platform Engineer', 'golden path', 'agente con guardrails', 'AI Platform Engineer'),
                    ('SRE', 'SLO · postmortem', 'eval de regresión', 'Eval Engineer')],
          'h_old': 'De', 'h_mid': 'Lo que hereda → en qué se convierte', 'h_new': 'A',
@@ -124,29 +134,30 @@ TEXT = {
     'La tabla dice lo mismo que las dos diapositivas anteriores, por ejes. Las barras son una opinión, no datos de una encuesta: decidlo en voz alta. El mensaje es la última banda: elegir dónde invertir la siguiente hora de aprendizaje.',
     'El ciclo de vida no desaparece, cambia de forma. Arriba, el clásico: cada fase tiene un dueño humano y lo caro es escribir código. Abajo, con agentes: la persona aporta intención, spec y revisión; el agente implementa y verifica; y lo que falla vuelve a la spec. El cuello de botella pasa a ser especificar bien y revisar bien.',
     'Qué le pasa al DevOps. Deja lo que el agente ya hace mejor o más barato, conserva lo que da fiabilidad y empieza con lo nuevo: el agente es un tenant más, con identidad, permisos, evals y coste. Es la tercera mutación del perfil: automatizar, dar plataforma y ahora poner guardrails a los agentes.',
-    'El agente se queda con tareas, no con perfiles. Cada perfil nuevo hereda algo de uno clásico: el FDE, el «you run it» de DevOps llevado al cliente; el ADR del arquitecto se vuelve una spec que un agente puede ejecutar; el SLO del SRE se vuelve una eval que bloquea un release. Es una mutación, no un asesinato.',
+    'El Platform Engineer es el clásico que mejor sale parado: el agente no lo sustituye, es su nuevo usuario. La idea sigue siendo self-service con guardrails, pero ahora los golden paths también los recorre un agente, que necesita identidad, sandboxes, un gateway de modelos, coste por token y evals como gate.',
+    'El agente se queda con tareas, no con perfiles. Cada perfil nuevo hereda de uno clásico. Al Solutions Architect, el que hacía la demo y la propuesta, lo sustituye el FDE, que la lleva a producción en casa del cliente. La DevOps Star deja de escribir YAML a mano y escribe la spec que el agente convierte en pipeline. El Platform Engineer pone guardrails también para agentes. El SLO del SRE se vuelve una eval que bloquea un release. Es una mutación, no un asesinato.',
     'Tres acciones concretas para la semana que viene, y lo que no cambia: infraestructura como código, observabilidad, seguridad, code review y on-call. Turno de preguntas.'],
  },
  'en': {
   'lang': 'en', 'deck': 'The agent killed the DevOps Star',
-  's1': {'kicker': 'A light talk · 8 slides · ~20 minutes',
+  's1': {'kicker': 'A light talk · 9 slides · ~20 minutes',
          't1': ['The ', ('agent', NEW), ' killed'], 't2': ['the ', ('DevOps Star', OLD)],
          'sub': ['Agents take the tasks;', 'profiles change. No funeral'],
          'shuffle': 'The agent does not replace profiles: it reshuffles the work',
          'nod': 'with apologies to The Buggles (1979)',
          'old': 'Classic', 'new': 'New',
-         'chips_old': ['DevOps', 'SRE', 'Platform', 'Cloud arch.'],
+         'chips_old': ['DevOps', 'SRE', 'Platform', 'Solutions Arch.'],
          'chips_new': ['FDE', 'SDD engineer', 'AI Platform', 'Evals'],
          'b_old': ['Who touched', 'my pipeline?'], 'b_new': ['I already wrote', 'your pipeline'],
          'foot': 'Engineering profiles in the age of agents · November 2026'},
   's2': {'title': 'The classics: what we already know how to do',
-         'sub': 'Four profiles that matured between 2009 and 2022: automate, make reliable, provide a platform, decide',
+         'sub': 'Four profiles that matured between 2009 and 2022: automate, make reliable, provide a platform, design the solution',
          'labels': ['ARTEFACT', 'MEASURED BY', 'HABITAT', 'MOTTO'],
          'cards': [
            ('DevOps Engineer', 'Automates the path to production', ['CI/CD pipelines and IaC', 'lead time · deploys per day', 'between development and ops', '«You build it, you run it»']),
            ('SRE', 'Reliability treated as engineering', ['SLOs, runbooks, postmortems', 'error budget · MTTR', 'production, on call', '«Hope is not a strategy»']),
            ('Platform Engineer', 'The internal platform as a product', ['golden paths, portal, modules', 'adoption · cognitive load', 'the platform team', '«Self-service with guardrails»']),
-           ('Cloud Architect', 'Decides before anything is built', ['ADRs, diagrams, landing zone', 'cost · risk · compliance', 'boards and whiteboards', '«It depends»'])],
+           ('Solutions Architect', 'Designs the solution sold to the customer', ['demo, proposal, diagrams', 'deals won · adoption', 'between sales and the customer', '«It depends»'])],
          'bubble': ['I automated', 'before it', 'was cool'],
          'tl_title': 'How they arrived',
          'tl': [('2009', 'DevOpsDays in Ghent'), ('2016', "Google's SRE book"), ('2019', 'Team Topologies'), ('2022', 'platform engineering takes off')]},
@@ -165,7 +176,7 @@ TEXT = {
          'sub': 'The same craft with a different centre of gravity: from in-house to the customer',
          'h_axis': 'Axis', 'h_old': 'Classic', 'h_new': 'New',
          'rows': [('Where they work', 'the team and the cluster', 'the customer and the agent'),
-                  ('Artefact', 'pipeline, module, ADR', 'spec, eval, integration'),
+                  ('Artefact', 'pipeline, module, proposal', 'spec, eval, integration'),
                   ('Their customer', 'internal developers', 'business and end user'),
                   ('Measured by', 'DORA, SLOs, cost', 'value, pass rate, rework'),
                   ('Typical risk', 'platform bureaucracy', 'the demo that never ships'),
@@ -195,10 +206,20 @@ TEXT = {
          'motto': 'The DevOps Star does not retire: it changes instruments.',
          'chain_title': 'Three mutations of the same profile',
          'chain': [('2009', 'DevOps', 'automates the path to production'), ('2022', 'Platform engineering', 'self-service with guardrails'), ('now', 'Agentic platform', 'guardrails for people and agents')]},
+  'platform': {'title': 'How the Platform Engineer evolves',
+         'sub': 'The idea does not change, self-service with guardrails; the user does, and it is now an agent too',
+         'h_axis': 'Axis', 'h_old': 'Before (2022)', 'h_new': 'Now',
+         'rows': [('Golden paths', 'for developers', 'for agents too: MCP, templates they execute'),
+                  ('Self-service', 'portal and self-service environments', 'model gateway and sandboxes for their code'),
+                  ('Identity', 'people and services', 'identity, least privilege and traces per agent'),
+                  ('FinOps', 'infrastructure cost', 'cost per token and per agent'),
+                  ('Gates', 'tests and policies', 'plus evals as a pipeline gate')],
+         'bubble': ['My new user', 'drinks no coffee'],
+         'band': ['The one who comes out best:', 'the agent does not replace it, it is its new user.']},
   's5': {'title': 'Who killed whom?',
          'sub': 'Spoiler: the agent took the tasks, not the people. Each new profile inherits from a classic one',
-         'pairs': [('DevOps Engineer', '«you run it»…', "…on the customer's site", 'FDE'),
-                   ('Cloud Architect', 'ADR', 'executable spec', 'SDD Engineer'),
+         'pairs': [('Solutions Architect', 'demo, proposal', 'in production, on site', 'FDE'),
+                   ('DevOps Engineer', 'YAML by hand', 'spec the agent runs', 'SDD Engineer'),
                    ('Platform Engineer', 'golden path', 'agent with guardrails', 'AI Platform Engineer'),
                    ('SRE', 'SLO · postmortem', 'regression eval', 'Eval Engineer')],
          'h_old': 'From', 'h_mid': 'What it inherits → what it becomes', 'h_new': 'To',
@@ -219,7 +240,8 @@ TEXT = {
     'The table says the same as the two previous slides, axis by axis. The bars are an opinion, not survey data: say so out loud. The message is the last band: choosing where to invest the next hour of learning.',
     'The life cycle does not disappear, it changes shape. Top, the classic one: each phase has a human owner and writing code is the expensive part. Bottom, with agents: the person brings intent, spec and review; the agent implements and verifies; and what fails goes back to the spec. The bottleneck becomes specifying well and reviewing well.',
     'What happens to DevOps. It drops what the agent already does better or cheaper, keeps what makes things reliable, and starts on the new: the agent is just another tenant, with identity, permissions, evals and cost. It is the third mutation of the profile: automate, provide a platform, and now put guardrails on agents.',
-    "The agent takes tasks, not profiles. Each new profile inherits something from a classic one: the FDE takes DevOps' «you run it» to the customer; the architect's ADR becomes a spec an agent can execute; the SRE's SLO becomes an eval that blocks a release. It is a mutation, not a murder.",
+    'The Platform Engineer is the classic profile that comes out best: the agent does not replace it, it is its new user. The idea is still self-service with guardrails, but now an agent walks the golden paths too, and it needs identity, sandboxes, a model gateway, cost per token and evals as a gate.',
+    "The agent takes tasks, not profiles. Each new profile inherits from a classic one. The Solutions Architect, who built the demo and the proposal, is replaced by the FDE, who takes it to production at the customer's site. The DevOps Star stops writing YAML by hand and writes the spec the agent turns into a pipeline. The Platform Engineer puts guardrails in place for agents too. The SRE's SLO becomes an eval that blocks a release. It is a mutation, not a murder.",
     'Three concrete actions for next week, and what does not change: infrastructure as code, observability, security, review and on-call. Questions.'],
  },
 }
@@ -698,11 +720,42 @@ def slide_devops(T, n):
     footer(T, n)
     o.append('</svg>'); return '\n'.join(o)
 
+def slide_platform(T, n):
+    S = T['platform']; svg_open(n, S['title'])
+    header(S['title'], S['sub'], 'plat', 'platform')
+    x0, y0 = 60, 180
+    cw = [240, 470, 690]; rh = 96
+    heads = [(S['h_axis'], 'plat'), (S['h_old'], OLD), (S['h_new'], NEW)]
+    x = x0
+    for (hd, k), w in zip(heads, cw):
+        rect(x, y0, w - 8, 56, pal[k][0], pal[k][1], rx=10, sw=2)
+        text(x + 18, y0 + 37, hd, 22, 800, pal[k][1]); x += w
+    for i, (ax, a, b) in enumerate(S['rows']):
+        y = y0 + 70 + i * rh
+        if i % 2 == 0:
+            rect(x0, y, sum(cw) - 8, rh - 8, '#f9fafb', '#f9fafb', rx=8, sw=0)
+        text(x0 + 18, y + 52, ax, 22, 800, TXT); fit(ax, 22, 800, cw[0] - 24, 'platform axis')
+        text(x0 + cw[0] + 18, y + 52, a, 21, 400, SUB); fit(a, 21, 400, cw[1] - 30, 'platform old')
+        text(x0 + cw[0] + cw[1] + 18, y + 52, b, 21, 600, TXT); fit(b, 21, 600, cw[2] - 30, 'platform new')
+    # robot: the platform engineer and its new user
+    rx0 = 1495; rh_ = 70 + 5 * rh - 8 + 0
+    rect(rx0, y0, 365, rh_ + 56, pal['plat'][0], pal['plat'][0], rx=20, sw=0)
+    robot(rx0 + 110, y0 + 250, 0.62, OLD, 'retro', 'happy', ('wrench',))
+    robot(rx0 + 275, y0 + 270, 0.56, NEW, 'modern', 'happy', ('laptop',), flip=True)
+    bubble(rx0 + 20, y0 + 26, 260, S['bubble'], rx0 + 110, y0 + 232, 22)
+    # band
+    rect(60, 800, 1800, 150, pal['plat'][0], pal['plat'][1], rx=20, sw=2)
+    o.append(f'<path d="{star_path(130, 875, 32)}" fill="#facc15" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>')
+    text(190, 862, S['band'][0], 30, 800, TXT)
+    text(190, 908, S['band'][1], 30, 700, pal[NEW][1]); fit(S['band'][1], 30, 700, 1640, 'platform band')
+    footer(T, n)
+    o.append('</svg>'); return '\n'.join(o)
+
 def build_svgs(T):
     return [slide1(T),
             profiles(T, OLD, 2, ('retro', 'happy', ('wrench', 'pager'))),
             profiles(T, NEW, 3, ('modern', 'happy', ('clipboard', 'headset'))),
-            slide4(T), slide_sdlc(T, 5), slide_devops(T, 6), slide5(T, 7), slide6(T, 8)]
+            slide4(T), slide_sdlc(T, 5), slide_devops(T, 6), slide_platform(T, 7), slide5(T, 8), slide6(T, 9)]
 
 # ---------------------------------------------------------------- html
 CSS = """
