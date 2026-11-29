@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Who killed whom?">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="¿Quién mató a quién?">
 <defs><marker id="ah5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh5" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
 <rect width="1920" height="1080" fill="#ffffff"/>
-<text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">Who killed whom?</text>
-<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Spoiler: nobody. Each new profile inherits from a classic one and changes the artefact</text>
+<text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">¿Quién mató a quién?</text>
+<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">Spoiler: el agente se quedó con las tareas, no con las personas. Cada perfil nuevo hereda de uno clásico</text>
 <rect x="60" y="136" width="120" height="6" rx="3" fill="#15803d"/>
-<text x="60" y="196" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1">From</text>
-<text x="730" y="196" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#4b5563" text-anchor="middle" letter-spacing="0.5">What it inherits → what it becomes</text>
-<text x="1010" y="196" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1">To</text>
+<text x="60" y="196" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#c2410c" text-anchor="start" letter-spacing="1">De</text>
+<text x="730" y="196" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#4b5563" text-anchor="middle" letter-spacing="0.5">Lo que hereda → en qué se convierte</text>
+<text x="1010" y="196" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="1">A</text>
 <rect x="60" y="216" width="380" height="118" rx="14" fill="#fff5e6" stroke="#c2410c" stroke-width="2.5"/>
 <circle cx="96" cy="275.0" r="18" fill="#c2410c"/>
 <text x="96" y="282.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
@@ -17,20 +17,20 @@
 <text x="1078" y="284.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">FDE</text>
 <rect x="470" y="238" width="520" height="74" rx="37" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="494" y="283.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#c2410c" text-anchor="start" font-style="italic">«you run it»…</text>
-<text x="966" y="283.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">…on the customer's site</text>
+<text x="966" y="283.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">…en casa del cliente</text>
 <line x1="440" y1="275.0" x2="466" y2="275.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
 <line x1="990" y1="275.0" x2="1006" y2="275.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
 <rect x="60" y="356" width="380" height="118" rx="14" fill="#fff5e6" stroke="#c2410c" stroke-width="2.5"/>
 <circle cx="96" cy="415.0" r="18" fill="#c2410c"/>
 <text x="96" y="422.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
-<text x="128" y="424.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#c2410c" text-anchor="start">Cloud Architect</text>
+<text x="128" y="424.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#c2410c" text-anchor="start">Arquitecto cloud</text>
 <rect x="1010" y="356" width="420" height="118" rx="14" fill="#eaf1ff" stroke="#2563eb" stroke-width="2.5"/>
 <circle cx="1046" cy="415.0" r="18" fill="#2563eb"/>
 <text x="1046" y="422.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
-<text x="1078" y="424.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">SDD Engineer</text>
+<text x="1078" y="424.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">Ingeniero SDD</text>
 <rect x="470" y="378" width="520" height="74" rx="37" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="494" y="423.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#c2410c" text-anchor="start">ADR</text>
-<text x="966" y="423.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">executable spec</text>
+<text x="966" y="423.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">spec ejecutable</text>
 <line x1="440" y1="415.0" x2="466" y2="415.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
 <line x1="990" y1="415.0" x2="1006" y2="415.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
 <rect x="60" y="496" width="380" height="118" rx="14" fill="#fff5e6" stroke="#c2410c" stroke-width="2.5"/>
@@ -43,7 +43,7 @@
 <text x="1078" y="564.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">AI Platform Engineer</text>
 <rect x="470" y="518" width="520" height="74" rx="37" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="494" y="563.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#c2410c" text-anchor="start">golden path</text>
-<text x="966" y="563.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">agent with guardrails</text>
+<text x="966" y="563.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">agente con barandillas</text>
 <line x1="440" y1="555.0" x2="466" y2="555.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
 <line x1="990" y1="555.0" x2="1006" y2="555.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
 <rect x="60" y="636" width="380" height="118" rx="14" fill="#fff5e6" stroke="#c2410c" stroke-width="2.5"/>
@@ -56,7 +56,7 @@
 <text x="1078" y="704.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="800" fill="#2563eb" text-anchor="start">Eval Engineer</text>
 <rect x="470" y="658" width="520" height="74" rx="37" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="494" y="703.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="500" fill="#c2410c" text-anchor="start">SLO · postmortem</text>
-<text x="966" y="703.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">regression eval</text>
+<text x="966" y="703.0" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">eval de regresión</text>
 <line x1="440" y1="695.0" x2="466" y2="695.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
 <line x1="990" y1="695.0" x2="1006" y2="695.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah5)"/>
 <rect x="1460" y="216" width="400" height="538" rx="20" fill="#e9f7ee" stroke="#e9f7ee" stroke-width="0"/>
@@ -120,12 +120,12 @@
 <path d="M1552,351 L1570,446 L1588,351 Z" fill="#ffffff" stroke="#0e7490" stroke-width="2.5" stroke-linejoin="round"/>
 <rect x="1484" y="240" width="300" height="113" rx="18" fill="#ffffff" stroke="#0e7490" stroke-width="2.5"/>
 <rect x="1555" y="349" width="30" height="6" fill="#ffffff"/>
-<text x="1634.0" y="278.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">Here, the keys</text>
-<text x="1634.0" y="307.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">to production.</text>
-<text x="1634.0" y="336.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">Look after them.</text>
+<text x="1634.0" y="278.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">Toma, la llave</text>
+<text x="1634.0" y="307.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">de producción.</text>
+<text x="1634.0" y="336.8" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="600" fill="#1f2937" text-anchor="middle">Cuídala.</text>
 <rect x="60" y="780" width="1800" height="160" rx="20" fill="#ffffff" stroke="#15803d" stroke-width="3"/>
 <path d="M130.0,826.0 L139.0,847.6 L162.3,849.5 L144.6,864.7 L150.0,887.5 L130.0,875.3 L110.0,887.5 L115.4,864.7 L97.7,849.5 L121.0,847.6 Z" fill="#facc15" stroke="#1f2937" stroke-width="3" stroke-linejoin="round"/>
-<text x="190" y="846" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="36" font-weight="800" fill="#15803d" text-anchor="start">Nobody died: they mutated.</text>
-<text x="190" y="896" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="500" fill="#1f2937" text-anchor="start">The DevOps Star is still on call… and now also reviews the agents' PRs.</text>
-<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">The FDE killed the DevOps Star · 5/6</text>
+<text x="190" y="846" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="36" font-weight="800" fill="#15803d" text-anchor="start">Nadie murió: mutaron.</text>
+<text x="190" y="896" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="500" fill="#1f2937" text-anchor="start">El agente escribe el YAML; la DevOps Star sigue de guardia… y revisa los PR del agente.</text>
+<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">El agente mató a la DevOps Star · 5/6</text>
 </svg>

@@ -97,5 +97,5 @@
 <rect x="0" y="900" width="1920" height="180" rx="0" fill="#f9fafb" stroke="#f9fafb" stroke-width="0"/>
 <line x1="0" y1="900" x2="1920" y2="880" stroke="#e5e7eb" stroke-width="2"/>
 <text x="960.0" y="1000" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="40" font-weight="800" fill="#1f2937" text-anchor="middle">As of November 2026 · questions?</text>
-<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">The FDE killed the DevOps Star · 6/6</text>
+<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">The agent killed the DevOps Star · 6/6</text>
 </svg>

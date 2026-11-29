@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the short talk "The FDE killed the DevOps Star" in English and Spanish.
+"""Builds the short talk "The agent killed the DevOps Star" in English and Spanish.
 
 Single source: the text of both languages lives in TEXT below, the drawing in the
 slide functions. Same block style as the hand-built proposal diagrams
@@ -8,8 +8,8 @@ blocks with a coloured header band and a numbered circle.
 
 Outputs, per language (en/, es/):
   slides/0N.svg                       one SVG per slide
-  fde-killed-the-devops-star.html     self-contained deck, SVG inline, speaker notes
-  fde-killed-the-devops-star.pptx     one 1920x1080 image per slide, notes included
+  agent-killed-the-devops-star.html     self-contained deck, SVG inline, speaker notes
+  agent-killed-the-devops-star.pptx     one 1920x1080 image per slide, notes included
 
 usage: python3 build.py [--no-pptx]
 Requires python-pptx and the Playwright Chromium (to rasterise the slides).
@@ -18,7 +18,7 @@ import json, os, subprocess, sys, tempfile
 from xml.sax.saxutils import escape as e
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-NAME = "fde-killed-the-devops-star"
+NAME = "agent-killed-the-devops-star"
 W, H = 1920, 1080
 FONT = "'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif"
 MONO = "'JetBrains Mono','SFMono-Regular',Consolas,monospace"
@@ -32,15 +32,16 @@ WARN = []
 # ---------------------------------------------------------------- text
 TEXT = {
  'es': {
-  'lang': 'es', 'deck': 'El FDE mató a la DevOps Star',
+  'lang': 'es', 'deck': 'El agente mató a la DevOps Star',
   's1': {'kicker': 'Charla distendida · 6 diapositivas · ~15 minutos',
-         't1': ['El ', ('FDE', NEW), ' mató a'], 't2': ['la ', ('DevOps Star', OLD)],
-         'sub': 'Perfiles nuevos frente a perfiles clásicos, sin funeral',
+         't1': ['El ', ('agente', NEW), ' mató a'], 't2': ['la ', ('DevOps Star', OLD)],
+         'sub': ['Los agentes se quedan con las tareas;', 'los perfiles cambian. Sin funeral'],
+         'shuffle': 'El agente no sustituye perfiles: cambia el reparto del trabajo',
          'nod': 'con perdón de The Buggles (1979)',
          'old': 'Clásicos', 'new': 'Nuevos',
          'chips_old': ['DevOps', 'SRE', 'Platform', 'Arq. cloud'],
          'chips_new': ['FDE', 'Ingeniero SDD', 'AI Platform', 'Evals'],
-         'b_old': ['¿Quién ha tocado', 'mi pipeline?'], 'b_new': ['¿Dónde está', 'el cliente?'],
+         'b_old': ['¿Quién ha tocado', 'mi pipeline?'], 'b_new': ['Ya te he escrito', 'el pipeline'],
          'foot': 'Perfiles de ingeniería en la era de los agentes · noviembre de 2026'},
   's2': {'title': 'Los clásicos: lo que ya sabemos hacer',
          'sub': 'Cuatro perfiles que maduraron entre 2009 y 2022: automatizar, fiabilizar, dar plataforma, decidir',
@@ -79,14 +80,14 @@ TEXT = {
          'note': 'Opinión del ponente, no una encuesta',
          'band': ['La pregunta no es «¿qué perfil sobrevive?»', 'sino «¿dónde pongo mi próxima hora de aprendizaje?»']},
   's5': {'title': '¿Quién mató a quién?',
-         'sub': 'Spoiler: nadie. Cada perfil nuevo hereda de uno clásico y cambia el artefacto',
+         'sub': 'Spoiler: el agente se quedó con las tareas, no con las personas. Cada perfil nuevo hereda de uno clásico',
          'pairs': [('DevOps Engineer', '«you run it»…', '…en casa del cliente', 'FDE'),
                    ('Arquitecto cloud', 'ADR', 'spec ejecutable', 'Ingeniero SDD'),
                    ('Platform Engineer', 'golden path', 'agente con barandillas', 'AI Platform Engineer'),
                    ('SRE', 'SLO · postmortem', 'eval de regresión', 'Eval Engineer')],
          'h_old': 'De', 'h_mid': 'Lo que hereda → en qué se convierte', 'h_new': 'A',
          'bubble': ['Toma, la llave', 'de producción.', 'Cuídala.'],
-         'band': ['Nadie murió: mutaron.', 'La DevOps Star sigue de guardia… y ahora también revisa los PR de los agentes.']},
+         'band': ['Nadie murió: mutaron.', 'El agente escribe el YAML; la DevOps Star sigue de guardia… y revisa los PR del agente.']},
   's6': {'title': 'Qué hacer el lunes',
          'sub': 'Tres movimientos para no acabar como la estrella de la radio',
          'cards': [('Escribe specs, no solo YAML', ['criterios de aceptación verificables', 'el agente implementa, tú revisas', 'la spec vive en el repo, versionada']),
@@ -96,23 +97,24 @@ TEXT = {
          'bubble': ['Nos vemos', 'en producción'],
          'foot': 'Estado a noviembre de 2026 · ¿preguntas?'},
   'notes': [
-    'Bienvenida. Quince minutos, tono distendido. El título juega con «Video Killed the Radio Star»: una tecnología nueva parece matar a la anterior. La tesis es que aquí no muere nadie; cambia dónde se pone el esfuerzo.',
+    'Bienvenida. Quince minutos, tono distendido. El título juega con «Video Killed the Radio Star»: una tecnología nueva parece matar a la anterior. Aquí la tecnología es el agente, que ya escribe el YAML, los pipelines y la IaC que hicieron famosa a la DevOps Star. Los perfiles nuevos (FDE, SDD, plataforma de IA, evals) son la respuesta humana a ese cambio, no los asesinos. Si alguien dice que a DevOps ya lo mató Platform Engineering en 2022: tampoco murió entonces.',
     'Los cuatro perfiles que casi todo el público conoce. Para cada uno, una idea: qué artefacto produce y cómo se le mide. Preguntad a la sala cuántos se reconocen en cada tarjeta.',
     'Los perfiles nuevos. FDE: un ingeniero que vive con el cliente y lleva el prototipo a producción. El término viene de Palantir; los laboratorios de IA lo popularizaron en 2025. SDD: la especificación es el artefacto principal y los agentes de código la implementan. Recordad: los nombres cambian rápido, lo que importa es el artefacto.',
     'La tabla dice lo mismo que las dos diapositivas anteriores, por ejes. Las barras son una opinión, no datos de una encuesta: decidlo en voz alta. El mensaje es la última banda: elegir dónde invertir la siguiente hora de aprendizaje.',
-    'Cada perfil nuevo hereda algo de uno clásico. El ADR del arquitecto se vuelve una spec que un agente puede ejecutar; el SLO del SRE se vuelve una eval que bloquea un release. Es una mutación, no un asesinato.',
+    'El agente se queda con tareas, no con perfiles. Cada perfil nuevo hereda algo de uno clásico: el FDE, el «you run it» de DevOps llevado al cliente; el ADR del arquitecto se vuelve una spec que un agente puede ejecutar; el SLO del SRE se vuelve una eval que bloquea un release. Es una mutación, no un asesinato.',
     'Tres acciones concretas para la semana que viene, y lo que no cambia: infraestructura como código, observabilidad, seguridad, revisión y guardias. Turno de preguntas.'],
  },
  'en': {
-  'lang': 'en', 'deck': 'The FDE killed the DevOps Star',
+  'lang': 'en', 'deck': 'The agent killed the DevOps Star',
   's1': {'kicker': 'A light talk · 6 slides · ~15 minutes',
-         't1': ['The ', ('FDE', NEW), ' killed'], 't2': ['the ', ('DevOps Star', OLD)],
-         'sub': 'New profiles versus classic ones, no funeral',
+         't1': ['The ', ('agent', NEW), ' killed'], 't2': ['the ', ('DevOps Star', OLD)],
+         'sub': ['Agents take the tasks;', 'profiles change. No funeral'],
+         'shuffle': 'The agent does not replace profiles: it reshuffles the work',
          'nod': 'with apologies to The Buggles (1979)',
          'old': 'Classic', 'new': 'New',
          'chips_old': ['DevOps', 'SRE', 'Platform', 'Cloud arch.'],
          'chips_new': ['FDE', 'SDD engineer', 'AI Platform', 'Evals'],
-         'b_old': ['Who touched', 'my pipeline?'], 'b_new': ['Where is', 'the customer?'],
+         'b_old': ['Who touched', 'my pipeline?'], 'b_new': ['I already wrote', 'your pipeline'],
          'foot': 'Engineering profiles in the age of agents · November 2026'},
   's2': {'title': 'The classics: what we already know how to do',
          'sub': 'Four profiles that matured between 2009 and 2022: automate, make reliable, provide a platform, decide',
@@ -151,14 +153,14 @@ TEXT = {
          'note': "The speaker's opinion, not a survey",
          'band': ['The question is not «which profile survives?»', 'but «where do I put my next hour of learning?»']},
   's5': {'title': 'Who killed whom?',
-         'sub': 'Spoiler: nobody. Each new profile inherits from a classic one and changes the artefact',
+         'sub': 'Spoiler: the agent took the tasks, not the people. Each new profile inherits from a classic one',
          'pairs': [('DevOps Engineer', '«you run it»…', "…on the customer's site", 'FDE'),
                    ('Cloud Architect', 'ADR', 'executable spec', 'SDD Engineer'),
                    ('Platform Engineer', 'golden path', 'agent with guardrails', 'AI Platform Engineer'),
                    ('SRE', 'SLO · postmortem', 'regression eval', 'Eval Engineer')],
          'h_old': 'From', 'h_mid': 'What it inherits → what it becomes', 'h_new': 'To',
          'bubble': ['Here, the keys', 'to production.', 'Look after them.'],
-         'band': ['Nobody died: they mutated.', "The DevOps Star is still on call… and now also reviews the agents' PRs."]},
+         'band': ['Nobody died: they mutated.', "The agent writes the YAML; the DevOps Star is still on call… and reviews the agent's PRs."]},
   's6': {'title': 'What to do on Monday',
          'sub': 'Three moves so you do not end up as the radio star',
          'cards': [('Write specs, not just YAML', ['verifiable acceptance criteria', 'the agent implements, you review', 'the spec lives in the repo, versioned']),
@@ -168,11 +170,11 @@ TEXT = {
          'bubble': ['See you', 'in production'],
          'foot': 'As of November 2026 · questions?'},
   'notes': [
-    'Welcome. Fifteen minutes, relaxed tone. The title plays on «Video Killed the Radio Star»: a new technology seems to kill the old one. The thesis is that nobody dies here; what changes is where the effort goes.',
+    'Welcome. Fifteen minutes, relaxed tone. The title plays on «Video Killed the Radio Star»: a new technology seems to kill the old one. Here the technology is the agent, which already writes the YAML, the pipelines and the IaC that made the DevOps Star famous. The new profiles (FDE, SDD, AI platform, evals) are the human answer to that change, not the killers. If someone says platform engineering already killed DevOps in 2022: it did not die then either.',
     'The four profiles almost everyone in the room knows. For each one, a single idea: what artefact it produces and how it is measured. Ask the room how many recognise themselves in each card.',
     'The new profiles. FDE: an engineer who lives with the customer and takes the prototype to production. The term comes from Palantir; AI labs made it popular in 2025. SDD: the specification is the main artefact and coding agents implement it. Remember: the names change fast, the artefact is what matters.',
     'The table says the same as the two previous slides, axis by axis. The bars are an opinion, not survey data: say so out loud. The message is the last band: choosing where to invest the next hour of learning.',
-    "Each new profile inherits something from a classic one. The architect's ADR becomes a spec an agent can execute; the SRE's SLO becomes an eval that blocks a release. It is a mutation, not a murder.",
+    "The agent takes tasks, not profiles. Each new profile inherits something from a classic one: the FDE takes DevOps' «you run it» to the customer; the architect's ADR becomes a spec an agent can execute; the SRE's SLO becomes an eval that blocks a release. It is a mutation, not a murder.",
     'Three concrete actions for next week, and what does not change: infrastructure as code, observability, security, review and on-call. Questions.'],
  },
 }
@@ -376,8 +378,9 @@ def slide1(T):
     text(80, 150, S['kicker'], 22, 600, pal['out'][1], ls='0.5')
     rich(76, 300, S['t1'], 104); rich(76, 418, S['t2'], 104)
     fit(''.join(p if isinstance(p, str) else p[0] for p in S['t2']), 104, 800, 980, 's1 title', )
-    text(80, 494, S['sub'], 32, 500, SUB)
-    text(80, 538, S['nod'], 20, 400, '#9ca3af', italic=True)
+    for i, ln in enumerate(S['sub']):
+        text(80, 484 + i * 40, ln, 30, 500, SUB); fit(ln, 30, 500, 880, 's1 sub')
+    text(80, 568, S['nod'], 20, 400, '#9ca3af', italic=True)
     # chip rows
     for row, (lab, chips, key) in enumerate([(S['old'], S['chips_old'], OLD), (S['new'], S['chips_new'], NEW)]):
         y = 620 + row * 92
@@ -390,6 +393,7 @@ def slide1(T):
             text(x + w / 2, y + 37, ch, 20, 600, TXT, 'middle')
             x += w + 16
     o.append(f'<path d="M150,684 l0,40" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah1)"/>')
+    text(80, 836, S['shuffle'], 20, 400, SUB, italic=True); fit(S['shuffle'], 20, 400, 900, 's1 shuffle')
     # scene
     o.append(f'<ellipse cx="1470" cy="880" rx="420" ry="26" fill="#f3f4f6"/>')
     robot(1230, 535, 1.05, OLD, 'retro', 'dizzy', ('radio', 'pager'))
@@ -397,7 +401,7 @@ def slide1(T):
              f'<path d="M1066,526 L1082,552 L1070,568 L1088,594" fill="none" stroke="{INK}" stroke-width="3"/></g>')
     for dx, dy in ((1150, 520), (1310, 512), (1340, 548)):
         o.append(f'<path d="{star_path(dx, dy, 9)}" fill="#fde68a" stroke="#ca8a04" stroke-width="1.5"/>')
-    robot(1660, 520, 1.1, NEW, 'modern', 'happy', ('hardhat', 'briefcase'))
+    robot(1680, 520, 1.1, NEW, 'modern', 'happy', ('laptop',), flip=True)
     for i in range(3):
         o.append(f'<line x1="{1490 - i*30}" y1="{760 + i*26}" x2="{1440 - i*30}" y2="{760 + i*26}" stroke="#93c5fd" stroke-width="5" stroke-linecap="round"/>')
     bubble(1020, 300, 320, S['b_old'], 1215, 478, 23)
