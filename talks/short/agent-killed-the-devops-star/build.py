@@ -10,9 +10,10 @@ Outputs, per language (en/, es/):
   slides/0N.svg                       one SVG per slide
   agent-killed-the-devops-star.html     self-contained deck, SVG inline, speaker notes
   agent-killed-the-devops-star.pptx     one 1920x1080 image per slide, notes included
+  agent-killed-the-devops-star.pdf      vector, one 16:9 page per slide, no notes
 
-usage: python3 build.py [--no-pptx]
-Requires python-pptx and the Playwright Chromium (to rasterise the slides).
+usage: python3 build.py [--no-raster]   (--no-pptx is an alias: skips the PPTX and the PDF)
+Requires python-pptx and the Playwright Chromium (to rasterise the slides and print the PDF).
 """
 import json, os, subprocess, sys, tempfile
 from xml.sax.saxutils import escape as e
@@ -770,8 +771,9 @@ CSS = """
 .js.show-notes .slide.active .notes{display:block;position:fixed;left:0;right:0;bottom:0;margin:0;padding:16px 24px;max-width:none;background:rgba(15,23,42,.94);font-size:18px}
 #hint{position:fixed;right:12px;top:10px;font:12px 'JetBrains Mono',monospace;color:#64748b;display:none;transition:opacity 1s}
 .js #hint{display:block}
-@media print{@page{size:16in 9in;margin:0}html,body{background:#fff}#hint{display:none}
+@media print{@page{size:16in 9in;margin:0}html,body{background:#fff}#hint,.js #hint{display:none!important}
  .slide,.js .slide{display:block!important;position:static;width:16in;height:9in;margin:0;page-break-after:always;break-after:page}
+ .slide:last-of-type{page-break-after:auto;break-after:auto}
  .slide svg,.js .slide svg{width:16in;height:9in;box-shadow:none;border-radius:0}.notes,.js .notes{display:none!important}}
 """
 JS = """
@@ -838,9 +840,32 @@ def build_pptx(T, svg_paths, out):
     prs.save(out)
     return len(pngs)
 
+PDF_JS = r"""
+const { chromium } = require('playwright');
+(async () => {
+  const [src, dst] = process.argv.slice(2);
+  const b = await chromium.launch();
+  const p = await b.newPage();
+  await p.goto('file://' + src);
+  await p.evaluate(() => document.fonts.ready);
+  await p.emulateMedia({ media: 'print' });
+  await p.pdf({ path: dst, width: '16in', height: '9in', printBackground: true, preferCSSPageSize: true });
+  await b.close();
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+
+def build_pdf(html_path, out):
+    import re
+    js = os.path.join(tempfile.mkdtemp(), 'pdf.js')
+    open(js, 'w').write(PDF_JS)
+    subprocess.run(['node', js, html_path, out], check=True)
+    # A PDF with no pages reports success and proves nothing.
+    pages = len(re.findall(rb'/Type\s*/Page[^s]', open(out, 'rb').read()))
+    return pages
+
 # ---------------------------------------------------------------- main
 def main():
-    want_pptx = '--no-pptx' not in sys.argv
+    want_pptx = not ({'--no-pptx', '--no-raster'} & set(sys.argv))
     built = 0
     for lang, T in TEXT.items():
         d = os.path.join(HERE, lang); sd = os.path.join(d, 'slides')
@@ -850,11 +875,14 @@ def main():
         paths = []
         for n, svg in enumerate(svgs, 1):
             p = os.path.join(sd, f'{n:02d}.svg'); open(p, 'w').write(svg + '\n'); paths.append(p)
-        open(os.path.join(d, f'{NAME}.html'), 'w').write(build_html(T, svgs))
+        html = os.path.join(d, f'{NAME}.html')
+        open(html, 'w').write(build_html(T, svgs))
         if want_pptx:
             k = build_pptx(T, paths, os.path.join(d, f'{NAME}.pptx'))
             assert k == TOTAL
-        print(f'built {lang}: {TOTAL} slides' + (' + pptx' if want_pptx else ''))
+            k = build_pdf(html, os.path.join(d, f'{NAME}.pdf'))
+            if k != TOTAL: sys.exit(f'{lang} pdf: {k} pages, expected {TOTAL}')
+        print(f'built {lang}: {TOTAL} slides' + (' + pptx + pdf' if want_pptx else ''))
         built += 1
     for w in WARN:
         print('WARN', w, file=sys.stderr)

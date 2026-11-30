@@ -13,7 +13,7 @@ One-hour talks as self-contained HTML slide decks. Each file works offline: open
 | 5 | [`05-agent-memory.html`](05-agent-memory.html) | 41 | Agent memory models: semantic, episodic and procedural memory, substrates, write/read/forget, architectures, memory poisoning, privacy and erasure, agnostic design |
 | 6 | [`06-mcp-in-depth.html`](06-mcp-in-depth.html) | 50 | MCP in depth, revision 2026-07-28: stateless core, authorization (resource metadata, CIMD, PKCE, resource indicators, step-up, enterprise-managed authorization, agent identity), tasks and multi round-trip requests, extensions, the registry, security, and a map of stable and in-development standards |
 
-**Short talks.** [`short/`](short/) holds short, light talks drawn in the block style of the proposal diagrams rather than with the slide engine below. Each has one generator, `build.py`, which writes the SVG slides, a self-contained HTML deck and a PowerPoint file (one image per slide, speaker notes included) in both languages.
+**Short talks.** [`short/`](short/) holds short, light talks drawn in the block style of the proposal diagrams rather than with the slide engine below. Each has one generator, `build.py`, which writes the SVG slides, a self-contained HTML deck, a PowerPoint file (one image per slide, speaker notes included) and a PDF in both languages.
 
 | Talk | Slides | About |
 |---|---|---|
@@ -65,7 +65,7 @@ Charlas de una hora como presentaciones HTML autocontenidas. Cada fichero funcio
 | 5 | [`es/05-agent-memory.html`](es/05-agent-memory.html) | 41 | Modelos de memoria de agentes: memoria semántica, episódica y procedimental, sustratos, escribir/leer/olvidar, arquitecturas, envenenamiento de memoria, privacidad y borrado, diseño agnóstico |
 | 6 | [`es/06-mcp-in-depth.html`](es/06-mcp-in-depth.html) | 50 | MCP en profundidad, revisión 2026-07-28: núcleo sin estado, autorización (metadatos del recurso, CIMD, PKCE, indicadores de recurso, ámbitos incrementales, autorización gestionada por la empresa, identidad de agentes), tasks y peticiones de varias vueltas, extensiones, el registro, seguridad, y un mapa de estándares estables y en desarrollo |
 
-**Charlas cortas.** [`short/`](short/) recoge charlas breves y distendidas dibujadas con el estilo de bloques de los diagramas de las propuestas, no con el motor de diapositivas. Cada una tiene un único generador, `build.py`, que escribe las diapositivas en SVG, una presentación HTML autocontenida y un PowerPoint (una imagen por diapositiva, con las notas del ponente) en los dos idiomas.
+**Charlas cortas.** [`short/`](short/) recoge charlas breves y distendidas dibujadas con el estilo de bloques de los diagramas de las propuestas, no con el motor de diapositivas. Cada una tiene un único generador, `build.py`, que escribe las diapositivas en SVG, una presentación HTML autocontenida, un PowerPoint (una imagen por diapositiva, con las notas del ponente) y un PDF en los dos idiomas.
 
 | Charla | Diapositivas | Tema |
 |---|---|---|

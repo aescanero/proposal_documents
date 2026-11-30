@@ -16,8 +16,9 @@
 .js.show-notes .slide.active .notes{display:block;position:fixed;left:0;right:0;bottom:0;margin:0;padding:16px 24px;max-width:none;background:rgba(15,23,42,.94);font-size:18px}
 #hint{position:fixed;right:12px;top:10px;font:12px 'JetBrains Mono',monospace;color:#64748b;display:none;transition:opacity 1s}
 .js #hint{display:block}
-@media print{@page{size:16in 9in;margin:0}html,body{background:#fff}#hint{display:none}
+@media print{@page{size:16in 9in;margin:0}html,body{background:#fff}#hint,.js #hint{display:none!important}
  .slide,.js .slide{display:block!important;position:static;width:16in;height:9in;margin:0;page-break-after:always;break-after:page}
+ .slide:last-of-type{page-break-after:auto;break-after:auto}
  .slide svg,.js .slide svg{width:16in;height:9in;box-shadow:none;border-radius:0}.notes,.js .notes{display:none!important}}
 </style>
 </head>

@@ -8,12 +8,13 @@ A light, nine-slide talk (~20 minutes): coding agents now write the YAML, pipeli
 |---|---|
 | [`en/agent-killed-the-devops-star.html`](en/agent-killed-the-devops-star.html) | the deck: one self-contained file, slides as inline SVG |
 | [`en/agent-killed-the-devops-star.pptx`](en/agent-killed-the-devops-star.pptx) | PowerPoint, 16:9, one 1920×1080 image per slide, speaker notes included |
+| [`en/agent-killed-the-devops-star.pdf`](en/agent-killed-the-devops-star.pdf) | PDF, 16:9, one page per slide, vector with selectable text; no speaker notes |
 | `en/slides/0N.svg` | the nine slides as SVG |
 | `build.py` | the only source: the text of both languages and the drawing. Everything else is generated |
 
 In the HTML: `→` `←` `Space` move, `N` shows the speaker notes, `F` goes fullscreen, `P` prints one slide per page. A click on the right or left half also moves.
 
-**Rebuilding.** Edit `build.py`, never the generated files, and run `python3 build.py` (`--no-pptx` skips the PowerPoint). It needs `python-pptx` and the Playwright Chromium, which rasterises the slides for the PowerPoint. The build fails when a text is estimated to overflow its box. The estimate is only an approximation, so look at the slides afterwards.
+**Rebuilding.** Edit `build.py`, never the generated files, and run `python3 build.py` (`--no-raster` skips the PowerPoint and the PDF). It needs `python-pptx` and the Playwright Chromium, which rasterises the slides for the PowerPoint and prints the PDF from the HTML deck. The build fails when a text is estimated to overflow its box. The estimate is only an approximation, so look at the slides afterwards.
 
 ---
 
@@ -25,9 +26,10 @@ Una charla distendida de nueve diapositivas (~20 minutos): los agentes de códig
 |---|---|
 | [`es/agent-killed-the-devops-star.html`](es/agent-killed-the-devops-star.html) | la presentación: un único fichero autocontenido, con las diapositivas como SVG inline |
 | [`es/agent-killed-the-devops-star.pptx`](es/agent-killed-the-devops-star.pptx) | PowerPoint 16:9, una imagen de 1920×1080 por diapositiva, con las notas del ponente |
+| [`es/agent-killed-the-devops-star.pdf`](es/agent-killed-the-devops-star.pdf) | PDF 16:9, una página por diapositiva, vectorial y con el texto seleccionable; sin notas del ponente |
 | `es/slides/0N.svg` | las nueve diapositivas en SVG |
 | `build.py` | la única fuente: el texto de los dos idiomas y el dibujo. Todo lo demás se genera |
 
 En el HTML: `→` `←` `Espacio` para moverse, `N` muestra las notas del ponente, `F` pasa a pantalla completa y `P` imprime una diapositiva por página. Un clic en la mitad derecha o izquierda también avanza o retrocede.
 
-**Regenerar.** Se edita `build.py`, nunca los ficheros generados, y se ejecuta `python3 build.py` (`--no-pptx` omite el PowerPoint). Necesita `python-pptx` y el Chromium de Playwright, que convierte las diapositivas en imágenes para el PowerPoint. La construcción falla si estima que un texto se sale de su caja. La estimación es aproximada, así que después hay que mirar las diapositivas.
+**Regenerar.** Se edita `build.py`, nunca los ficheros generados, y se ejecuta `python3 build.py` (`--no-raster` omite el PowerPoint y el PDF). Necesita `python-pptx` y el Chromium de Playwright, que convierte las diapositivas en imágenes para el PowerPoint e imprime el PDF a partir de la presentación HTML. La construcción falla si estima que un texto se sale de su caja. La estimación es aproximada, así que después hay que mirar las diapositivas.
