@@ -29,22 +29,15 @@ pal = {'fund': ('#eaf1ff', '#2563eb'), 'prot': ('#fff5e6', '#c2410c'), 'app': ('
 OLD = 'prot'   # classic profiles: orange, everywhere
 NEW = 'fund'   # new profiles: blue, everywhere (pair validated for CVD and contrast)
 WARN = []
-TOTAL = 9
+TOTAL = 11
 
 # ---------------------------------------------------------------- text
 TEXT = {
  'es': {
   'lang': 'es', 'deck': 'El agente mató a la DevOps Star',
-  's1': {'kicker': 'Charla distendida · 9 diapositivas · ~20 minutos',
-         't1': ['El ', ('agente', NEW), ' mató a'], 't2': ['la ', ('DevOps Star', OLD)],
-         'sub': ['Los agentes se quedan con las tareas;', 'los perfiles cambian. Sin funeral'],
-         'shuffle': 'El agente no sustituye perfiles: cambia el reparto del trabajo',
-         'nod': 'con perdón de The Buggles (1979)',
-         'old': 'Clásicos', 'new': 'Nuevos',
-         'chips_old': ['DevOps', 'SRE', 'Platform', 'Solutions Arch.'],
-         'chips_new': ['FDE', 'Ingeniero SDD', 'AI Platform', 'Evals'],
-         'b_old': ['¿Quién ha tocado', 'mi pipeline?'], 'b_new': ['Ya te he escrito', 'el pipeline'],
-         'foot': 'Perfiles de ingeniería en la era de los agentes · noviembre de 2026'},
+  's1': {'title': ['El agente mató a', 'la DevOps Star'],
+         'sub': 'Los agentes se quedan con las tareas; los perfiles cambian'},
+  'imported': {'date': '09/12/2026', 'tr': {}},
   's2': {'title': 'Los clásicos: lo que ya sabemos hacer',
          'sub': 'Cuatro perfiles que maduraron entre 2009 y 2022: automatizar, fiabilizar, dar plataforma, diseñar la solución',
          'labels': ['ARTEFACTO', 'SE MIDE POR', 'HÁBITAT', 'LEMA'],
@@ -130,6 +123,7 @@ TEXT = {
          'foot': 'Estado a noviembre de 2026 · ¿preguntas?'},
   'notes': [
     'Bienvenida. Veinte minutos, tono distendido. El título juega con «Video Killed the Radio Star»: una tecnología nueva parece matar a la anterior. Aquí la tecnología es el agente, que ya escribe el YAML, los pipelines y la IaC que hicieron famosa a la DevOps Star. Los perfiles nuevos (FDE, SDD, plataforma de IA, evals) son la respuesta humana a ese cambio, no los asesinos. Si alguien dice que a DevOps ya lo mató Platform Engineering en 2022: tampoco murió entonces.',
+    'Quién soy, en un minuto: más de 25 años en sistemas, plataformas, cloud y DevOps. Contad desde dónde miráis el tema: desde alguien que ha sido, y sigue siendo, esa DevOps Star.',
     'Los cuatro perfiles que casi todo el público conoce. Para cada uno, una idea: qué artefacto produce y cómo se le mide. Preguntad a la sala cuántos se reconocen en cada tarjeta.',
     'Los perfiles nuevos. FDE: un ingeniero que vive con el cliente y lleva el prototipo a producción. El término viene de Palantir; los laboratorios de IA lo popularizaron en 2025. SDD: la especificación es el artefacto principal y los agentes de código la implementan. Recordad: los nombres cambian rápido, lo que importa es el artefacto.',
     'La tabla dice lo mismo que las dos diapositivas anteriores, por ejes. Las barras son una opinión, no datos de una encuesta: decidlo en voz alta. El mensaje es la última banda: elegir dónde invertir la siguiente hora de aprendizaje.',
@@ -137,20 +131,24 @@ TEXT = {
     'Qué le pasa al DevOps. Deja lo que el agente ya hace mejor o más barato, conserva lo que da fiabilidad y empieza con lo nuevo: el agente es un tenant más, con identidad, permisos, evals y coste. Es la tercera mutación del perfil: automatizar, dar plataforma y ahora poner guardrails a los agentes.',
     'El Platform Engineer es el clásico que mejor sale parado: el agente no lo sustituye, es su nuevo usuario. La idea sigue siendo self-service con guardrails, pero ahora los golden paths también los recorre un agente, que necesita identidad, sandboxes, un gateway de modelos, coste por token y evals como gate.',
     'El agente se queda con tareas, no con perfiles. Cada perfil nuevo hereda de uno clásico. Al Solutions Architect, el que hacía la demo y la propuesta, lo sustituye el FDE, que la lleva a producción en casa del cliente. La DevOps Star deja de escribir YAML a mano y escribe la spec que el agente convierte en pipeline. El Platform Engineer pone guardrails también para agentes. El SLO del SRE se vuelve una eval que bloquea un release. Es una mutación, no un asesinato.',
-    'Tres acciones concretas para la semana que viene, y lo que no cambia: infraestructura como código, observabilidad, seguridad, code review y on-call. Turno de preguntas.'],
+    'Tres acciones concretas para la semana que viene, y lo que no cambia: infraestructura como código, observabilidad, seguridad, code review y on-call. Turno de preguntas.',
+    'La licencia: CC BY-NC 4.0, y el crédito de la foto de la portada, «Steam Machine» de lopezlago, CC BY-SA 2.0.'],
  },
  'en': {
   'lang': 'en', 'deck': 'The agent killed the DevOps Star',
-  's1': {'kicker': 'A light talk · 9 slides · ~20 minutes',
-         't1': ['The ', ('agent', NEW), ' killed'], 't2': ['the ', ('DevOps Star', OLD)],
-         'sub': ['Agents take the tasks;', 'profiles change. No funeral'],
-         'shuffle': 'The agent does not replace profiles: it reshuffles the work',
-         'nod': 'with apologies to The Buggles (1979)',
-         'old': 'Classic', 'new': 'New',
-         'chips_old': ['DevOps', 'SRE', 'Platform', 'Solutions Arch.'],
-         'chips_new': ['FDE', 'SDD engineer', 'AI Platform', 'Evals'],
-         'b_old': ['Who touched', 'my pipeline?'], 'b_new': ['I already wrote', 'your pipeline'],
-         'foot': 'Engineering profiles in the age of agents · November 2026'},
+  's1': {'title': ['The agent killed', 'the DevOps Star'],
+         'sub': 'Agents take the tasks; profiles change'},
+  'imported': {'date': '09/12/2026', 'tr': {
+      'Información de Licencia': 'License information',
+      'Presentación - CC BY-NC 4.0': 'Presentation - CC BY-NC 4.0',
+      'Esta presentación está licenciada bajo Creative Commons Atribución-NoComercial 4.0 Internacional. Libre de compartir y adaptar con atribución y sin fines comerciales.':
+          'This presentation is licensed under Creative Commons Attribution-NonCommercial 4.0 International. Free to share and adapt with attribution and for non-commercial purposes.',
+      'Restricciones:': 'Restrictions:', ' Uso no comercial | ': ' Non-commercial use | ',
+      'Requisitos:': 'Requirements:', ' Atribución del autor': ' Attribution to the author',
+      'Imagen de Steam Machine - CC BY-SA 2.0': 'Steam Machine image - CC BY-SA 2.0',
+      ' por lopezlago, disponible en Wikimedia Commons': ' by lopezlago, available on Wikimedia Commons',
+      'Licenciada bajo Creative Commons Atribución-Compartir Igual 2.0. Imagen utilizada con crédito.':
+          'Licensed under Creative Commons Attribution-ShareAlike 2.0. Image used with credit.'}},
   's2': {'title': 'The classics: what we already know how to do',
          'sub': 'Four profiles that matured between 2009 and 2022: automate, make reliable, provide a platform, design the solution',
          'labels': ['ARTEFACT', 'MEASURED BY', 'HABITAT', 'MOTTO'],
@@ -236,6 +234,7 @@ TEXT = {
          'foot': 'As of November 2026 · questions?'},
   'notes': [
     'Welcome. Twenty minutes, relaxed tone. The title plays on «Video Killed the Radio Star»: a new technology seems to kill the old one. Here the technology is the agent, which already writes the YAML, the pipelines and the IaC that made the DevOps Star famous. The new profiles (FDE, SDD, AI platform, evals) are the human answer to that change, not the killers. If someone says platform engineering already killed DevOps in 2022: it did not die then either.',
+    'Who I am, in one minute: more than 25 years in systems, platforms, cloud and DevOps. Say where you look at the subject from: someone who has been, and still is, that DevOps Star.',
     'The four profiles almost everyone in the room knows. For each one, a single idea: what artefact it produces and how it is measured. Ask the room how many recognise themselves in each card.',
     'The new profiles. FDE: an engineer who lives with the customer and takes the prototype to production. The term comes from Palantir; AI labs made it popular in 2025. SDD: the specification is the main artefact and coding agents implement it. Remember: the names change fast, the artefact is what matters.',
     'The table says the same as the two previous slides, axis by axis. The bars are an opinion, not survey data: say so out loud. The message is the last band: choosing where to invest the next hour of learning.',
@@ -243,7 +242,8 @@ TEXT = {
     'What happens to DevOps. It drops what the agent already does better or cheaper, keeps what makes things reliable, and starts on the new: the agent is just another tenant, with identity, permissions, evals and cost. It is the third mutation of the profile: automate, provide a platform, and now put guardrails on agents.',
     'The Platform Engineer is the classic profile that comes out best: the agent does not replace it, it is its new user. The idea is still self-service with guardrails, but now an agent walks the golden paths too, and it needs identity, sandboxes, a model gateway, cost per token and evals as a gate.',
     "The agent takes tasks, not profiles. Each new profile inherits from a classic one. The Solutions Architect, who built the demo and the proposal, is replaced by the FDE, who takes it to production at the customer's site. The DevOps Star stops writing YAML by hand and writes the spec the agent turns into a pipeline. The Platform Engineer puts guardrails in place for agents too. The SRE's SLO becomes an eval that blocks a release. It is a mutation, not a murder.",
-    'Three concrete actions for next week, and what does not change: infrastructure as code, observability, security, review and on-call. Questions.'],
+    'Three concrete actions for next week, and what does not change: infrastructure as code, observability, security, review and on-call. Questions.',
+    'The licence: CC BY-NC 4.0, and the credit for the cover photo, «Steam Machine» by lopezlago, CC BY-SA 2.0.'],
  },
 }
 
@@ -441,48 +441,82 @@ def svg_open(n, label):
     o.append(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
 
 # ---------------------------------------------------------------- slides
-def slide1(T):
-    S = T['s1']; svg_open(1, T['deck'])
-    text(80, 150, S['kicker'], 22, 600, pal['out'][1], ls='0.5')
-    rich(76, 300, S['t1'], 104); rich(76, 418, S['t2'], 104)
-    fit(''.join(p if isinstance(p, str) else p[0] for p in S['t2']), 104, 800, 980, 's1 title', )
-    for i, ln in enumerate(S['sub']):
-        text(80, 484 + i * 40, ln, 30, 500, SUB); fit(ln, 30, 500, 880, 's1 sub')
-    text(80, 568, S['nod'], 20, 400, '#9ca3af', italic=True)
-    # chip rows
-    for row, (lab, chips, key) in enumerate([(S['old'], S['chips_old'], OLD), (S['new'], S['chips_new'], NEW)]):
-        y = 620 + row * 92
-        bg, fg = pal[key]
-        text(80, y + 40, lab, 20, 700, fg)
-        x = 210
-        for ch in chips:
-            w = est(ch, 20, 600) + 44
-            rect(x, y, w, 58, bg, fg, rx=29, sw=2)
-            text(x + w / 2, y + 37, ch, 20, 600, TXT, 'middle')
-            x += w + 16
-    o.append(f'<path d="M150,684 l0,40" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah1)"/>')
-    text(80, 836, S['shuffle'], 20, 400, SUB, italic=True); fit(S['shuffle'], 20, 400, 900, 's1 shuffle')
-    # scene
-    o.append(f'<ellipse cx="1470" cy="880" rx="420" ry="26" fill="#f3f4f6"/>')
-    robot(1230, 535, 1.05, OLD, 'retro', 'dizzy', ('radio', 'pager'))
-    o.append(f'<g transform="rotate(-24 1080 560)"><path d="{star_path(1080, 560, 46)}" fill="#facc15" stroke="{INK}" stroke-width="3.2" stroke-linejoin="round"/>'
-             f'<path d="M1066,526 L1082,552 L1070,568 L1088,594" fill="none" stroke="{INK}" stroke-width="3"/></g>')
-    for dx, dy in ((1150, 520), (1310, 512), (1340, 548)):
-        o.append(f'<path d="{star_path(dx, dy, 9)}" fill="#fde68a" stroke="#ca8a04" stroke-width="1.5"/>')
-    robot(1680, 520, 1.1, NEW, 'modern', 'happy', ('laptop',), flip=True)
-    for i in range(3):
-        o.append(f'<line x1="{1490 - i*30}" y1="{760 + i*26}" x2="{1440 - i*30}" y2="{760 + i*26}" stroke="#93c5fd" stroke-width="5" stroke-linecap="round"/>')
-    bubble(1020, 300, 320, S['b_old'], 1215, 478, 23)
-    bubble(1560, 300, 290, S['b_new'], 1640, 450, 23)
-    rect(0, 960, W, 120, '#f9fafb', '#f9fafb', rx=0, sw=0)
-    o.append(f'<line x1="0" y1="960" x2="{W}" y2="960" stroke="#e5e7eb" stroke-width="2"/>')
-    text(80, 1030, S['foot'], 22, 500, SUB)
-    text(W - 60, 1030, f'1/{TOTAL}', 18, 500, '#9ca3af', 'end', font=MONO)
+SRC = os.path.join(HERE, 'source')
+
+def b64(path_or_bytes, mime):
+    import base64
+    data = path_or_bytes if isinstance(path_or_bytes, bytes) else open(path_or_bytes, 'rb').read()
+    return f'data:{mime};base64,' + base64.b64encode(data).decode()
+
+def cover_photo():
+    # The source photo is a 1.1 MB PNG; a JPEG keeps the pages light and looks the same.
+    import io
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.open(os.path.join(SRC, 'cover-background.png')).convert('RGB').save(buf, 'JPEG', quality=88)
+    return b64(buf.getvalue(), 'image/jpeg')
+
+def slide_cover(T):
+    """The cover of the source deck (photo, dark top gradient, grey Open Sans title, blue rules), with this talk's title."""
+    S = T['s1']
+    o.clear()
+    o.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{e(T["deck"])}">')
+    font = b64(os.path.join(SRC, 'open-sans-latin-700-normal.woff2'), 'font/woff2')
+    o.append(f"<defs><style>@font-face{{font-family:'Open Sans Cover';font-weight:700;src:url({font}) format('woff2')}}</style>"
+             '<linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">'
+             '<stop offset="0" stop-color="#1c1c1c"/><stop offset="0.8" stop-color="#1c1c1c" stop-opacity="0"/></linearGradient>'
+             '<linearGradient id="cr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f6aa8"/><stop offset="1" stop-color="#7b9fc9"/></linearGradient></defs>')
+    o.append(f'<image href="{cover_photo()}" x="0" y="0" width="{W}" height="{H}" preserveAspectRatio="none"/>')
+    o.append(f'<rect x="0" y="0" width="{W}" height="538" fill="url(#cg)"/>')
+    cf = "'Open Sans Cover','Open Sans',Arial,sans-serif"
+    for k, ln in enumerate(S['title']):
+        o.append(f'<text x="{W/2}" y="{108 + k*120}" font-family="{cf}" font-size="96" font-weight="700" fill="#cccccc" text-anchor="middle">{e(ln)}</text>')
+        fit(ln, 96, 700, 1800, 'cover title')
+    o.append(f'<rect x="426" y="244" width="964" height="5" rx="2" fill="url(#cr)"/>')
+    o.append(f'<text x="{W/2}" y="318" font-family="{cf}" font-size="34" font-weight="700" fill="#cccccc" text-anchor="middle">{e(S["sub"])}</text>')
+    o.append(f'<line x1="82" y1="1010" x2="{82+1756}" y2="1010" stroke="#7b9fc9" stroke-width="1.5"/>')
     o.append('</svg>'); return '\n'.join(o)
 
-def profiles(T, key, n, robot_args):
-    S = T[f's{n}']; svg_open(n, S['title'])
-    header(S['title'], S['sub'], key, f's{n}')
+def render_imported(T):
+    """CV and licence slides from source/imported.pptx, as 1920x1080 SVGs wrapping a 3840x2160 render.
+
+    The date is this talk's; the English deck gets the licence slide translated. LibreOffice
+    renders them, so Open Sans must be installed or the CV silently changes font."""
+    import shutil, glob
+    from pptx import Presentation
+    if 'Open Sans' not in subprocess.run(['fc-list', ':', 'family'], capture_output=True, text=True).stdout:
+        sys.exit('Open Sans is not installed (apt-get install fonts-open-sans): the CV would render in another font')
+    I = T['imported']
+    tmp = tempfile.mkdtemp()
+    deck = os.path.join(tmp, 'imported.pptx')
+    prs = Presentation(os.path.join(SRC, 'imported.pptx'))
+    changed = 0
+    for sl in prs.slides:
+        for sh in sl.shapes:
+            if not sh.has_text_frame: continue
+            for para in sh.text_frame.paragraphs:
+                for r in para.runs:
+                    t = r.text
+                    if '19/11/2025' in t:
+                        t = t.replace('19/11/2025', I['date']); changed += 1
+                    t = I['tr'].get(t, t)
+                    if t != r.text: r.text = t
+    if changed < 2: sys.exit(f'imported slides: expected the date in both footers, replaced {changed}')
+    prs.save(deck)
+    subprocess.run(['soffice', '--headless', '--convert-to', 'pdf', '--outdir', tmp, deck], check=True, capture_output=True)
+    subprocess.run(['pdftoppm', '-r', '288', '-png', os.path.join(tmp, 'imported.pdf'), os.path.join(tmp, 'p')], check=True)
+    pngs = sorted(glob.glob(os.path.join(tmp, 'p-*.png')))
+    if len(pngs) != 2: sys.exit(f'imported slides: rendered {len(pngs)} pages, expected 2')
+    out = []
+    for png, label in zip(pngs, ('CV', T['imported']['tr'].get('Información de Licencia', 'Información de Licencia'))):
+        out.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{e(label)}">'
+                   f'<image href="{b64(png, "image/png")}" x="0" y="0" width="{W}" height="{H}"/></svg>')
+    shutil.rmtree(tmp, ignore_errors=True)
+    return out
+
+def profiles(T, key, n, robot_args, sk):
+    S = T[sk]; svg_open(n, S['title'])
+    header(S['title'], S['sub'], key, sk)
     x0, y0, w, h, gap = 60, 176, 352, 560, 22
     for i, (name, purpose, vals) in enumerate(S['cards']):
         card(x0 + i * (w + gap), y0, w, h, key, i + 1, name, purpose, S['labels'], vals, f's{n} card {i+1}')
@@ -505,8 +539,8 @@ def profiles(T, key, n, robot_args):
     footer(T, n)
     o.append('</svg>'); return '\n'.join(o)
 
-def slide4(T):
-    S = T['s4']; svg_open(4, S['title'])
+def slide4(T, n):
+    S = T['s4']; svg_open(n, S['title'])
     header(S['title'], S['sub'], 'ops', 's4')
     x0, y0 = 60, 176
     cw = [250, 395, 395]; rh = 82
@@ -550,7 +584,7 @@ def slide4(T):
     robot(200, 800, 0.44, 'ops', 'modern', 'wink', ())
     text(340, 856, S['band'][0], 30, 700, TXT); text(340, 904, S['band'][1], 30, 700, pal['ops'][1])
     fit(S['band'][1], 30, 700, 1480, 's4 band')
-    footer(T, 4)
+    footer(T, n)
     o.append('</svg>'); return '\n'.join(o)
 
 def slide5(T, n):
@@ -753,10 +787,12 @@ def slide_platform(T, n):
     o.append('</svg>'); return '\n'.join(o)
 
 def build_svgs(T):
-    return [slide1(T),
-            profiles(T, OLD, 2, ('retro', 'happy', ('wrench', 'pager'))),
-            profiles(T, NEW, 3, ('modern', 'happy', ('clipboard', 'headset'))),
-            slide4(T), slide_sdlc(T, 5), slide_devops(T, 6), slide_platform(T, 7), slide5(T, 8), slide6(T, 9)]
+    cv, licence = render_imported(T)
+    return [slide_cover(T), cv,
+            profiles(T, OLD, 3, ('retro', 'happy', ('wrench', 'pager')), 's2'),
+            profiles(T, NEW, 4, ('modern', 'happy', ('clipboard', 'headset')), 's3'),
+            slide4(T, 5), slide_sdlc(T, 6), slide_devops(T, 7), slide_platform(T, 8), slide5(T, 9), slide6(T, 10),
+            licence]
 
 # ---------------------------------------------------------------- html
 CSS = """
@@ -813,7 +849,9 @@ const fs = require('fs');
     const svg = fs.readFileSync(src, 'utf8');
     await p.setContent('<html><body style="margin:0">' + svg + '</body></html>');
     await p.evaluate(() => document.fonts.ready);
-    await p.screenshot({ path: dst, clip: { x: 0, y: 0, width: 1920, height: 1080 } });
+    const opts = { path: dst, clip: { x: 0, y: 0, width: 1920, height: 1080 } };
+    if (dst.endsWith('.jpg')) { opts.type = 'jpeg'; opts.quality = 90; }
+    await p.screenshot(opts);
   }
   await b.close();
 })().catch(e => { console.error(e); process.exit(1); });
@@ -825,7 +863,8 @@ def build_pptx(T, svg_paths, out):
     tmp = tempfile.mkdtemp()
     js = os.path.join(tmp, 'render.js')
     open(js, 'w').write(RENDER_JS)
-    pngs = [os.path.join(tmp, f'{i:02d}.png') for i in range(1, len(svg_paths) + 1)]
+    # Slides that carry a photo or a rendered page compress far better as JPEG; drawn slides stay PNG.
+    pngs = [os.path.join(tmp, f'{i:02d}.' + ('jpg' if '<image ' in open(sp).read() else 'png')) for i, sp in enumerate(svg_paths, 1)]
     subprocess.run(['node', js, json.dumps(list(zip(svg_paths, pngs)))], check=True)
     prs = Presentation()
     prs.slide_width, prs.slide_height = Emu(12192000), Emu(6858000)   # 16:9, 13.333 x 7.5 in
