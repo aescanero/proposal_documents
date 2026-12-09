@@ -132,7 +132,7 @@ TEXT = {
     'El Platform Engineer es el clásico que mejor sale parado: el agente no lo sustituye, es su nuevo usuario. La idea sigue siendo self-service con guardrails, pero ahora los golden paths también los recorre un agente, que necesita identidad, sandboxes, un gateway de modelos, coste por token y evals como gate.',
     'El agente se queda con tareas, no con perfiles. Cada perfil nuevo hereda de uno clásico. Al Solutions Architect, el que hacía la demo y la propuesta, lo sustituye el FDE, que la lleva a producción en casa del cliente. La DevOps Star deja de escribir YAML a mano y escribe la spec que el agente convierte en pipeline. El Platform Engineer pone guardrails también para agentes. El SLO del SRE se vuelve una eval que bloquea un release. Es una mutación, no un asesinato.',
     'Tres acciones concretas para la semana que viene, y lo que no cambia: infraestructura como código, observabilidad, seguridad, code review y on-call. Turno de preguntas.',
-    'La licencia: CC BY-NC 4.0, y el crédito de la foto de la portada, «Steam Machine» de lopezlago, CC BY-SA 2.0.'],
+    'La licencia: CC BY-NC 4.0, y el crédito de la foto de la portada, «Steam Machine» de lopezlago, CC BY-SA 2.0. Los robots los he hecho yo con un modelo de imagen.'],
  },
  'en': {
   'lang': 'en', 'deck': 'The agent killed the DevOps Star',
@@ -243,7 +243,7 @@ TEXT = {
     'The Platform Engineer is the classic profile that comes out best: the agent does not replace it, it is its new user. The idea is still self-service with guardrails, but now an agent walks the golden paths too, and it needs identity, sandboxes, a model gateway, cost per token and evals as a gate.',
     "The agent takes tasks, not profiles. Each new profile inherits from a classic one. The Solutions Architect, who built the demo and the proposal, is replaced by the FDE, who takes it to production at the customer's site. The DevOps Star stops writing YAML by hand and writes the spec the agent turns into a pipeline. The Platform Engineer puts guardrails in place for agents too. The SRE's SLO becomes an eval that blocks a release. It is a mutation, not a murder.",
     'Three concrete actions for next week, and what does not change: infrastructure as code, observability, security, review and on-call. Questions.',
-    'The licence: CC BY-NC 4.0, and the credit for the cover photo, «Steam Machine» by lopezlago, CC BY-SA 2.0.'],
+    'The licence: CC BY-NC 4.0, and the credit for the cover photo, «Steam Machine» by lopezlago, CC BY-SA 2.0. I made the robots with an image model.'],
  },
 }
 
@@ -335,8 +335,62 @@ def star_path(cx, cy, r, ri=None):
         pts.append(f'{cx + rr*math.cos(a):.1f},{cy + rr*math.sin(a):.1f}')
     return 'M' + ' L'.join(pts) + ' Z'
 
-def robot(cx, top, s, key, style='retro', mood='happy', acc=(), flip=False):
-    """A cartoon robot, about 220 x 330 units at scale 1, head top at `top`."""
+# Tin-toy robots drawn by the author with an image model, in source/robots/<season>/<name>.webp.
+# Every file is 864 px wide, cropped only at the top, with the feet resting 10 px above the bottom
+# edge and the body centred at x = 425; that is what lets one box fit all of them.
+SEASON = 'xmas'
+ROBOT_ART = {
+    ('retro', frozenset({'wrench', 'pager'}), 'happy'): 'classic-wrench-pager',
+    ('retro', frozenset({'wrench'}), 'happy'): 'classic-wrench-pager',
+    ('retro', frozenset({'key', 'badge'}), 'happy'): 'classic-key-badge',
+    ('retro', frozenset({'clipboard'}), 'happy'): 'classic-clipboard',
+    ('retro', frozenset({'headset', 'badge', 'clipboard'}), 'happy'): 'classic-headset-badge-clipboard',
+    ('modern', frozenset({'clipboard', 'headset'}), 'happy'): 'modern-headset-clipboard',
+    ('modern', frozenset({'laptop'}), 'happy'): 'modern-laptop',
+    ('modern', frozenset({'headset'}), 'happy'): 'modern-headset',
+    ('modern', frozenset({'wave'}), 'happy'): 'modern-wave',
+    ('modern', frozenset(), 'wink'): 'modern-wink',
+}
+ART_W, ART_CX, ART_FEET = 864, 425, 10      # source width, body centre, feet above the bottom edge
+ART_UNIT = 368 / 967 * 1.12                 # vector units per source pixel: antenna-to-feet, a little larger
+MISSING_ROBOTS = set()
+_art_cache = {}
+
+def robot_image(name):
+    """(data URI, width, height) of a robot as a 600 px tall lossy WebP, or None if it is not drawn yet."""
+    if name in _art_cache: return _art_cache[name]
+    import io
+    from PIL import Image
+    res = None
+    for season in (SEASON, 'plain' if SEASON == 'xmas' else 'xmas'):
+        path = os.path.join(HERE, 'source', 'robots', season, name + '.webp')
+        if os.path.exists(path):
+            im = Image.open(path).convert('RGBA')
+            w, h = im.size
+            small = im.resize((round(w * 600 / h), 600), Image.LANCZOS)
+            buf = io.BytesIO(); small.save(buf, 'WEBP', quality=85, method=6)
+            res = (b64(buf.getvalue(), 'image/webp'), w, h)
+            break
+    _art_cache[name] = res
+    return res
+
+def robot(cx, top, s, key, style='retro', mood='happy', acc=(), flip=False, face='left'):
+    """A robot whose head top is at `top` and feet at `top + 316*s`.
+
+    A tin-toy picture when one exists for (style, accessories, mood), facing `face`; otherwise the
+    vector cartoon, about 220 x 330 units at scale 1, mirrored by `flip`."""
+    name = ROBOT_ART.get((style, frozenset(acc), mood))
+    art = robot_image(name) if name else None
+    if art:
+        uri, w, h = art
+        k = ART_UNIT * s
+        feet = top + 316 * s
+        y = feet + ART_FEET * k - h * k
+        tr = f'translate({cx},0) scale(-1,1) translate({-cx},0)' if face == 'right' else ''
+        o.append(f'<image href="{uri}" x="{cx - ART_CX * k:.1f}" y="{y:.1f}" width="{w * k:.1f}" height="{h * k:.1f}"'
+                 + (f' transform="{tr}"' if tr else '') + '/>')
+        return
+    MISSING_ROBOTS.add(name or f'{style}/{mood}/{"+".join(sorted(acc))}')
     bg, fg = pal[key]
     sx = -s if flip else s
     g = [f'<g transform="translate({cx},{top}) scale({sx},{s})" stroke="{INK}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">']
@@ -522,8 +576,8 @@ def profiles(T, key, n, robot_args, sk):
         card(x0 + i * (w + gap), y0, w, h, key, i + 1, name, purpose, S['labels'], vals, f's{n} card {i+1}')
     # robot area
     rect(1556, y0, 304, h, pal[key][0], pal[key][0], rx=20, sw=0)
-    robot(1708, y0 + 222, 0.78, key, *robot_args)
-    bubble(1578, y0 + 22, 260, S['bubble'], 1700, y0 + 200, 21)
+    robot(1708, y0 + 266, 0.74, key, *robot_args)
+    bubble(1578, y0 + 22, 260, S['bubble'], 1700, y0 + 250, 21)
     # timeline
     ty = 830
     text(60, ty - 22, S['tl_title'], 20, 700, TXT)
@@ -581,7 +635,7 @@ def slide4(T, n):
     text(cx0 + cwid - 24, cy0 + chei - 12, S['note'], 15, 400, '#9ca3af', 'end', italic=True)
     # band
     rect(60, 780, 1800, 180, pal['ops'][0], pal['ops'][1], rx=20, sw=2)
-    robot(200, 800, 0.44, 'ops', 'modern', 'wink', ())
+    robot(200, 800, 0.44, 'ops', 'modern', 'wink', (), face='right')
     text(340, 856, S['band'][0], 30, 700, TXT); text(340, 904, S['band'][1], 30, 700, pal['ops'][1])
     fit(S['band'][1], 30, 700, 1480, 's4 band')
     footer(T, n)
@@ -614,7 +668,7 @@ def slide5(T, n):
     # robots handing over the keys
     rx0 = 1460
     rect(rx0, y0 + 40, 400, 4 * ch + 3 * gap, pal['app'][0], pal['app'][0], rx=20, sw=0)
-    robot(rx0 + 110, y0 + 290, 0.7, OLD, 'retro', 'happy', ('key', 'badge'))
+    robot(rx0 + 110, y0 + 290, 0.7, OLD, 'retro', 'happy', ('key', 'badge'), face='right')
     robot(rx0 + 305, y0 + 300, 0.66, NEW, 'modern', 'happy', ('headset',), flip=True)
     bubble(rx0 + 24, y0 + 64, 300, S['bubble'], rx0 + 110, y0 + 270, 21)
     # band
@@ -707,8 +761,8 @@ def slide_sdlc(T, n):
         for k, ln in enumerate(wrap(d, 23, 400, iw - 50)[:2]):
             text(x + 26, iy + 112 + k * 34, ln, 23, 400, TXT)
     rect(1545, iy, 315, 270, pal['out'][0], pal['out'][0], rx=20, sw=0)
-    robot(1625, iy + 30, 0.62, OLD, 'retro', 'happy', ('clipboard',))
-    robot(1760, iy + 40, 0.56, NEW, 'modern', 'happy', ('laptop',), flip=True)
+    robot(1630, iy + 91, 0.52, OLD, 'retro', 'happy', ('clipboard',), face='right')
+    robot(1780, iy + 91, 0.52, NEW, 'modern', 'happy', ('laptop',), flip=True)
     footer(T, n)
     o.append('</svg>'); return '\n'.join(o)
 
@@ -734,8 +788,8 @@ def slide_devops(T, n):
             yy += 28 * len(lines) + 34
     # robot: the DevOps Star, mutated
     rect(1495, y0, 365, h, pal[OLD][0], pal[OLD][0], rx=20, sw=0)
-    robot(1680, y0 + 150, 0.72, OLD, 'retro', 'happy', ('headset', 'badge', 'clipboard'))
-    bubble(1520, y0 + 18, 315, S['bubble'], 1650, y0 + 120, 22)
+    robot(1680, y0 + 200, 0.64, OLD, 'retro', 'happy', ('headset', 'badge', 'clipboard'))
+    bubble(1520, y0 + 18, 315, S['bubble'], 1650, y0 + 168, 22)
     # chain of mutations
     cy = 650
     text(60, cy + 24, S['chain_title'], 22, 700, TXT)
@@ -775,7 +829,7 @@ def slide_platform(T, n):
     # robot: the platform engineer and its new user
     rx0 = 1495; rh_ = 70 + 5 * rh - 8 + 0
     rect(rx0, y0, 365, rh_ + 56, pal['plat'][0], pal['plat'][0], rx=20, sw=0)
-    robot(rx0 + 110, y0 + 250, 0.62, OLD, 'retro', 'happy', ('wrench',))
+    robot(rx0 + 110, y0 + 250, 0.62, OLD, 'retro', 'happy', ('wrench',), face='right')
     robot(rx0 + 275, y0 + 270, 0.56, NEW, 'modern', 'happy', ('laptop',), flip=True)
     bubble(rx0 + 20, y0 + 26, 260, S['bubble'], rx0 + 110, y0 + 232, 22)
     # band
@@ -904,7 +958,12 @@ def build_pdf(html_path, out):
 
 # ---------------------------------------------------------------- main
 def main():
+    global SEASON
     want_pptx = not ({'--no-pptx', '--no-raster'} & set(sys.argv))
+    if '--season' in sys.argv:
+        i = sys.argv.index('--season')
+        SEASON = sys.argv[i + 1] if i + 1 < len(sys.argv) else ''
+        if SEASON not in ('xmas', 'plain'): sys.exit('--season takes xmas or plain')
     built = 0
     for lang, T in TEXT.items():
         d = os.path.join(HERE, lang); sd = os.path.join(d, 'slides')
@@ -925,6 +984,8 @@ def main():
         built += 1
     for w in WARN:
         print('WARN', w, file=sys.stderr)
+    for m in sorted(MISSING_ROBOTS):
+        print('NOTE robot still drawn as a vector:', m, file=sys.stderr)
     # A build that built nothing proves nothing.
     if built != 2: sys.exit('expected 2 languages')
     if WARN: sys.exit(f'{len(WARN)} text-fit warnings')
