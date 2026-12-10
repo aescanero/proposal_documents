@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="References">
+<defs><marker id="ah12" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh12" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
+<rect width="1920" height="1080" fill="#ffffff"/>
+<text x="60" y="78" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="44" font-weight="800" fill="#1f2937" text-anchor="start">References</text>
+<text x="60" y="118" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="400" fill="#4b5563" text-anchor="start">The definitions in this talk, at their original source (checked in December 2026)</text>
+<rect x="60" y="136" width="120" height="6" rx="3" fill="#6b7280"/>
+<rect x="60" y="176" width="586" height="386" rx="14" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<rect x="60" y="176" width="586" height="56" rx="14" fill="#f3f4f6"/><rect x="60" y="218" width="586" height="14" fill="#f3f4f6"/>
+<circle cx="90" cy="204" r="16" fill="#6b7280"/>
+<text x="90" y="210" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="118" y="213" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="800" fill="#1f2937" text-anchor="start">Anthropic</text>
+<text x="84" y="272" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">Building effective agents (2024)</text>
+<a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank">
+<text x="84" y="300" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">anthropic.com/engineering/building-effective-agents</text>
+</a>
+<text x="84" y="348" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">Demystifying evals for AI agents (2026)</text>
+<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank">
+<text x="84" y="376" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">anthropic.com/engineering/demystifying-evals-…</text>
+</a>
+<text x="84" y="424" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">Claude Code: best practices</text>
+<a href="https://code.claude.com/docs/en/best-practices" target="_blank">
+<text x="84" y="452" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">code.claude.com/docs/en/best-practices</text>
+</a>
+<rect x="667" y="176" width="586" height="386" rx="14" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<rect x="667" y="176" width="586" height="56" rx="14" fill="#f3f4f6"/><rect x="667" y="218" width="586" height="14" fill="#f3f4f6"/>
+<circle cx="697" cy="204" r="16" fill="#6b7280"/>
+<text x="697" y="210" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="725" y="213" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="800" fill="#1f2937" text-anchor="start">OpenAI</text>
+<text x="691" y="272" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">What FDE means at OpenAI (2026)</text>
+<a href="https://openai.com/index/forward-deployed-engineering-means/" target="_blank">
+<text x="691" y="300" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">openai.com/index/forward-deployed-engineering-means</text>
+</a>
+<rect x="1274" y="176" width="586" height="386" rx="14" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<rect x="1274" y="176" width="586" height="56" rx="14" fill="#f3f4f6"/><rect x="1274" y="218" width="586" height="14" fill="#f3f4f6"/>
+<circle cx="1304" cy="204" r="16" fill="#6b7280"/>
+<text x="1304" y="210" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1332" y="213" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="800" fill="#1f2937" text-anchor="start">Palantir</text>
+<text x="1298" y="272" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">Dev versus Delta: Demystifying Engineering Roles</text>
+<a href="https://blog.palantir.com/" target="_blank">
+<text x="1298" y="300" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">blog.palantir.com</text>
+</a>
+<text x="1298" y="348" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">Job posting: Forward Deployed Software Engineer</text>
+<a href="https://jobs.lever.co/palantir" target="_blank">
+<text x="1298" y="376" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">jobs.lever.co/palantir</text>
+</a>
+<rect x="60" y="584" width="586" height="386" rx="14" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<rect x="60" y="584" width="586" height="56" rx="14" fill="#f3f4f6"/><rect x="60" y="626" width="586" height="14" fill="#f3f4f6"/>
+<circle cx="90" cy="612" r="16" fill="#6b7280"/>
+<text x="90" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="118" y="621" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="800" fill="#1f2937" text-anchor="start">Google</text>
+<text x="84" y="680" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">Site Reliability Engineering, ch. 1 (2016)</text>
+<a href="https://sre.google/sre-book/introduction/" target="_blank">
+<text x="84" y="708" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">sre.google/sre-book/introduction</text>
+</a>
+<text x="84" y="756" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">DORA 2025: State of AI-assisted Software Dev.</text>
+<a href="https://dora.dev/dora-report-2025/" target="_blank">
+<text x="84" y="784" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">dora.dev/dora-report-2025</text>
+</a>
+<rect x="667" y="584" width="586" height="386" rx="14" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<rect x="667" y="584" width="586" height="56" rx="14" fill="#f3f4f6"/><rect x="667" y="626" width="586" height="14" fill="#f3f4f6"/>
+<circle cx="697" cy="612" r="16" fill="#6b7280"/>
+<text x="697" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="725" y="621" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="800" fill="#1f2937" text-anchor="start">IBM</text>
+<text x="691" y="680" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">What is DevOps? · What is platform engineering?</text>
+<a href="https://www.ibm.com/think/topics/devops" target="_blank">
+<text x="691" y="708" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">ibm.com/think/topics/devops · …/platform-engineering</text>
+</a>
+<text x="691" y="756" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">What are AI agents?</text>
+<a href="https://www.ibm.com/think/topics/ai-agents" target="_blank">
+<text x="691" y="784" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">ibm.com/think/topics/ai-agents</text>
+</a>
+<text x="691" y="832" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">Agent Development Lifecycle (ADLC)</text>
+<a href="https://www.ibm.com/think/topics/agent-development-lifecycle-adlc" target="_blank">
+<text x="691" y="860" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">ibm.com/think/topics/agent-development-lifecycle-adlc</text>
+</a>
+<rect x="1274" y="584" width="586" height="386" rx="14" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<rect x="1274" y="584" width="586" height="56" rx="14" fill="#f3f4f6"/><rect x="1274" y="626" width="586" height="14" fill="#f3f4f6"/>
+<circle cx="1304" cy="612" r="16" fill="#6b7280"/>
+<text x="1304" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="1332" y="621" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="800" fill="#1f2937" text-anchor="start">Accenture</text>
+<text x="1298" y="680" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">Accenture and Anthropic: 30,000 trained on Claude</text>
+<a href="https://newsroom.accenture.com/news/2025/accenture-and-anthropic-launch-multi-year-partnership-to-drive-enterprise-ai-innovation-and-value-across-industries" target="_blank">
+<text x="1298" y="708" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">newsroom.accenture.com · 9/12/2025</text>
+</a>
+<text x="1298" y="756" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">FDE programme with ServiceNow (May 2026)</text>
+<a href="https://newsroom.accenture.com/news/2026/servicenow-and-accenture-launch-forward-deployed-engineering-program-to-scale-agentic-ai-across-the-enterprise" target="_blank">
+<text x="1298" y="784" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">newsroom.accenture.com · 2026</text>
+</a>
+<text x="1298" y="832" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">FDE programme with Workday (October 2026)</text>
+<a href="https://newsroom.accenture.com/news/2026/accenture-launches-forward-deployed-engineering-program-with-workday-to-reinvent-work-for-the-agentic-ai-era" target="_blank">
+<text x="1298" y="860" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">newsroom.accenture.com · 2026</text>
+</a>
+<text x="1860" y="1056" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#9ca3af" text-anchor="end">The agent killed the DevOps Star · 12/13</text>
+</svg>
