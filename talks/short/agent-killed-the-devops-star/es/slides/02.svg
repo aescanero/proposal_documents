@@ -43,22 +43,24 @@
 <circle cx="1194.0" cy="205" r="17" fill="#15803d"/>
 <text x="1194.0" y="212" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
 <text x="1224.0" y="214" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#15803d" text-anchor="start">Competencias</text>
-<rect x="1184.0" y="256" width="357.20000000000005" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
-<text x="1362.6" y="280.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">Infraestructura: diseño y operación</text>
-<rect x="1551.2" y="256" width="147.76" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
-<text x="1625.08" y="280.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">Marcos DevOps</text>
-<rect x="1184.0" y="302" width="214.4" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
-<text x="1291.2" y="326.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">IaC y automatización</text>
-<rect x="1408.4" y="302" width="157.28" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
-<text x="1487.0400000000002" y="326.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">Microservicios</text>
+<rect x="1184.0" y="256" width="233.44000000000003" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="1300.72" y="280.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">Plataformas de agentes</text>
+<rect x="1427.44" y="256" width="357.20000000000005" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="1606.04" y="280.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">Infraestructura: diseño y operación</text>
+<rect x="1184.0" y="302" width="147.76" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="1257.88" y="326.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">Marcos DevOps</text>
+<rect x="1341.76" y="302" width="214.4" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="1448.96" y="326.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">IaC y automatización</text>
+<rect x="1566.16" y="302" width="157.28" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="1644.8000000000002" y="326.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">Microservicios</text>
 <rect x="1184.0" y="348" width="262.0" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
 <text x="1315.0" y="372.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">Kubernetes y cloud native</text>
 <rect x="1456.0" y="348" width="128.72000000000003" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
 <text x="1520.3600000000001" y="372.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">Go · Python</text>
-<rect x="1184.0" y="394" width="414.32000000000005" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
-<text x="1391.16" y="418.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">AWS · Azure · Google Cloud · Oracle Cloud</text>
-<rect x="1608.3200000000002" y="394" width="157.28" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
-<text x="1686.9600000000003" y="418.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">Observabilidad</text>
+<rect x="1184.0" y="394" width="471.44000000000005" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="1419.72" y="418.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">Multicloud: AWS · Azure · Google Cloud · Oracle</text>
+<rect x="1665.44" y="394" width="157.28" height="36" rx="18.0" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="1744.0800000000002" y="418.12" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="600" fill="#1f2937" text-anchor="middle">Observabilidad</text>
 <g filter="url(#sh2)">
 <rect x="586" y="488" width="713.44" height="516" rx="16" fill="#ffffff" stroke="#7e22ce" stroke-width="2.5"/>
 </g>
@@ -68,8 +70,8 @@
 <text x="620" y="524" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
 <text x="650" y="526" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#7e22ce" text-anchor="start">Experiencia seleccionada</text>
 <text x="612" y="576" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="800" fill="#7e22ce" text-anchor="start" letter-spacing="1.2">PLATAFORMAS DE IA</text>
-<text x="612" y="601" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="500" fill="#4b5563" text-anchor="start">Arquitectura multitenant y de seguridad, diseño cloud native y</text>
-<text x="612" y="625" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="500" fill="#4b5563" text-anchor="start">liderazgo técnico de infraestructura.</text>
+<text x="612" y="601" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="500" fill="#4b5563" text-anchor="start">Creación de plataformas de agentes; arquitectura multicloud,</text>
+<text x="612" y="625" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="500" fill="#4b5563" text-anchor="start">multitenant y de seguridad; liderazgo técnico.</text>
 <text x="612" y="661" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="800" fill="#7e22ce" text-anchor="start" letter-spacing="1.2">BANCA</text>
 <text x="612" y="686" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="500" fill="#4b5563" text-anchor="start">Modelo de despliegue del operador de Appian en varios OpenShift, y</text>
 <text x="612" y="710" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="500" fill="#4b5563" text-anchor="start">evaluación del ciclo de vida del software.</text>
