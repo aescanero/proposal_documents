@@ -34,6 +34,7 @@ TOTAL = 14
 # ---------------------------------------------------------------- references
 # (organisation, [(title, shown URL, full URL)]). Checked on 10/12/2026: every full URL answered 200,
 # except Palantir's blog, which refuses automated fetches; its own job posting carries the definition.
+# The IBM IBV study and the Red Hat article were added the same day and read through a web fetch, not a status check.
 def _refs(t):
     A = 'https://www.anthropic.com/engineering/'
     N = 'https://newsroom.accenture.com/news/'
@@ -52,10 +53,12 @@ def _refs(t):
             (t['sre'], 'sre.google/sre-book/introduction', 'https://sre.google/sre-book/introduction/'),
             ('ReAct: Synergizing Reasoning and Acting (2022)', 'research.google/blog/react-synergizing-…', 'https://research.google/blog/react-synergizing-reasoning-and-acting-in-language-models/'),
             ('DORA 2025: State of AI-assisted Software Dev.', 'dora.dev/dora-report-2025', 'https://dora.dev/dora-report-2025/')]),
-        ('IBM', [
+        ('IBM · Red Hat', [
             ('What is DevOps? · What is platform engineering?', 'ibm.com/think/topics/devops · …/platform-engineering', I + 'devops'),
             ('What are AI agents?', 'ibm.com/think/topics/ai-agents', I + 'ai-agents'),
-            ('Agent Development Lifecycle (ADLC)', 'ibm.com/think/topics/agent-development-lifecycle-adlc', I + 'agent-development-lifecycle-adlc')]),
+            ('Agent Development Lifecycle (ADLC)', 'ibm.com/think/topics/agent-development-lifecycle-adlc', I + 'agent-development-lifecycle-adlc'),
+            (t['ibv'], 'newsroom.ibm.com · 8/6/2026', 'https://newsroom.ibm.com/2026-06-08-new-ibm-study-finds-cios-and-ctos-face-growing-ai-control-gap-as-enterprise-deployment-scales'),
+            (t['rh'], 'redhat.com/en/blog/what-is-solutions-architect', 'https://www.redhat.com/en/blog/what-is-solutions-architect')]),
         ('Accenture', [
             (t['acn1'], 'newsroom.accenture.com · 9/12/2025', N + '2025/accenture-and-anthropic-launch-multi-year-partnership-to-drive-enterprise-ai-innovation-and-value-across-industries'),
             (t['acn2'], 'newsroom.accenture.com · 2026', N + '2026/servicenow-and-accenture-launch-forward-deployed-engineering-program-to-scale-agentic-ai-across-the-enterprise'),
@@ -63,10 +66,12 @@ def _refs(t):
     ]
 REFS_ES = _refs({'cc': 'Claude Code: buenas prácticas', 'fdse': 'Oferta: Forward Deployed Software Engineer',
                  'sre': 'Site Reliability Engineering, cap. 1 (2016)',
+                 'ibv': 'IBM IBV: la brecha de control de la IA (2026)', 'rh': 'Red Hat: ¿qué es un solutions architect? (2021)',
                  'acn1': 'Accenture y Anthropic: 30.000 formados en Claude',
                  'acn2': 'Programa FDE con ServiceNow (mayo 2026)', 'acn3': 'Programa FDE con Workday (octubre 2026)'})
 REFS_EN = _refs({'cc': 'Claude Code: best practices', 'fdse': 'Job posting: Forward Deployed Software Engineer',
                  'sre': 'Site Reliability Engineering, ch. 1 (2016)',
+                 'ibv': 'IBM IBV: the AI control gap (2026)', 'rh': 'Red Hat: What is a solutions architect? (2021)',
                  'acn1': 'Accenture and Anthropic: 30,000 trained on Claude',
                  'acn2': 'FDE programme with ServiceNow (May 2026)', 'acn3': 'FDE programme with Workday (October 2026)'})
 
@@ -86,7 +91,7 @@ TEXT = {
          'bubble': ['Yo elijo el', 'siguiente paso'],
          'react_title': 'Cómo trabaja: el patrón ReAct (razonar + actuar)',
          'react_sub': 'Alterna pensar y usar herramientas, y cada resultado decide el siguiente paso',
-         'react_src': 'Google Research, ReAct (2022)',
+         'react_src': 'Princeton y Google Research, ReAct (2022)',
          'react': [('Objetivo', 'lo pide una persona', '«arregla el test que falla»', 'plat'),
                    ('Razonar', 'Thought', '«el fallo está en el parser»', NEW),
                    ('Actuar', 'Action: una herramienta', 'pytest tests/test_parser.py', NEW),
@@ -100,7 +105,7 @@ TEXT = {
            ('DevOps Engineer', 'Combina y automatiza el trabajo de Dev y Ops', ['pipelines CI/CD e IaC', 'lead time · deploys por día', 'entre Dev y Ops', '«You build it, you run it»'], 'IBM', 'El equipo que construye el software también lo despliega y lo opera'),
            ('SRE', 'Lo que pasa cuando un ingeniero de software diseña operaciones', ['SLO, runbooks, postmortems', 'error budget · MTTR', 'producción, on-call', '«Hope is not a strategy»'], 'Google SRE Book', 'Automatiza la operación y pacta la fiabilidad con SLO'),
            ('Platform Engineer', 'Construye la plataforma interna (IDP) como producto', ['golden paths, portal, módulos', 'adopción · cognitive load', 'el equipo de plataforma', '«Self-service con guardrails»'], 'IBM', 'Da a los equipos caminos preparados para desplegar sin tickets'),
-           ('Solutions Architect', 'Diseña la solución que se vende al cliente', ['demo, propuesta, diagramas', 'preventa ganada · adopción', 'entre ventas y el cliente', '«Depende»'], '', 'Traduce el problema del cliente a una arquitectura y la vende')],
+           ('Solutions Architect', 'Diseña la solución que se vende al cliente', ['demo, propuesta, diagramas', 'preventa ganada · adopción', 'entre ventas y el cliente', '«Depende»'], 'Red Hat', 'Traduce el problema del cliente a una arquitectura y la defiende')],
          'bubble': ['Yo automatizaba', 'antes de que', 'fuera cool'],
          'tl_title': 'Cómo llegaron',
          'tl': [('2009', 'DevOpsDays en Gante'), ('2016', 'el libro de SRE de Google'), ('2019', 'Team Topologies'), ('2022', 'auge de platform engineering')]},
@@ -111,7 +116,7 @@ TEXT = {
                                                    'La verificación (tests, evals, políticas) es la puerta de producción'], 'Google DORA 2025'),
                   ('En la empresa', 'app', ['Equipos pequeños hacen más: cambia cómo se dimensiona y se presupuesta',
                                             'La IA llega antes que la gobernanza: agentes sin identidad ni dueño',
-                                            'El valor no está en la demo, sino en llevarla a producción'], '')],
+                                            'El valor no está en la demo, sino en llevarla a producción'], 'IBM IBV 2026')],
          'acc_title': 'Aceleracionismo',
          'acc_def': 'Acelerar el cambio tecnológico en lugar de frenarlo',
          'gauge': ['meses', 'semanas', 'días', 'horas'],
@@ -224,9 +229,9 @@ TEXT = {
   'notes': [
     'Bienvenida. Veinte minutos, tono distendido. El título juega con «Video Killed the Radio Star»: una tecnología nueva parece matar a la anterior. Aquí la tecnología es el agente, que ya escribe el YAML, los pipelines y la IaC que hicieron famosa a la DevOps Star. Los perfiles nuevos (FDE, SDD, plataforma de IA, evals) son la respuesta humana a ese cambio, no los asesinos. Si alguien dice que a DevOps ya lo mató Platform Engineering en 2022: tampoco murió entonces.',
     'Quién soy, en un minuto: más de 25 años en sistemas, plataformas, cloud y DevOps. Contad desde dónde miráis el tema: desde alguien que ha sido, y sigue siendo, esa DevOps Star.',
-    'Antes de nada, qué es el asesino. Anthropic, en «Building effective agents», distingue el workflow, donde el código fija el camino, del agente, donde el LLM decide el siguiente paso y qué herramienta usar. IBM dice lo mismo con otras palabras: el agente diseña su propio workflow, y llamar a herramientas no basta para serlo. Abajo, cómo trabaja: el patrón ReAct, de un artículo de Google Research de 2022. El agente alterna razonar (Thought), actuar con una herramienta (Action) y observar el resultado (Observation), y repite hasta resolverlo. El ejemplo es un agente de código, como Claude Code: piensa dónde está el fallo, ejecuta los tests, lee el error y, cuando pasan, abre el PR.',
-    'Los cuatro perfiles que casi todo el público conoce, con su definición de referencia. DevOps, según IBM: combinar y automatizar el trabajo de desarrollo y de operaciones. SRE, según el libro de Google: lo que pasa cuando pides a un ingeniero de software que diseñe un equipo de operaciones. Platform engineering, según IBM: el IDP es el producto del equipo de plataforma. Preguntad a la sala cuántos se reconocen en cada tarjeta.',
-    'Aceleracionismo. La palabra viene de la filosofía de los noventa y volvió en 2022 en Silicon Valley como «e/acc»: acelerar el cambio tecnológico en lugar de frenarlo. No hace falta comprar la ideología para ver el efecto: el ciclo de un cambio pasa de meses a horas. En el ciclo de vida, escribir código deja de ser lo caro y el cuello de botella se va a especificar, revisar y verificar. El informe DORA 2025 de Google lo mide: la IA sube el throughput, pero sin buenas prácticas sube también la inestabilidad. En la empresa, equipos más pequeños hacen más, y la IA entra antes que la gobernanza. Por eso los clásicos no pueden quedarse quietos: el DevOps gobierna lo que el agente cambia, el SRE mide con evals, el Platform Engineer atiende a agentes y el Solutions Architect tiene que llevar la demo a producción. Eso es lo que da paso a los perfiles nuevos.',
+    'Antes de nada, qué es el asesino. Anthropic, en «Building effective agents», distingue el workflow, donde el código fija el camino, del agente, donde el LLM decide el siguiente paso y qué herramienta usar. IBM dice lo mismo con otras palabras: el agente diseña su propio workflow, y llamar a herramientas no basta para serlo. Abajo, cómo trabaja: el patrón ReAct, de un artículo de Princeton y Google Research de 2022. El agente alterna razonar (Thought), actuar con una herramienta (Action) y observar el resultado (Observation), y repite hasta resolverlo. El ejemplo es un agente de código, como Claude Code: piensa dónde está el fallo, ejecuta los tests, lee el error y, cuando pasan, abre el PR.',
+    'Los cuatro perfiles que casi todo el público conoce, con su definición de referencia. DevOps, según IBM: combinar y automatizar el trabajo de desarrollo y de operaciones. SRE, según el libro de Google: lo que pasa cuando pides a un ingeniero de software que diseñe un equipo de operaciones. Platform engineering, según IBM: el IDP es el producto del equipo de plataforma. Solutions architect, según Red Hat: entiende el problema del cliente y recomienda la mejor solución. Preguntad a la sala cuántos se reconocen en cada tarjeta.',
+    'Aceleracionismo. La palabra viene de la filosofía de los noventa y volvió en 2022 en Silicon Valley como «e/acc»: acelerar el cambio tecnológico en lugar de frenarlo. No hace falta comprar la ideología para ver el efecto: el ciclo de un cambio pasa de meses a horas. En el ciclo de vida, escribir código deja de ser lo caro y el cuello de botella se va a especificar, revisar y verificar. El informe DORA 2025 de Google lo mide: la IA sube el throughput, pero sin buenas prácticas sube también la inestabilidad. En la empresa, equipos más pequeños hacen más, y la IA entra antes que la gobernanza: en el estudio de 2026 del IBM Institute for Business Value, el 77 % de los responsables de tecnología dice que la adopción va por delante de su gobernanza. Por eso los clásicos no pueden quedarse quietos: el DevOps gobierna lo que el agente cambia, el SRE mide con evals, el Platform Engineer atiende a agentes y el Solutions Architect tiene que llevar la demo a producción. Eso es lo que da paso a los perfiles nuevos.',
     'Los perfiles nuevos. FDE: Palantir los llamó «Deltas» a principios de los 2010; un Dev hace una capacidad para muchos clientes, un Delta usa muchas capacidades para un cliente. OpenAI creó su equipo FDE a principios de 2025 para cerrar la distancia entre lo que el modelo parece capaz de hacer y lo que el cliente usa de verdad; Anthropic tiene FDE en su equipo Applied AI; y Accenture forma a 30.000 profesionales en Claude, incluidos sus FDE, y lanza programas FDE con ServiceNow y Workday. SDD: la spec es el artefacto principal y los agentes la implementan (Spec Kit de GitHub, Kiro de AWS). Eval, según Anthropic: una prueba para un sistema de IA, con tareas, graders y resultados. Recordad: los nombres cambian rápido, lo que importa es el artefacto.',
     'La tabla dice lo mismo que las dos diapositivas anteriores, por ejes. Las barras son una opinión, no datos de una encuesta: decidlo en voz alta. El mensaje es la última banda: elegir dónde invertir la siguiente hora de aprendizaje.',
     'El ciclo de vida no desaparece, cambia de forma. Arriba, el clásico: cada fase tiene un dueño humano y lo caro es escribir código. Abajo, con agentes: la persona aporta intención, spec y revisión; el agente implementa y verifica; y lo que falla vuelve a la spec. El cuello de botella pasa a ser especificar bien y revisar bien. IBM lo llama Agent Development Lifecycle; Anthropic recomienda en Claude Code explorar, planificar, codificar y hacer commit, con el plan separado de la ejecución.',
@@ -261,7 +266,7 @@ TEXT = {
          'bubble': ['I pick', 'the next step'],
          'react_title': 'How it works: the ReAct pattern (reason + act)',
          'react_sub': 'It alternates thinking and using tools, and each result decides the next step',
-         'react_src': 'Google Research, ReAct (2022)',
+         'react_src': 'Princeton & Google Research, ReAct (2022)',
          'react': [('Goal', 'a person asks', '«fix the failing test»', 'plat'),
                    ('Reason', 'Thought', '«the bug is in the parser»', NEW),
                    ('Act', 'Action: a tool', 'pytest tests/test_parser.py', NEW),
@@ -275,7 +280,7 @@ TEXT = {
            ('DevOps Engineer', 'Combines and automates the work of Dev and Ops', ['CI/CD pipelines and IaC', 'lead time · deploys per day', 'between development and ops', '«You build it, you run it»'], 'IBM', 'The team that builds the software also deploys and runs it'),
            ('SRE', 'What happens when a software engineer designs operations', ['SLOs, runbooks, postmortems', 'error budget · MTTR', 'production, on call', '«Hope is not a strategy»'], 'Google SRE Book', 'Automates operations and agrees reliability through SLOs'),
            ('Platform Engineer', 'Builds the internal developer platform (IDP) as a product', ['golden paths, portal, modules', 'adoption · cognitive load', 'the platform team', '«Self-service with guardrails»'], 'IBM', 'Gives teams ready-made paths to ship without filing tickets'),
-           ('Solutions Architect', 'Designs the solution sold to the customer', ['demo, proposal, diagrams', 'deals won · adoption', 'between sales and the customer', '«It depends»'], '', "Turns the customer's problem into an architecture and sells it")],
+           ('Solutions Architect', 'Designs the solution sold to the customer', ['demo, proposal, diagrams', 'deals won · adoption', 'between sales and the customer', '«It depends»'], 'Red Hat', "Turns the customer's problem into an architecture and advocates it")],
          'bubble': ['I automated', 'before it', 'was cool'],
          'tl_title': 'How they arrived',
          'tl': [('2009', 'DevOpsDays in Ghent'), ('2016', "Google's SRE book"), ('2019', 'Team Topologies'), ('2022', 'platform engineering takes off')]},
@@ -286,7 +291,7 @@ TEXT = {
                                                'Verification (tests, evals, policies) becomes the gate to production'], 'Google DORA 2025'),
                   ('In the company', 'app', ['Small teams do more: sizing and budgeting change',
                                              'AI arrives before governance: agents with no identity and no owner',
-                                             'The value is not in the demo but in taking it to production'], '')],
+                                             'The value is not in the demo but in taking it to production'], 'IBM IBV 2026')],
          'acc_title': 'Accelerationism',
          'acc_def': 'Speed technological change up instead of slowing it down',
          'gauge': ['months', 'weeks', 'days', 'hours'],
@@ -399,9 +404,9 @@ TEXT = {
   'notes': [
     'Welcome. Twenty minutes, relaxed tone. The title plays on «Video Killed the Radio Star»: a new technology seems to kill the old one. Here the technology is the agent, which already writes the YAML, the pipelines and the IaC that made the DevOps Star famous. The new profiles (FDE, SDD, AI platform, evals) are the human answer to that change, not the killers. If someone says platform engineering already killed DevOps in 2022: it did not die then either.',
     'Who I am, in one minute: more than 25 years in systems, platforms, cloud and DevOps. Say where you look at the subject from: someone who has been, and still is, that DevOps Star.',
-    "First, what the killer is. Anthropic, in «Building effective agents», tells the workflow, where code fixes the path, apart from the agent, where the LLM decides the next step and which tool to use. IBM says the same in other words: the agent designs its own workflow, and calling tools is not enough to be one. Below, how it works: the ReAct pattern, from a 2022 Google Research paper. The agent alternates reasoning (Thought), acting with a tool (Action) and observing the result (Observation), and repeats until it is solved. The example is a coding agent, like Claude Code: it reasons about where the bug is, runs the tests, reads the error and, once they pass, opens the PR.",
-    "The four profiles almost everyone in the room knows, with their reference definition. DevOps, per IBM: combining and automating the work of development and operations. SRE, per Google's book: what happens when you ask a software engineer to design an operations team. Platform engineering, per IBM: the IDP is the platform team's product. Ask the room how many recognise themselves in each card.",
-    'Accelerationism. The word comes from 1990s philosophy and came back in 2022 in Silicon Valley as «e/acc»: speed technological change up instead of slowing it down. You do not need to buy the ideology to see the effect: the cycle of a change goes from months to hours. In the lifecycle, writing code stops being the expensive part and the bottleneck moves to specifying, reviewing and verifying. Google DORA 2025 measures it: AI raises throughput, but without good practices it raises instability too. In the company, smaller teams do more, and AI arrives before governance. That is why the classics cannot stand still: the DevOps engineer governs what the agent changes, the SRE measures with evals, the platform engineer serves agents and the solutions architect has to take the demo to production. That is what leads to the new profiles.',
+    "First, what the killer is. Anthropic, in «Building effective agents», tells the workflow, where code fixes the path, apart from the agent, where the LLM decides the next step and which tool to use. IBM says the same in other words: the agent designs its own workflow, and calling tools is not enough to be one. Below, how it works: the ReAct pattern, from a 2022 paper by Princeton and Google Research. The agent alternates reasoning (Thought), acting with a tool (Action) and observing the result (Observation), and repeats until it is solved. The example is a coding agent, like Claude Code: it reasons about where the bug is, runs the tests, reads the error and, once they pass, opens the PR.",
+    "The four profiles almost everyone in the room knows, with their reference definition. DevOps, per IBM: combining and automating the work of development and operations. SRE, per Google's book: what happens when you ask a software engineer to design an operations team. Platform engineering, per IBM: the IDP is the platform team's product. Solutions architect, per Red Hat: understands the customer's problem and recommends the best solution. Ask the room how many recognise themselves in each card.",
+    'Accelerationism. The word comes from 1990s philosophy and came back in 2022 in Silicon Valley as «e/acc»: speed technological change up instead of slowing it down. You do not need to buy the ideology to see the effect: the cycle of a change goes from months to hours. In the lifecycle, writing code stops being the expensive part and the bottleneck moves to specifying, reviewing and verifying. Google DORA 2025 measures it: AI raises throughput, but without good practices it raises instability too. In the company, smaller teams do more, and AI arrives before governance: in the 2026 IBM Institute for Business Value study, 77 % of technology leaders say adoption is outpacing their governance. That is why the classics cannot stand still: the DevOps engineer governs what the agent changes, the SRE measures with evals, the platform engineer serves agents and the solutions architect has to take the demo to production. That is what leads to the new profiles.',
     "The new profiles. FDE: Palantir called them «Deltas» in the early 2010s; a Dev builds one capability for many customers, a Delta uses many capabilities for one customer. OpenAI created its FDE team in early 2025 to close the gap between what models seem able to do and what customers really use; Anthropic has FDEs in its Applied AI team; and Accenture is training 30,000 people on Claude, its FDEs included, and runs FDE programmes with ServiceNow and Workday. SDD: the spec is the main artefact and agents implement it (GitHub's Spec Kit, AWS's Kiro). An eval, per Anthropic: a test for an AI system, with tasks, graders and outcomes. Remember: the names change fast, the artefact is what matters.",
     'The table says the same as the two previous slides, axis by axis. The bars are an opinion, not survey data: say so out loud. The message is the last band: choosing where to invest the next hour of learning.',
     'The life cycle does not disappear, it changes shape. Top, the classic one: each phase has a human owner and writing code is the expensive part. Bottom, with agents: the person brings intent, spec and review; the agent implements and verifies; and what fails goes back to the spec. The bottleneck becomes specifying well and reviewing well. IBM calls it the Agent Development Lifecycle; Anthropic recommends explore, plan, code and commit in Claude Code, with the plan kept apart from the execution.',
@@ -1270,13 +1275,14 @@ def slide_refs(T, n):
         text(x + 30, y + 34, str(i + 1), 16, 700, '#ffffff', 'middle')
         text(x + 58, y + 37, org, 24, 800, TXT)
         yy = y + 96
+        step = 76 if len(items) <= 4 else (h - 96 - 56) // (len(items) - 1)
         for title, shown, url in items:
             text(x + 24, yy, title, 19, 700, TXT); fit(title, 19, 700, w - 48, f'refs {org}')
             o.append(f'<a href="{e(url)}" target="_blank">')
             text(x + 24, yy + 28, shown, 15, 500, pal[NEW][1], font=MONO); fit(shown, 15, 500, w - 48, f'refs {org} url', font=MONO)
             o.append('</a>')
-            yy += 76
-        if yy - 76 + 40 > y + h: WARN.append(f'refs {org}: card overflows')
+            yy += step
+        if yy - step + 40 > y + h: WARN.append(f'refs {org}: card overflows')
     footer(T, n)
     o.append('</svg>'); return '\n'.join(o)
 
@@ -1300,7 +1306,9 @@ CSS = """
 .js .slide.active{display:flex}
 .js .slide svg{width:min(100vw,calc(100vh * 16 / 9));border-radius:0;box-shadow:none}
 .js .notes{display:none}
-.js.show-notes .slide.active .notes{display:block;position:fixed;left:0;right:0;bottom:0;margin:0;padding:16px 24px;max-width:none;background:rgba(15,23,42,.94);font-size:18px}
+.js.show-notes .slide.active{justify-content:flex-start}
+.js.show-notes .slide.active svg{flex:1 1 0;min-height:0;width:auto;max-width:100vw}
+.js.show-notes .slide.active .notes{display:block;flex:0 0 auto;max-height:40vh;overflow:auto;margin:0;padding:16px 24px;max-width:none;width:100%;background:#0f172a;font-size:18px}
 #hint{position:fixed;right:12px;top:10px;font:12px 'JetBrains Mono',monospace;color:#64748b;display:none;transition:opacity 1s}
 .js #hint{display:block}
 @media print{@page{size:16in 9in;margin:0}html,body{background:#fff}#hint,.js #hint{display:none!important}

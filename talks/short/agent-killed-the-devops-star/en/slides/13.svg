@@ -64,18 +64,26 @@
 <rect x="667" y="584" width="586" height="56" rx="14" fill="#f3f4f6"/><rect x="667" y="626" width="586" height="14" fill="#f3f4f6"/>
 <circle cx="697" cy="612" r="16" fill="#6b7280"/>
 <text x="697" y="618" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
-<text x="725" y="621" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="800" fill="#1f2937" text-anchor="start">IBM</text>
+<text x="725" y="621" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="800" fill="#1f2937" text-anchor="start">IBM · Red Hat</text>
 <text x="691" y="680" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">What is DevOps? · What is platform engineering?</text>
 <a href="https://www.ibm.com/think/topics/devops" target="_blank">
 <text x="691" y="708" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">ibm.com/think/topics/devops · …/platform-engineering</text>
 </a>
-<text x="691" y="756" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">What are AI agents?</text>
+<text x="691" y="738" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">What are AI agents?</text>
 <a href="https://www.ibm.com/think/topics/ai-agents" target="_blank">
-<text x="691" y="784" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">ibm.com/think/topics/ai-agents</text>
+<text x="691" y="766" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">ibm.com/think/topics/ai-agents</text>
 </a>
-<text x="691" y="832" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">Agent Development Lifecycle (ADLC)</text>
+<text x="691" y="796" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">Agent Development Lifecycle (ADLC)</text>
 <a href="https://www.ibm.com/think/topics/agent-development-lifecycle-adlc" target="_blank">
-<text x="691" y="860" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">ibm.com/think/topics/agent-development-lifecycle-adlc</text>
+<text x="691" y="824" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">ibm.com/think/topics/agent-development-lifecycle-adlc</text>
+</a>
+<text x="691" y="854" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">IBM IBV: the AI control gap (2026)</text>
+<a href="https://newsroom.ibm.com/2026-06-08-new-ibm-study-finds-cios-and-ctos-face-growing-ai-control-gap-as-enterprise-deployment-scales" target="_blank">
+<text x="691" y="882" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">newsroom.ibm.com · 8/6/2026</text>
+</a>
+<text x="691" y="912" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#1f2937" text-anchor="start">Red Hat: What is a solutions architect? (2021)</text>
+<a href="https://www.redhat.com/en/blog/what-is-solutions-architect" target="_blank">
+<text x="691" y="940" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="15" font-weight="500" fill="#2563eb" text-anchor="start">redhat.com/en/blog/what-is-solutions-architect</text>
 </a>
 <rect x="1274" y="584" width="586" height="386" rx="14" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
 <rect x="1274" y="584" width="586" height="56" rx="14" fill="#f3f4f6"/><rect x="1274" y="626" width="586" height="14" fill="#f3f4f6"/>
