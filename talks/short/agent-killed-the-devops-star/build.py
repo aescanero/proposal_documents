@@ -204,25 +204,26 @@ TEXT = {
   'cv': {'title': '¿Quién soy?',
          'sub': 'Más de 25 años construyendo plataformas: infraestructura, cloud, DevOps y, ahora, IA',
          'name': 'Alejandro Escanero Blanco', 'role': 'Technology Architect Manager', 'org': 'Accenture · EMEA',
-         'stats': [('25+', 'años en el sector'), ('10', 'certificaciones')],
+         'stats': [('25+', 'años en el sector'), (None, 'certificaciones')],
          'langs_label': 'Idiomas', 'langs': ['Español', 'Inglés'],
          'b_bg': 'Trayectoria',
-         'bg': ['Ingeniero técnico, con un ciclo superior en administración de sistemas.',
-                'Construyo plataformas de infraestructura, cloud y DevOps: análisis, diseño, arquitectura y desarrollo, hoy también para servicios de IA generativa.'],
+         'bg': ['Arquitectura tecnológica: convierto las necesidades del negocio en la arquitectura de una plataforma y guío su construcción.',
+                'Plataformas de infraestructura, cloud, DevOps y, hoy, IA generativa y agentes, del análisis al desarrollo.'],
          'b_skills': 'Competencias',
-         'skills': ['Plataformas de agentes', 'Infraestructura: diseño y operación', 'Marcos DevOps', 'IaC y automatización', 'Microservicios',
+         'skills': ['Plataformas de agentes', 'Infraestructura: diseño y operación', 'Procesos DevOps', 'Diseño de la gestión del ciclo de vida del software', 'IaC y automatización', 'Microservicios',
                     'Kubernetes y cloud native', 'Go · Python', 'Multicloud: AWS · Azure · Google Cloud · Oracle', 'Observabilidad'],
          'b_exp': 'Experiencia seleccionada',
          'exp': [('Plataformas de IA', 'Creación de plataformas de agentes; arquitectura multicloud, multitenant y de seguridad; liderazgo técnico.'),
                  ('Banca', 'Modelo de despliegue del operador de Appian en varios OpenShift, y evaluación del ciclo de vida del software.'),
                  ('Telecomunicaciones', 'Arquitecto DevOps: Hyperledger, Kafka, Tekton y Jenkins en OpenShift y Google Cloud; observabilidad con Prometheus, Grafana y ELK.'),
                  ('Consultoría', 'Cloud Solution Architect: soluciones end-to-end y DevOps, on-premises y en cloud, y servicios gestionados.'),
-                 ('Sector público', 'Infraestructura y marcos DevOps; cloud privada con vCloud y OpenStack; IaC con GitLab CI y Ansible.')],
+                 ('Sector público', 'Infraestructura y procesos DevOps; cloud privada con vCloud y OpenStack; IaC con GitLab CI y Ansible.')],
          'b_cert': 'Certificaciones',
          'certs': [('Kubernetes', ['CKS', 'CKA']),
                    ('Google Cloud', ['Professional Cloud Architect']),
                    ('AWS', ['Solutions Architect Professional', 'Solutions Architect Associate', 'Developer', 'SysOps Administrator', 'Well-Architected Proficient']),
-                   ('Microsoft Azure', ['Administrator Associate', 'Data Fundamentals'])]},
+                   ('Microsoft Azure', ['Administrator Associate', 'Data Fundamentals']),
+                   ('Oracle Cloud', ['AI Architect'])]},
   'refs': {'title': 'Referencias',
          'sub': 'Las definiciones de esta charla, en su fuente original (consultadas en diciembre de 2026)',
          'groups': REFS_ES},
@@ -379,25 +380,26 @@ TEXT = {
   'cv': {'title': 'Who am I?',
          'sub': 'More than 25 years building platforms: infrastructure, cloud, DevOps and, now, AI',
          'name': 'Alejandro Escanero Blanco', 'role': 'Technology Architect Manager', 'org': 'Accenture · EMEA',
-         'stats': [('25+', 'years in the field'), ('10', 'certifications')],
+         'stats': [('25+', 'years in the field'), (None, 'certifications')],
          'langs_label': 'Languages', 'langs': ['Spanish', 'English'],
          'b_bg': 'Background',
-         'bg': ['Technical engineer, with an advanced diploma in systems administration.',
-                'I build infrastructure, cloud and DevOps platforms: analysis, design, architecture and development, now also for generative AI services.'],
+         'bg': ['Technology architecture: I turn business needs into a platform architecture and guide how it is built.',
+                'Infrastructure, cloud, DevOps and, now, generative AI and agent platforms, from analysis to development.'],
          'b_skills': 'Skills',
-         'skills': ['Agent platforms', 'Infrastructure design and operations', 'DevOps frameworks', 'IaC and automation', 'Microservices',
+         'skills': ['Agent platforms', 'Infrastructure design and operations', 'DevOps processes', 'Software lifecycle management design', 'IaC and automation', 'Microservices',
                     'Kubernetes and cloud native', 'Go · Python', 'Multicloud: AWS · Azure · Google Cloud · Oracle', 'Observability'],
          'b_exp': 'Selected experience',
          'exp': [('AI platforms', 'Building agent platforms; multicloud, multitenant and security architecture; technical leadership.'),
                  ('Banking', 'Deployment model for the Appian operator across several OpenShift environments, and a software lifecycle assessment.'),
                  ('Telecommunications', 'DevOps architect: Hyperledger, Kafka, Tekton and Jenkins on OpenShift and Google Cloud; observability with Prometheus, Grafana and ELK.'),
                  ('Consulting', 'Cloud solution architect: end-to-end and DevOps solutions, on-premises and in the cloud, and managed services.'),
-                 ('Public sector', 'Infrastructure and DevOps frameworks; private cloud with vCloud and OpenStack; IaC with GitLab CI and Ansible.')],
+                 ('Public sector', 'Infrastructure and DevOps processes; private cloud with vCloud and OpenStack; IaC with GitLab CI and Ansible.')],
          'b_cert': 'Certifications',
          'certs': [('Kubernetes', ['CKS', 'CKA']),
                    ('Google Cloud', ['Professional Cloud Architect']),
                    ('AWS', ['Solutions Architect Professional', 'Solutions Architect Associate', 'Developer', 'SysOps Administrator', 'Well-Architected Proficient']),
-                   ('Microsoft Azure', ['Administrator Associate', 'Data Fundamentals'])]},
+                   ('Microsoft Azure', ['Administrator Associate', 'Data Fundamentals']),
+                   ('Oracle Cloud', ['AI Architect'])]},
   'refs': {'title': 'References',
          'sub': 'The definitions in this talk, at their original source (checked in December 2026)',
          'groups': REFS_EN},
@@ -774,19 +776,24 @@ def block(x, y, w, h, key, num, title, n, where):
     text(x + 34, y + 36, str(num), 18, 700, '#ffffff', 'middle')
     text(x + 64, y + 38, title, 25, 800, fg); fit(title, 25, 800, w - 80, where)
 
-def chips(x, y, maxw, items, key, size, where, h=38, gap=10, fill='#ffffff'):
-    """Pills laid out left to right, wrapping; returns the y below the last row."""
+def chips(x, y, maxw, items, key, size, where, h=38, gap=10, fill='#ffffff', pack=False):
+    """Pills laid out left to right, wrapping; returns the y below the last row.
+
+    pack=True puts each pill in the first row it fits (first fit), so a long pill does not
+    leave a short row behind it; the order then changes, which suits an unordered list."""
     bg, fg = pal[key]
-    cx, cy = x, y
+    rows = []   # [row y, next x]
     for it in items:
-        w = est(it, size, 600) + 24
+        w = est(it, size, 600) * 0.97 + 26   # est runs wide on lowercase; centred text absorbs the rest
         if w > maxw: WARN.append(f'{where}: chip "{it}" ~{int(w)}px > {int(maxw)}px')
-        if cx + w > x + maxw and cx > x:
-            cx = x; cy += h + gap
-        rect(cx, cy, w, h, fill if fill != 'band' else bg, fg, rx=h / 2, sw=1.5)
-        text(cx + w / 2, cy + h / 2 + size * 0.36, it, size, 600, TXT, 'middle')   # centred: est errs both ways
-        cx += w + gap
-    return cy + h
+        row = next((r for r in rows if r[1] + w <= x + maxw), None) if pack else \
+              (rows[-1] if rows and rows[-1][1] + w <= x + maxw else None)
+        if row is None:
+            row = [y + len(rows) * (h + gap), x]; rows.append(row)
+        rect(row[1], row[0], w, h, fill if fill != 'band' else bg, fg, rx=h / 2, sw=1.5)
+        text(row[1] + w / 2, row[0] + h / 2 + size * 0.36, it, size, 600, TXT, 'middle')
+        row[1] += w + gap
+    return (rows[-1][0] if rows else y - gap - h) + h
 
 def slide_cv(T, n):
     """The author's CV, drawn in the block style of the rest of the deck, with the author's illustration."""
@@ -808,18 +815,19 @@ def slide_cv(T, n):
     text(lx + 30, ty + 68, S['org'], 20, 500, SUB)
     sy, sw_ = ty + 100, (lw - 60 - 16) / 2
     for i, (num, lab) in enumerate(S['stats']):
+        num = num or str(sum(len(c) for _, c in S['certs']))   # counted, never typed
         sx = lx + 30 + i * (sw_ + 16)
         rect(sx, sy, sw_, 88, '#ffffff', fg, rx=12, sw=1.5)
         text(sx + 18, sy + 46, num, 36, 800, fg, font=MONO)
         text(sx + 18, sy + 74, lab, 17, 600, SUB); fit(lab, 17, 600, sw_ - 30, 'cv stat')
     ly = sy + 88 + 56
     text(lx + 30, ly, S['langs_label'].upper(), 13, 700, fg, ls='1.2')
-    text(lx + 30 + est(S['langs_label'].upper(), 13, 700) + 1.2 * len(S['langs_label']) + 18, ly, ' · '.join(S['langs']), 19, 600, TXT)
+    text(lx + 30 + est(S['langs_label'].upper(), 13, 700) + 1.6 * len(S['langs_label']) + 26, ly, ' · '.join(S['langs']), 19, 600, TXT)
     if ly + 12 > y1: WARN.append(f'cv: left column overflows by {int(ly + 12 - y1)}px')
     # right: four blocks
     rx0, gap = lx + lw + 26, 24
     rw = 1860 - rx0
-    w1 = (rw - gap) * 0.44; w2 = rw - gap - w1
+    w1 = (rw - gap) * 0.43; w2 = rw - gap - w1
     h1 = 288
     # 1 background
     block(rx0, y0, w1, h1, 'plat', 1, S['b_bg'], n, 'cv bg')
@@ -832,7 +840,7 @@ def slide_cv(T, n):
     # 2 skills
     x2 = rx0 + w1 + gap
     block(x2, y0, w2, h1, 'app', 2, S['b_skills'], n, 'cv skills')
-    end = chips(x2 + 24, y0 + 80, w2 - 48, S['skills'], 'app', 17, 'cv skills', h=36, gap=10)
+    end = chips(x2 + 24, y0 + 80, w2 - 48, S['skills'], 'app', 16, 'cv skills', h=32, gap=8, pack=True)
     if end > y0 + h1 - 14: WARN.append(f'cv skills: overflows by {int(end - (y0 + h1 - 14))}px')
     # 3 experience
     y2 = y0 + h1 + gap; h2 = y1 - y2
