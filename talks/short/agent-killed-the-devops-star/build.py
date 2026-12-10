@@ -29,7 +29,7 @@ pal = {'fund': ('#eaf1ff', '#2563eb'), 'prot': ('#fff5e6', '#c2410c'), 'app': ('
 OLD = 'prot'   # classic profiles: orange, everywhere
 NEW = 'fund'   # new profiles: blue, everywhere (pair validated for CVD and contrast)
 WARN = []
-TOTAL = 13
+TOTAL = 14
 
 # ---------------------------------------------------------------- references
 # (organisation, [(title, shown URL, full URL)]). Checked on 10/12/2026: every full URL answered 200,
@@ -50,6 +50,7 @@ def _refs(t):
             (t['fdse'], 'jobs.lever.co/palantir', 'https://jobs.lever.co/palantir')]),
         ('Google', [
             (t['sre'], 'sre.google/sre-book/introduction', 'https://sre.google/sre-book/introduction/'),
+            ('ReAct: Synergizing Reasoning and Acting (2022)', 'research.google/blog/react-synergizing-…', 'https://research.google/blog/react-synergizing-reasoning-and-acting-in-language-models/'),
             ('DORA 2025: State of AI-assisted Software Dev.', 'dora.dev/dora-report-2025', 'https://dora.dev/dora-report-2025/')]),
         ('IBM', [
             ('What is DevOps? · What is platform engineering?', 'ibm.com/think/topics/devops · …/platform-engineering', I + 'devops'),
@@ -82,19 +83,44 @@ TEXT = {
          'cards': [('Agente', 'Anthropic', 'Un sistema en el que el LLM dirige su propio proceso y decide qué herramientas usar'),
                    ('Workflow', 'Anthropic', 'LLM y herramientas orquestados por rutas de código definidas de antemano'),
                    ('Agente, según IBM', 'IBM', 'Hace tareas de forma autónoma para un usuario o un sistema y diseña su propio workflow. Llamar a herramientas no basta')],
-         'bubble': ['Yo elijo', 'el siguiente paso'],
-         'band': ['En esta charla, «el agente» es un agente de código:', 'lee el repo, ejecuta herramientas, prueba y abre el PR.']},
+         'bubble': ['Yo elijo el', 'siguiente paso'],
+         'react_title': 'Cómo trabaja: el patrón ReAct (razonar + actuar)',
+         'react_sub': 'Alterna pensar y usar herramientas, y cada resultado decide el siguiente paso',
+         'react_src': 'Google Research, ReAct (2022)',
+         'react': [('Objetivo', 'lo pide una persona', '«arregla el test que falla»', 'plat'),
+                   ('Razonar', 'Thought', '«el fallo está en el parser»', NEW),
+                   ('Actuar', 'Action: una herramienta', 'pytest tests/test_parser.py', NEW),
+                   ('Observar', 'Observation', '1 failed: línea 42', NEW),
+                   ('Responder', 'el resultado', 'abre el PR con el arreglo', 'app')],
+         'react_loop': 'se repite: cada observación alimenta el siguiente paso'},
   's2': {'title': 'Los clásicos: lo que ya sabemos hacer',
          'sub': 'Cuatro perfiles que maduraron entre 2009 y 2022: automatizar, fiabilizar, dar plataforma, diseñar la solución',
          'labels': ['ARTEFACTO', 'SE MIDE POR', 'HÁBITAT', 'LEMA'],
          'cards': [
-           ('DevOps Engineer', 'Combina y automatiza el trabajo de Dev y Ops', ['pipelines CI/CD e IaC', 'lead time · deploys por día', 'entre Dev y Ops', '«You build it, you run it»'], 'IBM'),
-           ('SRE', 'Lo que pasa cuando un ingeniero de software diseña operaciones', ['SLO, runbooks, postmortems', 'error budget · MTTR', 'producción, on-call', '«Hope is not a strategy»'], 'Google SRE Book'),
-           ('Platform Engineer', 'Construye la plataforma interna (IDP) como producto', ['golden paths, portal, módulos', 'adopción · cognitive load', 'el equipo de plataforma', '«Self-service con guardrails»'], 'IBM'),
-           ('Solutions Architect', 'Diseña la solución que se vende al cliente', ['demo, propuesta, diagramas', 'preventa ganada · adopción', 'entre ventas y el cliente', '«Depende»'], '')],
+           ('DevOps Engineer', 'Combina y automatiza el trabajo de Dev y Ops', ['pipelines CI/CD e IaC', 'lead time · deploys por día', 'entre Dev y Ops', '«You build it, you run it»'], 'IBM', 'El equipo que construye el software también lo despliega y lo opera'),
+           ('SRE', 'Lo que pasa cuando un ingeniero de software diseña operaciones', ['SLO, runbooks, postmortems', 'error budget · MTTR', 'producción, on-call', '«Hope is not a strategy»'], 'Google SRE Book', 'Automatiza la operación y pacta la fiabilidad con SLO'),
+           ('Platform Engineer', 'Construye la plataforma interna (IDP) como producto', ['golden paths, portal, módulos', 'adopción · cognitive load', 'el equipo de plataforma', '«Self-service con guardrails»'], 'IBM', 'Da a los equipos caminos preparados para desplegar sin tickets'),
+           ('Solutions Architect', 'Diseña la solución que se vende al cliente', ['demo, propuesta, diagramas', 'preventa ganada · adopción', 'entre ventas y el cliente', '«Depende»'], '', 'Traduce el problema del cliente a una arquitectura y la vende')],
          'bubble': ['Yo automatizaba', 'antes de que', 'fuera cool'],
          'tl_title': 'Cómo llegaron',
          'tl': [('2009', 'DevOpsDays en Gante'), ('2016', 'el libro de SRE de Google'), ('2019', 'Team Topologies'), ('2022', 'auge de platform engineering')]},
+  'accel': {'title': 'Aceleracionismo: la IA acelera el ciclo y la empresa',
+         'sub': 'Cuando escribir código cuesta casi nada, el cuello de botella se mueve, y los roles clásicos con él',
+         'cols': [('En el ciclo de vida', 'out', ['Escribir código deja de ser lo caro: lo caro es especificar y revisar',
+                                                   'Más cambios por día: más throughput y, sin guardrails, más inestabilidad',
+                                                   'La verificación (tests, evals, políticas) es la puerta de producción'], 'Google DORA 2025'),
+                  ('En la empresa', 'app', ['Equipos pequeños hacen más: cambia cómo se dimensiona y se presupuesta',
+                                            'La IA llega antes que la gobernanza: agentes sin identidad ni dueño',
+                                            'El valor no está en la demo, sino en llevarla a producción'], '')],
+         'acc_title': 'Aceleracionismo',
+         'acc_def': 'Acelerar el cambio tecnológico en lugar de frenarlo',
+         'gauge': ['meses', 'semanas', 'días', 'horas'],
+         'acc_q': 'La pregunta no es si acelerar, sino con qué frenos',
+         'roles_title': 'Por qué obliga a cambiar los roles clásicos',
+         'roles': [('DevOps Engineer', 'el agente ya escribe el pipeline', 'gobierna lo que el agente cambia'),
+                   ('SRE', 'más cambios de los que cabe revisar a mano', 'fiabilidad medida también con evals'),
+                   ('Platform Engineer', 'su nuevo usuario es un agente', 'guardrails para personas y agentes'),
+                   ('Solutions Architect', 'la demo ya la hace el modelo', 'valor en producción, con el cliente')]},
   's3': {'title': 'Los nuevos: lo que el mercado pide ahora',
          'sub': 'Llegan con los LLM y los agentes de código: el trabajo se mueve hacia el cliente y hacia la especificación',
          'labels': ['ARTEFACTO', 'SE MIDE POR', 'HÁBITAT', 'LEMA'],
@@ -176,8 +202,9 @@ TEXT = {
   'notes': [
     'Bienvenida. Veinte minutos, tono distendido. El título juega con «Video Killed the Radio Star»: una tecnología nueva parece matar a la anterior. Aquí la tecnología es el agente, que ya escribe el YAML, los pipelines y la IaC que hicieron famosa a la DevOps Star. Los perfiles nuevos (FDE, SDD, plataforma de IA, evals) son la respuesta humana a ese cambio, no los asesinos. Si alguien dice que a DevOps ya lo mató Platform Engineering en 2022: tampoco murió entonces.',
     'Quién soy, en un minuto: más de 25 años en sistemas, plataformas, cloud y DevOps. Contad desde dónde miráis el tema: desde alguien que ha sido, y sigue siendo, esa DevOps Star.',
-    'Antes de nada, qué es el asesino. Anthropic, en «Building effective agents», distingue el workflow, donde el código fija el camino, del agente, donde el LLM decide el siguiente paso y qué herramienta usar. IBM dice lo mismo con otras palabras: el agente diseña su propio workflow, y llamar a herramientas no basta para serlo. En esta charla, el agente es un agente de código, como Claude Code: lee el repo, ejecuta, prueba y abre el PR.',
+    'Antes de nada, qué es el asesino. Anthropic, en «Building effective agents», distingue el workflow, donde el código fija el camino, del agente, donde el LLM decide el siguiente paso y qué herramienta usar. IBM dice lo mismo con otras palabras: el agente diseña su propio workflow, y llamar a herramientas no basta para serlo. Abajo, cómo trabaja: el patrón ReAct, de un artículo de Google Research de 2022. El agente alterna razonar (Thought), actuar con una herramienta (Action) y observar el resultado (Observation), y repite hasta resolverlo. El ejemplo es un agente de código, como Claude Code: piensa dónde está el fallo, ejecuta los tests, lee el error y, cuando pasan, abre el PR.',
     'Los cuatro perfiles que casi todo el público conoce, con su definición de referencia. DevOps, según IBM: combinar y automatizar el trabajo de desarrollo y de operaciones. SRE, según el libro de Google: lo que pasa cuando pides a un ingeniero de software que diseñe un equipo de operaciones. Platform engineering, según IBM: el IDP es el producto del equipo de plataforma. Preguntad a la sala cuántos se reconocen en cada tarjeta.',
+    'Aceleracionismo. La palabra viene de la filosofía de los noventa y volvió en 2022 en Silicon Valley como «e/acc»: acelerar el cambio tecnológico en lugar de frenarlo. No hace falta comprar la ideología para ver el efecto: el ciclo de un cambio pasa de meses a horas. En el ciclo de vida, escribir código deja de ser lo caro y el cuello de botella se va a especificar, revisar y verificar. El informe DORA 2025 de Google lo mide: la IA sube el throughput, pero sin buenas prácticas sube también la inestabilidad. En la empresa, equipos más pequeños hacen más, y la IA entra antes que la gobernanza. Por eso los clásicos no pueden quedarse quietos: el DevOps gobierna lo que el agente cambia, el SRE mide con evals, el Platform Engineer atiende a agentes y el Solutions Architect tiene que llevar la demo a producción. Eso es lo que da paso a los perfiles nuevos.',
     'Los perfiles nuevos. FDE: Palantir los llamó «Deltas» a principios de los 2010; un Dev hace una capacidad para muchos clientes, un Delta usa muchas capacidades para un cliente. OpenAI creó su equipo FDE a principios de 2025 para cerrar la distancia entre lo que el modelo parece capaz de hacer y lo que el cliente usa de verdad; Anthropic tiene FDE en su equipo Applied AI; y Accenture forma a 30.000 profesionales en Claude, incluidos sus FDE, y lanza programas FDE con ServiceNow y Workday. SDD: la spec es el artefacto principal y los agentes la implementan (Spec Kit de GitHub, Kiro de AWS). Eval, según Anthropic: una prueba para un sistema de IA, con tareas, graders y resultados. Recordad: los nombres cambian rápido, lo que importa es el artefacto.',
     'La tabla dice lo mismo que las dos diapositivas anteriores, por ejes. Las barras son una opinión, no datos de una encuesta: decidlo en voz alta. El mensaje es la última banda: elegir dónde invertir la siguiente hora de aprendizaje.',
     'El ciclo de vida no desaparece, cambia de forma. Arriba, el clásico: cada fase tiene un dueño humano y lo caro es escribir código. Abajo, con agentes: la persona aporta intención, spec y revisión; el agente implementa y verifica; y lo que falla vuelve a la spec. El cuello de botella pasa a ser especificar bien y revisar bien. IBM lo llama Agent Development Lifecycle; Anthropic recomienda en Claude Code explorar, planificar, codificar y hacer commit, con el plan separado de la ejecución.',
@@ -210,18 +237,43 @@ TEXT = {
                    ('Workflow', 'Anthropic', 'LLMs and tools orchestrated through code paths defined in advance'),
                    ('Agent, per IBM', 'IBM', 'Performs tasks autonomously for a user or a system and designs its own workflow. Calling tools is not enough')],
          'bubble': ['I pick', 'the next step'],
-         'band': ['In this talk, «the agent» is a coding agent:', 'it reads the repo, runs tools, tests and opens the PR.']},
+         'react_title': 'How it works: the ReAct pattern (reason + act)',
+         'react_sub': 'It alternates thinking and using tools, and each result decides the next step',
+         'react_src': 'Google Research, ReAct (2022)',
+         'react': [('Goal', 'a person asks', '«fix the failing test»', 'plat'),
+                   ('Reason', 'Thought', '«the bug is in the parser»', NEW),
+                   ('Act', 'Action: a tool', 'pytest tests/test_parser.py', NEW),
+                   ('Observe', 'Observation', '1 failed: line 42', NEW),
+                   ('Answer', 'the result', 'opens the PR with the fix', 'app')],
+         'react_loop': 'repeat: each observation feeds the next step'},
   's2': {'title': 'The classics: what we already know how to do',
          'sub': 'Four profiles that matured between 2009 and 2022: automate, make reliable, provide a platform, design the solution',
          'labels': ['ARTEFACT', 'MEASURED BY', 'HABITAT', 'MOTTO'],
          'cards': [
-           ('DevOps Engineer', 'Combines and automates the work of Dev and Ops', ['CI/CD pipelines and IaC', 'lead time · deploys per day', 'between development and ops', '«You build it, you run it»'], 'IBM'),
-           ('SRE', 'What happens when a software engineer designs operations', ['SLOs, runbooks, postmortems', 'error budget · MTTR', 'production, on call', '«Hope is not a strategy»'], 'Google SRE Book'),
-           ('Platform Engineer', 'Builds the internal developer platform (IDP) as a product', ['golden paths, portal, modules', 'adoption · cognitive load', 'the platform team', '«Self-service with guardrails»'], 'IBM'),
-           ('Solutions Architect', 'Designs the solution sold to the customer', ['demo, proposal, diagrams', 'deals won · adoption', 'between sales and the customer', '«It depends»'], '')],
+           ('DevOps Engineer', 'Combines and automates the work of Dev and Ops', ['CI/CD pipelines and IaC', 'lead time · deploys per day', 'between development and ops', '«You build it, you run it»'], 'IBM', 'The team that builds the software also deploys and runs it'),
+           ('SRE', 'What happens when a software engineer designs operations', ['SLOs, runbooks, postmortems', 'error budget · MTTR', 'production, on call', '«Hope is not a strategy»'], 'Google SRE Book', 'Automates operations and agrees reliability through SLOs'),
+           ('Platform Engineer', 'Builds the internal developer platform (IDP) as a product', ['golden paths, portal, modules', 'adoption · cognitive load', 'the platform team', '«Self-service with guardrails»'], 'IBM', 'Gives teams ready-made paths to ship without filing tickets'),
+           ('Solutions Architect', 'Designs the solution sold to the customer', ['demo, proposal, diagrams', 'deals won · adoption', 'between sales and the customer', '«It depends»'], '', "Turns the customer's problem into an architecture and sells it")],
          'bubble': ['I automated', 'before it', 'was cool'],
          'tl_title': 'How they arrived',
          'tl': [('2009', 'DevOpsDays in Ghent'), ('2016', "Google's SRE book"), ('2019', 'Team Topologies'), ('2022', 'platform engineering takes off')]},
+  'accel': {'title': 'Accelerationism: AI speeds up the lifecycle and the company',
+         'sub': 'When writing code costs almost nothing, the bottleneck moves, and the classic roles move with it',
+         'cols': [('In the lifecycle', 'out', ['Writing code stops being the expensive part: specifying and reviewing is',
+                                               'More changes per day: more throughput and, without guardrails, more instability',
+                                               'Verification (tests, evals, policies) becomes the gate to production'], 'Google DORA 2025'),
+                  ('In the company', 'app', ['Small teams do more: sizing and budgeting change',
+                                             'AI arrives before governance: agents with no identity and no owner',
+                                             'The value is not in the demo but in taking it to production'], '')],
+         'acc_title': 'Accelerationism',
+         'acc_def': 'Speed technological change up instead of slowing it down',
+         'gauge': ['months', 'weeks', 'days', 'hours'],
+         'acc_q': 'The question is not whether to accelerate, but with what brakes',
+         'roles_title': 'Why it forces the classic roles to change',
+         'roles': [('DevOps Engineer', 'the agent already writes the pipeline', 'governs what the agent changes'),
+                   ('SRE', 'more changes than anyone can review by hand', 'reliability measured with evals too'),
+                   ('Platform Engineer', 'its new user is an agent', 'guardrails for people and agents'),
+                   ('Solutions Architect', 'the model already does the demo', 'value in production, with the customer')]},
   's3': {'title': 'The new ones: what the market asks for now',
          'sub': 'They arrive with LLMs and coding agents: the work moves towards the customer and towards the spec',
          'labels': ['ARTEFACT', 'MEASURED BY', 'HABITAT', 'MOTTO'],
@@ -303,8 +355,9 @@ TEXT = {
   'notes': [
     'Welcome. Twenty minutes, relaxed tone. The title plays on «Video Killed the Radio Star»: a new technology seems to kill the old one. Here the technology is the agent, which already writes the YAML, the pipelines and the IaC that made the DevOps Star famous. The new profiles (FDE, SDD, AI platform, evals) are the human answer to that change, not the killers. If someone says platform engineering already killed DevOps in 2022: it did not die then either.',
     'Who I am, in one minute: more than 25 years in systems, platforms, cloud and DevOps. Say where you look at the subject from: someone who has been, and still is, that DevOps Star.',
-    "First, what the killer is. Anthropic, in «Building effective agents», tells the workflow, where code fixes the path, apart from the agent, where the LLM decides the next step and which tool to use. IBM says the same in other words: the agent designs its own workflow, and calling tools is not enough to be one. In this talk the agent is a coding agent, like Claude Code: it reads the repo, runs, tests and opens the PR.",
+    "First, what the killer is. Anthropic, in «Building effective agents», tells the workflow, where code fixes the path, apart from the agent, where the LLM decides the next step and which tool to use. IBM says the same in other words: the agent designs its own workflow, and calling tools is not enough to be one. Below, how it works: the ReAct pattern, from a 2022 Google Research paper. The agent alternates reasoning (Thought), acting with a tool (Action) and observing the result (Observation), and repeats until it is solved. The example is a coding agent, like Claude Code: it reasons about where the bug is, runs the tests, reads the error and, once they pass, opens the PR.",
     "The four profiles almost everyone in the room knows, with their reference definition. DevOps, per IBM: combining and automating the work of development and operations. SRE, per Google's book: what happens when you ask a software engineer to design an operations team. Platform engineering, per IBM: the IDP is the platform team's product. Ask the room how many recognise themselves in each card.",
+    'Accelerationism. The word comes from 1990s philosophy and came back in 2022 in Silicon Valley as «e/acc»: speed technological change up instead of slowing it down. You do not need to buy the ideology to see the effect: the cycle of a change goes from months to hours. In the lifecycle, writing code stops being the expensive part and the bottleneck moves to specifying, reviewing and verifying. Google DORA 2025 measures it: AI raises throughput, but without good practices it raises instability too. In the company, smaller teams do more, and AI arrives before governance. That is why the classics cannot stand still: the DevOps engineer governs what the agent changes, the SRE measures with evals, the platform engineer serves agents and the solutions architect has to take the demo to production. That is what leads to the new profiles.',
     "The new profiles. FDE: Palantir called them «Deltas» in the early 2010s; a Dev builds one capability for many customers, a Delta uses many capabilities for one customer. OpenAI created its FDE team in early 2025 to close the gap between what models seem able to do and what customers really use; Anthropic has FDEs in its Applied AI team; and Accenture is training 30,000 people on Claude, its FDEs included, and runs FDE programmes with ServiceNow and Workday. SDD: the spec is the main artefact and agents implement it (GitHub's Spec Kit, AWS's Kiro). An eval, per Anthropic: a test for an AI system, with tasks, graders and outcomes. Remember: the names change fast, the artefact is what matters.",
     'The table says the same as the two previous slides, axis by axis. The bars are an opinion, not survey data: say so out loud. The message is the last band: choosing where to invest the next hour of learning.',
     'The life cycle does not disappear, it changes shape. Top, the classic one: each phase has a human owner and writing code is the expensive part. Bottom, with agents: the person brings intent, spec and review; the agent implements and verifies; and what fails goes back to the spec. The bottleneck becomes specifying well and reviewing well. IBM calls it the Agent Development Lifecycle; Anthropic recommends explore, plan, code and commit in Claude Code, with the plan kept apart from the execution.',
@@ -375,7 +428,7 @@ def source_tag(x, y, label, maxw, where):
     text(x + 12, y + 20, s, 14, 600, SUB)
     if w > maxw: WARN.append(f'{where}: source tag "{s}" ~{int(w)}px > {int(maxw)}px')
 
-def card(x, y, w, h, key, num, name, purpose, labels, values, where, src=''):
+def card(x, y, w, h, key, num, name, purpose, labels, values, where, src='', desc=''):
     bg, fg = pal[key]
     rect(x, y, w, h, '#ffffff', fg, rx=14, sw=2.5)
     o.append(f'<rect x="{x}" y="{y}" width="{w}" height="58" rx="14" fill="{bg}"/>')
@@ -390,11 +443,20 @@ def card(x, y, w, h, key, num, name, purpose, labels, values, where, src=''):
     for ln in wrap(purpose, 20, 600, w - 40)[:3]:
         text(x + 20, yy, ln, 20, 600, TXT); yy += 27
     yy = y + 92 + 3 * 27 + 8
+    step = 78
+    if desc:
+        # two lines on what the role does day to day, between the definition and the fields
+        dl = wrap(desc, 17, 400, w - 40)
+        if len(dl) > 2: WARN.append(f'{where}: description wraps to {len(dl)} lines')
+        for k, ln in enumerate(dl[:2]):
+            text(x + 20, yy + 6 + k * 24, ln, 17, 400, SUB)
+        yy += 6 + 2 * 24 + 14
+        step = 66
     for lab, val in zip(labels, values):
         text(x + 20, yy, lab, 13, 700, fg, ls='1.2')
         text(x + 20, yy + 27, val, 19, 400 if not val.startswith('«') else 500, SUB, italic=val.startswith('«'))
         fit(val, 19, 400, w - 36, where)
-        yy += 78
+        yy += step
     if src:
         source_tag(x + 20, y + h - 50, src, w - 40, where)
 
@@ -655,8 +717,8 @@ def profiles(T, key, n, robot_args, sk):
     S = T[sk]; svg_open(n, S['title'])
     header(S['title'], S['sub'], key, sk)
     x0, y0, w, h, gap = 60, 176, 352, 560, 22
-    for i, (name, purpose, vals, src) in enumerate(S['cards']):
-        card(x0 + i * (w + gap), y0, w, h, key, i + 1, name, purpose, S['labels'], vals, f's{n} card {i+1}', src)
+    for i, (name, purpose, vals, src, *desc) in enumerate(S['cards']):
+        card(x0 + i * (w + gap), y0, w, h, key, i + 1, name, purpose, S['labels'], vals, f's{n} card {i+1}', src, *desc)
     # robot area
     rect(1556, y0, 304, h, pal[key][0], pal[key][0], rx=20, sw=0)
     robot(1708, y0 + 266, 0.74, key, *robot_args)
@@ -932,30 +994,126 @@ def slide_platform(T, n):
 def slide_defs(T, n):
     S = T['defs']; svg_open(n, S['title'])
     header(S['title'], S['sub'], NEW, 'defs')
-    x0, y0, w, h, gap = 60, 180, 445, 470, 25
+    x0, y0, w, h, gap = 60, 168, 445, 318, 25
     for i, (name, src, d) in enumerate(S['cards']):
         x = x0 + i * (w + gap)
         key = NEW if i < 2 else 'out'
         bg, fg = pal[key]
         o.append(f'<g filter="url(#sh{n})">'); rect(x, y0, w, h, '#ffffff', fg, rx=16, sw=2.5); o.append('</g>')
-        o.append(f'<rect x="{x}" y="{y0}" width="{w}" height="70" rx="16" fill="{bg}"/><rect x="{x}" y="{y0+54}" width="{w}" height="16" fill="{bg}"/>')
-        o.append(f'<line x1="{x}" y1="{y0+70}" x2="{x+w}" y2="{y0+70}" stroke="{fg}" stroke-width="1.2"/>')
-        o.append(f'<circle cx="{x+37}" cy="{y0+35}" r="19" fill="{fg}"/>')
-        text(x + 37, y0 + 42, str(i + 1), 19, 700, '#ffffff', 'middle')
-        text(x + 70, y0 + 45, name, 27, 800, fg); fit(name, 27, 800, w - 90, 'defs card')
-        lines = wrap(d, 30, 500, w - 56)
-        if len(lines) > 7: WARN.append(f'defs card {i+1}: {len(lines)} lines')
+        o.append(f'<rect x="{x}" y="{y0}" width="{w}" height="58" rx="16" fill="{bg}"/><rect x="{x}" y="{y0+44}" width="{w}" height="14" fill="{bg}"/>')
+        o.append(f'<line x1="{x}" y1="{y0+58}" x2="{x+w}" y2="{y0+58}" stroke="{fg}" stroke-width="1.2"/>')
+        o.append(f'<circle cx="{x+34}" cy="{y0+29}" r="17" fill="{fg}"/>')
+        text(x + 34, y0 + 36, str(i + 1), 18, 700, '#ffffff', 'middle')
+        text(x + 64, y0 + 38, name, 25, 800, fg); fit(name, 25, 800, w - 80, 'defs card')
+        lines = wrap(d, 23, 500, w - 52)
+        if len(lines) > 5: WARN.append(f'defs card {i+1}: {len(lines)} lines')
         for k, ln in enumerate(lines):
-            text(x + 28, y0 + 136 + k * 44, ln, 30, 500, TXT)
-        source_tag(x + 28, y0 + h - 54, src, w - 56, 'defs source')
+            text(x + 26, y0 + 100 + k * 33, ln, 23, 500, TXT)
+        source_tag(x + 26, y0 + h - 46, src, w - 52, 'defs source')
     # robot: the agent itself
     rect(1495, y0, 365, h, pal[NEW][0], pal[NEW][0], rx=20, sw=0)
-    robot(1690, y0 + 230, 0.6, NEW, 'modern', 'happy', ('laptop',))
-    bubble(1520, y0 + 22, 315, S['bubble'], 1690, y0 + 200, 22)
-    # band
-    rect(60, 700, 1800, 190, '#ffffff', pal[NEW][1], rx=20, sw=3)
-    text(110, 778, S['band'][0], 34, 800, TXT); fit(S['band'][0], 34, 800, 1700, 'defs band')
-    text(110, 836, S['band'][1], 34, 700, pal[NEW][1]); fit(S['band'][1], 34, 700, 1700, 'defs band')
+    robot(1610, y0 + 106, 0.53, NEW, 'modern', 'happy', ('laptop',))
+    bubble(1688, y0 + 24, 160, S['bubble'], 1640, y0 + 120, 17)
+    # ReAct: reason, act, observe, repeat
+    ry = 512
+    rect(60, ry, 1800, 440, '#ffffff', pal[NEW][1], rx=20, sw=2.5)
+    text(100, ry + 58, S['react_title'], 30, 800, TXT); fit(S['react_title'], 30, 800, 1200, 'defs react')
+    text(100, ry + 96, S['react_sub'], 21, 400, SUB); fit(S['react_sub'], 21, 400, 1200, 'defs react')
+    tag = f'{SRC_WORD[0]}: {S["react_src"]}'
+    source_tag(1820 - (est(tag, 14, 600) + 24), ry + 36, S['react_src'], 600, 'defs react source')
+    nw, ng, nh = 296, 60, 176
+    nx0 = 60 + (1800 - (5 * nw + 4 * ng)) / 2
+    ny = ry + 140
+    for i, (nm, role, ex, k) in enumerate(S['react']):
+        x = nx0 + i * (nw + ng)
+        bg, fg = pal[k]
+        rect(x, ny, nw, nh, bg, fg, rx=16, sw=2.5)
+        text(x + nw / 2, ny + 44, nm, 26, 800, fg, 'middle'); fit(nm, 26, 800, nw - 24, 'defs react node')
+        text(x + nw / 2, ny + 76, role, 17, 600, SUB, 'middle', italic=True); fit(role, 17, 600, nw - 24, 'defs react node')
+        o.append(f'<rect x="{x+12}" y="{ny+102}" width="{nw-24}" height="52" rx="10" fill="#ffffff" stroke="{fg}" stroke-width="1" opacity="0.95"/>')
+        mono = not ex.startswith('«') and i in (2, 3)
+        text(x + nw / 2, ny + 135, ex, 15 if mono else 17, 500, TXT, 'middle', font=MONO if mono else FONT)
+        fit(ex, 15 if mono else 17, 500, nw - 34, 'defs react example', font=MONO if mono else FONT)
+        if i < len(S['react']) - 1:
+            arrow(x + nw + 6, ny + nh / 2, x + nw + ng - 8, ny + nh / 2, color=fg if i else pal[NEW][1], w=4, mid=f'ah{n}')
+    # the loop: Observe goes back to Reason
+    xr = nx0 + 1 * (nw + ng) + nw / 2; xo = nx0 + 3 * (nw + ng) + nw / 2; yb = ny + nh
+    o.append(f'<path d="M{xo},{yb+4} L{xo},{yb+62} L{xr},{yb+62} L{xr},{yb+12}" fill="none" stroke="{pal[NEW][1]}" stroke-width="3.5" stroke-dasharray="9 6" marker-end="url(#ah{n})"/>')
+    lw = est(S['react_loop'], 19, 600) + 32
+    o.append(f'<rect x="{(xr+xo)/2 - lw/2}" y="{yb+45}" width="{lw}" height="34" rx="17" fill="#ffffff"/>')
+    text((xr + xo) / 2, yb + 69, S['react_loop'], 19, 600, pal[NEW][1], 'middle'); fit(S['react_loop'], 19, 600, xo - xr - 40, 'defs react loop')
+    footer(T, n)
+    o.append('</svg>'); return '\n'.join(o)
+
+def slide_accel(T, n):
+    """Between the classics and the new profiles: what AI does to the lifecycle and the company, and why the roles must move."""
+    S = T['accel']; svg_open(n, S['title'])
+    header(S['title'], S['sub'], 'out', 'accel')
+    y0, h = 180, 430
+    cols = [(60, 575), (660, 575)]
+    for (x, w), (name, key, bullets, src) in zip(cols, S['cols']):
+        bg, fg = pal[key]
+        o.append(f'<g filter="url(#sh{n})">'); rect(x, y0, w, h, '#ffffff', fg, rx=16, sw=2.5); o.append('</g>')
+        o.append(f'<rect x="{x}" y="{y0}" width="{w}" height="64" rx="16" fill="{bg}"/><rect x="{x}" y="{y0+48}" width="{w}" height="16" fill="{bg}"/>')
+        o.append(f'<line x1="{x}" y1="{y0+64}" x2="{x+w}" y2="{y0+64}" stroke="{fg}" stroke-width="1.2"/>')
+        text(x + 24, y0 + 42, name, 26, 800, fg); fit(name, 26, 800, w - 48, 'accel col')
+        yy = y0 + 108
+        for b in bullets:
+            o.append(f'<circle cx="{x+30}" cy="{yy-7}" r="5" fill="{fg}"/>')
+            lines = wrap(b, 21, 400, w - 70)
+            if len(lines) > 2: WARN.append(f'accel bullet wraps to {len(lines)} lines: {b[:30]}')
+            for k, ln in enumerate(lines[:2]):
+                text(x + 48, yy + k * 28, ln, 21, 400, TXT)
+            yy += 28 * 2 + 34
+        if src:
+            source_tag(x + 24, y0 + h - 46, src, w - 48, 'accel source')
+    # accelerationism: a speedometer from months to hours, needle near the top end
+    x, w = 1260, 600
+    bg, fg = pal[NEW]
+    rect(x, y0, w, h, bg, fg, rx=16, sw=2.5)
+    text(x + 24, y0 + 46, S['acc_title'], 28, 800, fg); fit(S['acc_title'], 28, 800, w - 48, 'accel title')
+    dl = wrap(S['acc_def'], 21, 600, w - 48)
+    if len(dl) > 2: WARN.append('accel def wraps past 2 lines')
+    for k, ln in enumerate(dl[:2]):
+        text(x + 24, y0 + 84 + k * 28, ln, 21, 600, TXT)
+    cx, cy, r = x + w / 2, y0 + 320, 130
+    import math
+    seg = ['#bfdbfe', '#93c5fd', '#60a5fa', '#2563eb']
+    for i in range(4):
+        a1, a2 = math.radians(180 - i * 45), math.radians(180 - (i + 1) * 45)
+        p1 = (cx + r * math.cos(a1), cy - r * math.sin(a1)); p2 = (cx + r * math.cos(a2), cy - r * math.sin(a2))
+        o.append(f'<path d="M{p1[0]:.1f},{p1[1]:.1f} A{r},{r} 0 0 1 {p2[0]:.1f},{p2[1]:.1f}" fill="none" stroke="{seg[i]}" stroke-width="30"/>')
+        am = math.radians(180 - (i + 0.5) * 45)
+        lx, ly = cx + (r + 44) * math.cos(am), cy - (r + 44) * math.sin(am) + 8
+        anchor = 'end' if i == 0 else ('start' if i == 3 else 'middle')
+        if i == 0: lx += 24
+        if i == 3: lx -= 24
+        text(lx, ly, S['gauge'][i], 19, 700, fg if i == 3 else SUB, anchor)
+    an = math.radians(22)
+    o.append(f'<line x1="{cx}" y1="{cy}" x2="{cx + (r - 20) * math.cos(an):.1f}" y2="{cy - (r - 20) * math.sin(an):.1f}" stroke="{INK}" stroke-width="7" stroke-linecap="round"/>')
+    o.append(f'<circle cx="{cx}" cy="{cy}" r="13" fill="{INK}"/>')
+    ql = wrap(S['acc_q'], 20, 700, w - 60)
+    if len(ql) > 2: WARN.append('accel question wraps past 2 lines')
+    for k, ln in enumerate(ql[:2]):
+        text(cx, y0 + h - 22 - (len(ql[:2]) - 1 - k) * 28, ln, 20, 700, fg, 'middle')
+    # why the classic roles have to change
+    ry = 640
+    text(60, ry + 26, S['roles_title'], 24, 800, TXT)
+    cw, cg, ch = 435, 20, 270
+    for i, (role, why, to) in enumerate(S['roles']):
+        x = 60 + i * (cw + cg); yb = ry + 48
+        o.append(f'<g filter="url(#sh{n})">'); rect(x, yb, cw, ch - 30, '#ffffff', '#d1d5db', rx=16, sw=2); o.append('</g>')
+        text(x + 22, yb + 44, role, 24, 800, pal[OLD][1]); fit(role, 24, 800, cw - 44, 'accel role')
+        wl = wrap(why, 20, 400, cw - 44)
+        if len(wl) > 2: WARN.append(f'accel role {i+1}: pressure wraps to {len(wl)} lines')
+        for k, ln in enumerate(wl[:2]):
+            text(x + 22, yb + 82 + k * 27, ln, 20, 400, SUB)
+        ac = pal[NEW][1]
+        o.append(f'<path d="M{x+34},{yb+126} L{x+34},{yb+156} M{x+24},{yb+146} L{x+34},{yb+157} L{x+44},{yb+146}" fill="none" stroke="{ac}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
+        tl = wrap(to, 21, 700, cw - 44)
+        if len(tl) > 2: WARN.append(f'accel role {i+1}: direction wraps to {len(tl)} lines')
+        for k, ln in enumerate(tl[:2]):
+            text(x + 22, yb + 192 + k * 28, ln, 21, 700, pal[NEW][1])
     footer(T, n)
     o.append('</svg>'); return '\n'.join(o)
 
@@ -987,9 +1145,10 @@ def build_svgs(T):
     cv, licence = render_imported(T)
     return [slide_cover(T), cv, slide_defs(T, 3),
             profiles(T, OLD, 4, ('retro', 'happy', ('wrench', 'pager')), 's2'),
-            profiles(T, NEW, 5, ('modern', 'happy', ('clipboard', 'headset')), 's3'),
-            slide4(T, 6), slide_sdlc(T, 7), slide_devops(T, 8), slide_platform(T, 9), slide5(T, 10), slide6(T, 11),
-            slide_refs(T, 12), licence]
+            slide_accel(T, 5),
+            profiles(T, NEW, 6, ('modern', 'happy', ('clipboard', 'headset')), 's3'),
+            slide4(T, 7), slide_sdlc(T, 8), slide_devops(T, 9), slide_platform(T, 10), slide5(T, 11), slide6(T, 12),
+            slide_refs(T, 13), licence]
 
 # ---------------------------------------------------------------- html
 CSS = """

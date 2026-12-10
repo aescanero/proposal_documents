@@ -2,14 +2,14 @@
 
 *English below · [Español](#español)*
 
-A light, thirteen-slide talk (~20 minutes): it starts from what an agent is, per Anthropic and IBM; coding agents now write the YAML, pipelines and IaC that made the DevOps Star famous, and the talk shows how the SDLC changes, how DevOps and the platform engineer transform, and compares the new engineering profiles (FDE, SDD engineer, AI platform engineer, eval engineer) with the classic ones (DevOps, SRE, platform engineer, solutions architect). Each definition carries its source (Anthropic, OpenAI, Palantir, Google, IBM, Accenture), and a references slide gives the links. It is drawn in the block style of the proposal diagrams, with tin-toy robots, and records the field as of December 2026. The cover, the author's CV and the licence slide come from the author's talk *Plataformas Agentic IA en Entornos Empresariales*. It is not part of the specification.
+A light, fourteen-slide talk (~20 minutes): it starts from what an agent is, per Anthropic and IBM; coding agents now write the YAML, pipelines and IaC that made the DevOps Star famous, and the talk shows how AI accelerates the lifecycle and the company (accelerationism) and forces the classic roles to change, how the SDLC changes, how DevOps and the platform engineer transform, and compares the new engineering profiles (FDE, SDD engineer, AI platform engineer, eval engineer) with the classic ones (DevOps, SRE, platform engineer, solutions architect). Each definition carries its source (Anthropic, OpenAI, Palantir, Google, IBM, Accenture), and a references slide gives the links. It is drawn in the block style of the proposal diagrams, with tin-toy robots, and records the field as of December 2026. The cover, the author's CV and the licence slide come from the author's talk *Plataformas Agentic IA en Entornos Empresariales*. It is not part of the specification.
 
 | File | What |
 |---|---|
 | [`en/agent-killed-the-devops-star.html`](en/agent-killed-the-devops-star.html) | the deck: one self-contained file, slides as inline SVG |
 | [`en/agent-killed-the-devops-star.pptx`](en/agent-killed-the-devops-star.pptx) | PowerPoint, 16:9, one 1920×1080 image per slide, speaker notes included |
 | [`en/agent-killed-the-devops-star.pdf`](en/agent-killed-the-devops-star.pdf) | PDF, 16:9, one page per slide, vector with selectable text except the CV and the licence, which are images; no speaker notes |
-| `en/slides/NN.svg` | the thirteen slides as SVG |
+| `en/slides/NN.svg` | the fourteen slides as SVG |
 | `build.py` | the source of the text of both languages and of the drawing. Everything else is generated |
 | `source/` | inputs that are not drawn: the cover photo, `imported.pptx` (the CV and licence slides), the Open Sans Bold font of the cover, and `robots/xmas/` and `robots/plain/`, the robot pictures with and without a holiday touch |
 
@@ -23,14 +23,14 @@ In the HTML: `→` `←` `Space` move, `N` shows the speaker notes, `F` goes ful
 
 ## Español
 
-Una charla distendida de trece diapositivas (~20 minutos): parte de qué es un agente según Anthropic e IBM; los agentes de código ya escriben el YAML, los pipelines y la IaC que hicieron famosa a la DevOps Star, y la charla muestra cómo cambia el SDLC y cómo se transforman DevOps y el platform engineer, y compara los perfiles de ingeniería nuevos (FDE, ingeniero SDD, ingeniero de plataforma de IA, ingeniero de evals) con los clásicos (DevOps, SRE, platform engineer, solutions architect). Cada definición lleva su fuente (Anthropic, OpenAI, Palantir, Google, IBM, Accenture), y una diapositiva de referencias da los enlaces. Está dibujada con el estilo de bloques de los diagramas de las propuestas, con robots de hojalata, y refleja el estado a diciembre de 2026. La portada, el CV del autor y la diapositiva de licencia vienen de su charla *Plataformas Agentic IA en Entornos Empresariales*. No forma parte de la especificación.
+Una charla distendida de catorce diapositivas (~20 minutos): parte de qué es un agente según Anthropic e IBM; los agentes de código ya escriben el YAML, los pipelines y la IaC que hicieron famosa a la DevOps Star, y la charla muestra cómo la IA acelera el ciclo de vida y la empresa (aceleracionismo) y obliga a cambiar los roles clásicos, cómo cambia el SDLC y cómo se transforman DevOps y el platform engineer, y compara los perfiles de ingeniería nuevos (FDE, ingeniero SDD, ingeniero de plataforma de IA, ingeniero de evals) con los clásicos (DevOps, SRE, platform engineer, solutions architect). Cada definición lleva su fuente (Anthropic, OpenAI, Palantir, Google, IBM, Accenture), y una diapositiva de referencias da los enlaces. Está dibujada con el estilo de bloques de los diagramas de las propuestas, con robots de hojalata, y refleja el estado a diciembre de 2026. La portada, el CV del autor y la diapositiva de licencia vienen de su charla *Plataformas Agentic IA en Entornos Empresariales*. No forma parte de la especificación.
 
 | Fichero | Qué es |
 |---|---|
 | [`es/agent-killed-the-devops-star.html`](es/agent-killed-the-devops-star.html) | la presentación: un único fichero autocontenido, con las diapositivas como SVG inline |
 | [`es/agent-killed-the-devops-star.pptx`](es/agent-killed-the-devops-star.pptx) | PowerPoint 16:9, una imagen de 1920×1080 por diapositiva, con las notas del ponente |
 | [`es/agent-killed-the-devops-star.pdf`](es/agent-killed-the-devops-star.pdf) | PDF 16:9, una página por diapositiva, vectorial y con el texto seleccionable salvo el CV y la licencia, que son imagen; sin notas del ponente |
-| `es/slides/NN.svg` | las trece diapositivas en SVG |
+| `es/slides/NN.svg` | las catorce diapositivas en SVG |
 | `build.py` | la fuente del texto de los dos idiomas y del dibujo. Todo lo demás se genera |
 | `source/` | lo que no se dibuja: la foto de la portada, `imported.pptx` (las diapositivas del CV y de la licencia), la fuente Open Sans Bold de la portada, y `robots/xmas/` y `robots/plain/`, las imágenes de los robots con y sin el toque navideño |
 
