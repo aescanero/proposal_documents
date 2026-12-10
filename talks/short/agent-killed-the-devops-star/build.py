@@ -196,6 +196,28 @@ TEXT = {
          'keep': 'Lo que no cambia', 'chips': ['IaC', 'observabilidad', 'seguridad', 'code review', 'on-call'],
          'bubble': ['Nos vemos', 'en producción'],
          'foot': 'Estado a diciembre de 2026 · ¿preguntas?'},
+  'cv': {'title': '¿Quién soy?',
+         'sub': 'Más de 25 años construyendo plataformas: infraestructura, cloud, DevOps y, ahora, IA',
+         'name': 'Alejandro Escanero Blanco', 'role': 'Technology Architect Manager', 'org': 'Accenture · EMEA',
+         'stats': [('25+', 'años en el sector'), ('10', 'certificaciones')],
+         'langs_label': 'Idiomas', 'langs': ['Español', 'Inglés'],
+         'b_bg': 'Trayectoria',
+         'bg': ['Ingeniero técnico, con un ciclo superior en administración de sistemas.',
+                'Construyo plataformas de infraestructura, cloud y DevOps: análisis, diseño, arquitectura y desarrollo, hoy también para servicios de IA generativa.'],
+         'b_skills': 'Competencias',
+         'skills': ['Infraestructura: diseño y operación', 'Marcos DevOps', 'IaC y automatización', 'Microservicios',
+                    'Kubernetes y cloud native', 'Go · Python', 'AWS · Azure · Google Cloud · Oracle Cloud', 'Observabilidad'],
+         'b_exp': 'Experiencia seleccionada',
+         'exp': [('Plataformas de IA', 'Arquitectura multitenant y de seguridad, diseño cloud native y liderazgo técnico de infraestructura.'),
+                 ('Banca', 'Modelo de despliegue del operador de Appian en varios OpenShift, y evaluación del ciclo de vida del software.'),
+                 ('Telecomunicaciones', 'Arquitecto DevOps: Hyperledger, Kafka, Tekton y Jenkins en OpenShift y Google Cloud; observabilidad con Prometheus, Grafana y ELK.'),
+                 ('Consultoría', 'Cloud Solution Architect: soluciones end-to-end y DevOps, on-premises y en cloud, y servicios gestionados.'),
+                 ('Sector público', 'Infraestructura y marcos DevOps; cloud privada con vCloud y OpenStack; IaC con GitLab CI y Ansible.')],
+         'b_cert': 'Certificaciones',
+         'certs': [('Kubernetes', ['CKS', 'CKA']),
+                   ('Google Cloud', ['Professional Cloud Architect']),
+                   ('AWS', ['Solutions Architect Professional', 'Solutions Architect Associate', 'Developer', 'SysOps Administrator', 'Well-Architected Proficient']),
+                   ('Microsoft Azure', ['Administrator Associate', 'Data Fundamentals'])]},
   'refs': {'title': 'Referencias',
          'sub': 'Las definiciones de esta charla, en su fuente original (consultadas en diciembre de 2026)',
          'groups': REFS_ES},
@@ -349,6 +371,28 @@ TEXT = {
          'keep': 'What does not change', 'chips': ['IaC', 'observability', 'security', 'code review', 'on-call'],
          'bubble': ['See you', 'in production'],
          'foot': 'As of December 2026 · questions?'},
+  'cv': {'title': 'Who am I?',
+         'sub': 'More than 25 years building platforms: infrastructure, cloud, DevOps and, now, AI',
+         'name': 'Alejandro Escanero Blanco', 'role': 'Technology Architect Manager', 'org': 'Accenture · EMEA',
+         'stats': [('25+', 'years in the field'), ('10', 'certifications')],
+         'langs_label': 'Languages', 'langs': ['Spanish', 'English'],
+         'b_bg': 'Background',
+         'bg': ['Technical engineer, with an advanced diploma in systems administration.',
+                'I build infrastructure, cloud and DevOps platforms: analysis, design, architecture and development, now also for generative AI services.'],
+         'b_skills': 'Skills',
+         'skills': ['Infrastructure design and operations', 'DevOps frameworks', 'IaC and automation', 'Microservices',
+                    'Kubernetes and cloud native', 'Go · Python', 'AWS · Azure · Google Cloud · Oracle Cloud', 'Observability'],
+         'b_exp': 'Selected experience',
+         'exp': [('AI platforms', 'Multitenant and security architecture, cloud native design and technical infrastructure leadership.'),
+                 ('Banking', 'Deployment model for the Appian operator across several OpenShift environments, and a software lifecycle assessment.'),
+                 ('Telecommunications', 'DevOps architect: Hyperledger, Kafka, Tekton and Jenkins on OpenShift and Google Cloud; observability with Prometheus, Grafana and ELK.'),
+                 ('Consulting', 'Cloud solution architect: end-to-end and DevOps solutions, on-premises and in the cloud, and managed services.'),
+                 ('Public sector', 'Infrastructure and DevOps frameworks; private cloud with vCloud and OpenStack; IaC with GitLab CI and Ansible.')],
+         'b_cert': 'Certifications',
+         'certs': [('Kubernetes', ['CKS', 'CKA']),
+                   ('Google Cloud', ['Professional Cloud Architect']),
+                   ('AWS', ['Solutions Architect Professional', 'Solutions Architect Associate', 'Developer', 'SysOps Administrator', 'Well-Architected Proficient']),
+                   ('Microsoft Azure', ['Administrator Associate', 'Data Fundamentals'])]},
   'refs': {'title': 'References',
          'sub': 'The definitions in this talk, at their original source (checked in December 2026)',
          'groups': REFS_EN},
@@ -677,18 +721,21 @@ def slide_cover(T):
     o.append('</svg>'); return '\n'.join(o)
 
 def render_imported(T):
-    """CV and licence slides from source/imported.pptx, as 1920x1080 SVGs wrapping a 3840x2160 render.
+    """The licence slide from source/imported.pptx, as a 1920x1080 SVG wrapping a 3840x2160 render.
 
     The date is this talk's; the English deck gets the licence slide translated. LibreOffice
-    renders them, so Open Sans must be installed or the CV silently changes font."""
+    renders it, so Open Sans must be installed or the slide silently changes font."""
     import shutil, glob
     from pptx import Presentation
     if 'Open Sans' not in subprocess.run(['fc-list', ':', 'family'], capture_output=True, text=True).stdout:
-        sys.exit('Open Sans is not installed (apt-get install fonts-open-sans): the CV would render in another font')
+        sys.exit('Open Sans is not installed (apt-get install fonts-open-sans): the licence slide would render in another font')
     I = T['imported']
     tmp = tempfile.mkdtemp()
     deck = os.path.join(tmp, 'imported.pptx')
     prs = Presentation(os.path.join(SRC, 'imported.pptx'))
+    # The CV (slide 1) is drawn by slide_cv now; only the licence slide is rendered from here.
+    ids = prs.slides._sldIdLst
+    ids.remove(ids[0])
     changed = 0
     for sl in prs.slides:
         for sh in sl.shapes:
@@ -700,18 +747,111 @@ def render_imported(T):
                         t = t.replace('19/11/2025', I['date']); changed += 1
                     t = I['tr'].get(t, t)
                     if t != r.text: r.text = t
-    if changed < 2: sys.exit(f'imported slides: expected the date in both footers, replaced {changed}')
+    if changed < 1: sys.exit(f'imported licence slide: expected the date in its footer, replaced {changed}')
     prs.save(deck)
     subprocess.run(['soffice', '--headless', '--convert-to', 'pdf', '--outdir', tmp, deck], check=True, capture_output=True)
     subprocess.run(['pdftoppm', '-r', '288', '-png', os.path.join(tmp, 'imported.pdf'), os.path.join(tmp, 'p')], check=True)
     pngs = sorted(glob.glob(os.path.join(tmp, 'p-*.png')))
-    if len(pngs) != 2: sys.exit(f'imported slides: rendered {len(pngs)} pages, expected 2')
-    out = []
-    for png, label in zip(pngs, ('CV', T['imported']['tr'].get('Información de Licencia', 'Información de Licencia'))):
-        out.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{e(label)}">'
-                   f'<image href="{b64(png, "image/png")}" x="0" y="0" width="{W}" height="{H}"/></svg>')
+    if len(pngs) != 1: sys.exit(f'imported licence slide: rendered {len(pngs)} pages, expected 1')
+    label = T['imported']['tr'].get('Información de Licencia', 'Información de Licencia')
+    out = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{e(label)}">'
+           f'<image href="{b64(pngs[0], "image/png")}" x="0" y="0" width="{W}" height="{H}"/></svg>')
     shutil.rmtree(tmp, ignore_errors=True)
     return out
+
+def block(x, y, w, h, key, num, title, n, where):
+    """A card with a coloured header band and a numbered circle, as in the proposal diagrams."""
+    bg, fg = pal[key]
+    o.append(f'<g filter="url(#sh{n})">'); rect(x, y, w, h, '#ffffff', fg, rx=16, sw=2.5); o.append('</g>')
+    o.append(f'<rect x="{x}" y="{y}" width="{w}" height="58" rx="16" fill="{bg}"/><rect x="{x}" y="{y+44}" width="{w}" height="14" fill="{bg}"/>')
+    o.append(f'<line x1="{x}" y1="{y+58}" x2="{x+w}" y2="{y+58}" stroke="{fg}" stroke-width="1.2"/>')
+    o.append(f'<circle cx="{x+34}" cy="{y+29}" r="17" fill="{fg}"/>')
+    text(x + 34, y + 36, str(num), 18, 700, '#ffffff', 'middle')
+    text(x + 64, y + 38, title, 25, 800, fg); fit(title, 25, 800, w - 80, where)
+
+def chips(x, y, maxw, items, key, size, where, h=38, gap=10, fill='#ffffff'):
+    """Pills laid out left to right, wrapping; returns the y below the last row."""
+    bg, fg = pal[key]
+    cx, cy = x, y
+    for it in items:
+        w = est(it, size, 600) + 24
+        if w > maxw: WARN.append(f'{where}: chip "{it}" ~{int(w)}px > {int(maxw)}px')
+        if cx + w > x + maxw and cx > x:
+            cx = x; cy += h + gap
+        rect(cx, cy, w, h, fill if fill != 'band' else bg, fg, rx=h / 2, sw=1.5)
+        text(cx + w / 2, cy + h / 2 + size * 0.36, it, size, 600, TXT, 'middle')   # centred: est errs both ways
+        cx += w + gap
+    return cy + h
+
+def slide_cv(T, n):
+    """The author's CV, drawn in the block style of the rest of the deck, with the author's illustration."""
+    S = T['cv']; svg_open(n, S['title'])
+    header(S['title'], S['sub'], 'out', 'cv')
+    y0, y1 = 176, 1004
+    # left: the illustration, name, role and two figures
+    lx, lw = 60, 500
+    bg, fg = pal['out']
+    o.append(f'<g filter="url(#sh{n})">'); rect(lx, y0, lw, y1 - y0, bg, fg, rx=20, sw=2.5); o.append('</g>')
+    px, py, ps = lx + 30, y0 + 30, lw - 60
+    o.append(f'<clipPath id="cvp{n}"><rect x="{px}" y="{py}" width="{ps}" height="{ps}" rx="14"/></clipPath>')
+    o.append(f'<image href="{b64(os.path.join(SRC, "author-desk.jpg"), "image/jpeg")}" x="{px}" y="{py}" width="{ps}" height="{ps}" '
+             f'preserveAspectRatio="xMidYMid slice" clip-path="url(#cvp{n})"/>')
+    rect(px, py, ps, ps, 'none', fg, rx=14, sw=2)
+    ty = py + ps + 52
+    text(lx + 30, ty, S['name'], 30, 800, TXT); fit(S['name'], 30, 800, lw - 60, 'cv name')
+    text(lx + 30, ty + 36, S['role'], 22, 700, fg); fit(S['role'], 22, 700, lw - 60, 'cv role')
+    text(lx + 30, ty + 68, S['org'], 20, 500, SUB)
+    sy, sw_ = ty + 100, (lw - 60 - 16) / 2
+    for i, (num, lab) in enumerate(S['stats']):
+        sx = lx + 30 + i * (sw_ + 16)
+        rect(sx, sy, sw_, 88, '#ffffff', fg, rx=12, sw=1.5)
+        text(sx + 18, sy + 46, num, 36, 800, fg, font=MONO)
+        text(sx + 18, sy + 74, lab, 17, 600, SUB); fit(lab, 17, 600, sw_ - 30, 'cv stat')
+    ly = sy + 88 + 56
+    text(lx + 30, ly, S['langs_label'].upper(), 13, 700, fg, ls='1.2')
+    text(lx + 30 + est(S['langs_label'].upper(), 13, 700) + 1.2 * len(S['langs_label']) + 18, ly, ' · '.join(S['langs']), 19, 600, TXT)
+    if ly + 12 > y1: WARN.append(f'cv: left column overflows by {int(ly + 12 - y1)}px')
+    # right: four blocks
+    rx0, gap = lx + lw + 26, 24
+    rw = 1860 - rx0
+    w1 = (rw - gap) * 0.44; w2 = rw - gap - w1
+    h1 = 288
+    # 1 background
+    block(rx0, y0, w1, h1, 'plat', 1, S['b_bg'], n, 'cv bg')
+    yy = y0 + 96
+    for k, para in enumerate(S['bg']):
+        for ln in wrap(para, 20, 500 if k else 600, w1 - 52):
+            text(rx0 + 26, yy, ln, 20, 500 if k else 600, TXT if not k else SUB); yy += 28
+        yy += 10
+    if yy - 28 > y0 + h1 - 16: WARN.append(f'cv background: overflows by {int(yy - 28 - (y0 + h1 - 16))}px')
+    # 2 skills
+    x2 = rx0 + w1 + gap
+    block(x2, y0, w2, h1, 'app', 2, S['b_skills'], n, 'cv skills')
+    end = chips(x2 + 24, y0 + 80, w2 - 48, S['skills'], 'app', 17, 'cv skills', h=36, gap=10)
+    if end > y0 + h1 - 14: WARN.append(f'cv skills: overflows by {int(end - (y0 + h1 - 14))}px')
+    # 3 experience
+    y2 = y0 + h1 + gap; h2 = y1 - y2
+    w3 = rw * 0.56; w4 = rw - gap - w3
+    block(rx0, y2, w3, h2, 'ops', 3, S['b_exp'], n, 'cv exp')
+    yy = y2 + 88
+    for sector, what in S['exp']:
+        text(rx0 + 26, yy, sector.upper(), 13, 800, pal['ops'][1], ls='1.2')
+        lines = wrap(what, 18, 500, w3 - 52)
+        if len(lines) > 2: WARN.append(f'cv exp {sector}: {len(lines)} lines')
+        for k, ln in enumerate(lines):
+            text(rx0 + 26, yy + 25 + k * 24, ln, 18, 500, SUB)
+        yy += 25 + len(lines) * 24 + 12
+    if yy - 12 > y1 - 14: WARN.append(f'cv exp: overflows by {int(yy - 12 - (y1 - 14))}px')
+    # 4 certifications
+    x4 = rx0 + w3 + gap
+    block(x4, y2, w4, h2, 'prot', 4, S['b_cert'], n, 'cv certs')
+    yy = y2 + 94
+    for vendor, names in S['certs']:
+        text(x4 + 24, yy, vendor.upper(), 13, 800, pal['prot'][1], ls='1.2')
+        yy = chips(x4 + 24, yy + 12, w4 - 48, names, 'prot', 15, 'cv certs', h=30, gap=8, fill='band') + 26
+    if yy - 26 > y1 - 14: WARN.append(f'cv certs: overflows by {int(yy - 26 - (y1 - 14))}px')
+    footer(T, n)
+    o.append('</svg>'); return '\n'.join(o)
 
 def profiles(T, key, n, robot_args, sk):
     S = T[sk]; svg_open(n, S['title'])
@@ -1142,8 +1282,8 @@ def slide_refs(T, n):
 
 def build_svgs(T):
     SRC_WORD[0] = T['src_word']
-    cv, licence = render_imported(T)
-    return [slide_cover(T), cv, slide_defs(T, 3),
+    licence = render_imported(T)
+    return [slide_cover(T), slide_cv(T, 2), slide_defs(T, 3),
             profiles(T, OLD, 4, ('retro', 'happy', ('wrench', 'pager')), 's2'),
             slide_accel(T, 5),
             profiles(T, NEW, 6, ('modern', 'happy', ('clipboard', 'headset')), 's3'),
