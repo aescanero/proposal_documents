@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    participant P0 as openbao-0
+    participant KMS as KMS de la cloud
+    participant P12 as openbao-1 y openbao-2
+    participant J as Job de configuración
+    participant C as Custodios
+
+    Note over P0: primer arranque, con el bloque initialize
+    P0->>P0: crea la clave raíz
+    P0->>KMS: cifra la clave raíz (identidad de workload)
+    P0->>P0: habilita kubernetes, política y rol del Job
+    P0->>P0: revoca el token root
+    Note over P12: arrancan sin el bloque initialize
+    P12->>P0: retry_join
+    P12->>KMS: descifra la clave raíz
+    J->>P0: entra con su ServiceAccount
+    J->>P0: aplica motores, políticas y roles desde Git
+    C->>P0: genera recovery keys 3 de 5, cifradas con PGP
+    Note over P0,C: un PR retira el bloque initialize
+    Note over P0,P12: en cada reinicio posterior, solo el paso de descifrar con el KMS

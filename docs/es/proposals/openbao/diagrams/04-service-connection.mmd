@@ -1,0 +1,29 @@
+flowchart TB
+  ESO["External Secrets<br/>Operator"]
+  subgraph NSA["Chart de terceros"]
+    S["Secret de Kubernetes"] --> PA["Pod"]
+  end
+  subgraph NSB["Servicio propio con BD"]
+    AG["OpenBao Agent<br/>sidecar declarado"] -->|"fichero en memoria"| PB["Aplicación"]
+  end
+  subgraph NSE["Servicio que cifra"]
+    PE["Aplicación con cliente"]
+  end
+  EXT["CI o máquina virtual"]
+  subgraph BAO["OpenBao"]
+    AUTH["auth kubernetes (dentro) · jwt (fuera)<br/>un rol por consumidor"]
+    KV["kv"]
+    DB["database"]
+    TR["transit"]
+    AUTH --> KV
+    AUTH --> DB
+    AUTH --> TR
+  end
+  PG[("PostgreSQL")]
+  ESO -->|"escribe"| S
+  ESO -->|"A · token del ServiceAccount<br/>del consumidor"| AUTH
+  AG -->|"B"| AUTH
+  PE -->|"E"| AUTH
+  EXT -->|"E · balanceador interno"| AUTH
+  DB -->|"crea y caduca usuarios"| PG
+  PB --> PG
