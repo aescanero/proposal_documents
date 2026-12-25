@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    participant CI as Pipeline
+    participant SM as Gestor de secretos
+    participant P0 as openbao-0
+    participant P12 as openbao-1, openbao-2
+    participant J as Job de configuración
+
+    CI->>SM: si no existe, genera la clave de desellado y la guarda
+    CI->>P0: despliega el chart
+    SM-->>P0: ESO entrega la clave como fichero
+    Note over P0: sin marca, recibe el bloque initialize
+    P0->>P0: crea la clave raíz y el rol del Job
+    P0->>P0: revoca el token root
+    SM-->>P12: ESO entrega la misma clave
+    P12->>P0: retry_join, sin el bloque
+    J->>P0: entra con su ServiceAccount
+    J->>P0: restaura el último snapshot, si hay alguno
+    J->>P0: aplica políticas y genera los secretos que falten
+    J->>J: espera a que las tres voten y escribe la marca
+    Note over P0,J: en cada reinicio posterior, solo se lee la clave montada

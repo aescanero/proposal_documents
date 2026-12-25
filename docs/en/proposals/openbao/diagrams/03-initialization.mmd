@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    participant CI as Pipeline
+    participant SM as Secret manager
+    participant P0 as openbao-0
+    participant P12 as openbao-1, openbao-2
+    participant J as Configuration Job
+
+    CI->>SM: if missing, generates the unseal key and stores it
+    CI->>P0: deploys the chart
+    SM-->>P0: ESO delivers the key as a file
+    Note over P0: no marker, so it gets the initialize block
+    P0->>P0: creates the root key and the Job's role
+    P0->>P0: revokes the root token
+    SM-->>P12: ESO delivers the same key
+    P12->>P0: retry_join, without the block
+    J->>P0: logs in with its ServiceAccount
+    J->>P0: restores the latest snapshot, if there is one
+    J->>P0: applies policies and generates the missing secrets
+    J->>J: waits for all three to vote and writes the marker
+    Note over P0,J: on every later restart, only the mounted key is read
