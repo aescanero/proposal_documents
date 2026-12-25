@@ -1,0 +1,12 @@
+flowchart LR
+  subgraph ENV["Customer's account"]
+    CI["Pipeline, first deployment<br/>generates the key if missing"]
+    SM[("Secret manager<br/>key k1")]
+    subgraph NS["namespace openbao"]
+      ESO["ExternalSecret"] --> S["Secret<br/>mounted as a file"] --> P["OpenBao pods<br/>static seal"]
+    end
+    DR["Weekly<br/>recovery drill"]
+    CI -->|"write-only"| SM
+    SM -->|"workload identity"| ESO
+    SM -->|"read only"| DR
+  end

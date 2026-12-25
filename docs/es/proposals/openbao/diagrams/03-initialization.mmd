@@ -1,21 +1,21 @@
 sequenceDiagram
     autonumber
+    participant CI as Pipeline
+    participant SM as Gestor de secretos
     participant P0 as openbao-0
-    participant KMS as KMS de la cloud
-    participant P12 as openbao-1 y openbao-2
+    participant P12 as openbao-1, openbao-2
     participant J as Job de configuración
-    participant C as Custodios
 
-    Note over P0: primer arranque, con el bloque initialize
-    P0->>P0: crea la clave raíz
-    P0->>KMS: cifra la clave raíz (identidad de workload)
-    P0->>P0: habilita kubernetes, política y rol del Job
+    CI->>SM: si no existe, genera la clave de desellado y la guarda
+    CI->>P0: despliega el chart
+    SM-->>P0: ESO entrega la clave como fichero
+    Note over P0: sin marca, recibe el bloque initialize
+    P0->>P0: crea la clave raíz y el rol del Job
     P0->>P0: revoca el token root
-    Note over P12: arrancan sin el bloque initialize
-    P12->>P0: retry_join
-    P12->>KMS: descifra la clave raíz
+    SM-->>P12: ESO entrega la misma clave
+    P12->>P0: retry_join, sin el bloque
     J->>P0: entra con su ServiceAccount
-    J->>P0: aplica motores, políticas y roles desde Git
-    C->>P0: genera recovery keys 3 de 5, cifradas con PGP
-    Note over P0,C: un PR retira el bloque initialize
-    Note over P0,P12: en cada reinicio posterior, solo el paso de descifrar con el KMS
+    J->>P0: restaura el último snapshot, si hay alguno
+    J->>P0: aplica políticas y genera los secretos que falten
+    J->>J: espera a que las tres voten y escribe la marca
+    Note over P0,J: en cada reinicio posterior, solo se lee la clave montada

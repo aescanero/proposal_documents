@@ -11,13 +11,15 @@ flowchart LR
     CM["cert-manager<br/>CA interna"]
     API["API de Kubernetes<br/>TokenReview"]
     CJ["CronJob<br/>snapshot cada hora"]
-    CONS["ESO y consumidores<br/>con acceso declarado"]
+    ESO["ESO<br/>Secret con la clave"]
+    CONS["Consumidores<br/>con acceso declarado"]
   end
-  BKT[("Bucket de snapshots<br/>en otra cuenta o proyecto")]
-  KMS[("KMS<br/>una clave por entorno")]
+  SM[("Gestor de secretos de la cuenta<br/>clave de desellado")]
+  BKT[("Bucket de snapshots<br/>en la misma cuenta")]
   CJ -->|"lee snapshot"| OB
   CJ -->|"identidad de workload"| BKT
   CONS -->|"TLS 8200"| OB
   CM -->|"certificado"| OB
   OB -->|"valida tokens"| API
-  OB -->|"desellar<br/>identidad de workload"| KMS
+  SM -->|"identidad de workload"| ESO
+  ESO -->|"fichero montado"| OB
