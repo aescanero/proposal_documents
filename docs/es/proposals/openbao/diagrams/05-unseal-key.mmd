@@ -1,12 +1,10 @@
 flowchart LR
   subgraph ENV["Cuenta del cliente"]
-    CI["Pipeline, primer despliegue<br/>genera la clave si no existe"]
-    SM[("Gestor de secretos<br/>clave k1")]
-    subgraph NS["namespace openbao"]
-      ESO["ExternalSecret"] --> S["Secret<br/>montado como fichero"] --> P["Pods de OpenBao<br/>seal static"]
-    end
-    DR["Ensayo semanal<br/>de recuperación"]
-    CI -->|"write-only"| SM
-    SM -->|"identidad de workload"| ESO
-    SM -->|"solo lectura"| DR
+    CI["Pipeline, paso openbao-key<br/>genera la clave si no existe"]
+    SM[("Gestor de secretos<br/>original k1")]
+    KMS[("KMS<br/>material importado")]
+    P["Pods de OpenBao<br/>plugin de KMS"]
+    CI -->|"1 · guarda el original"| SM
+    CI -->|"2 · importa"| KMS
+    P -->|"desellar<br/>identidad de workload"| KMS
   end
