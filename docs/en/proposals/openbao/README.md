@@ -106,7 +106,7 @@ The cloud's secret manager on its own is good for storing static secrets. OpenBa
 | Each Kafka server, with its users and their passwords | **Its tenant.** Strimzi's user operator is deployed with each server, in its namespace | OpenBao of its tenant |
 | The applications | Their tenant | OpenBao of their tenant |
 
-**`main` is one more tenant in everything except what it holds.** No other tenant reads from it, and its applications read from none. But it has the Keycloak admin, so its OpenBao is the most sensitive in the environment. Hence a recommendation: only system services run in `main`, and business applications in other tenants.
+**`main` is one more tenant in everything except what it holds.** No other tenant reads from it, and its applications read from none. But it has the Keycloak admin, so its OpenBao is the most sensitive in the environment. Applications can run in `main` too. The accepted risk: they share an OpenBao with the Keycloak admin, and all that separates them from it is each service's policy (§5.4), not a different instance.
 
 **What can cross.** Only one thing: each tenant's Keycloak reconciler, which runs in system, reads from that tenant's OpenBao what its realm needs (§5.4).
 
@@ -293,7 +293,8 @@ initialize "bootstrap" {
     path      = "sys/auth/kubernetes"
     data      = { type = "kubernetes" }
   }
-  # … method configuration, config-admin policy and openbao-config role
+  # … method configuration, config-admin policy and openbao-config role,
+  # and openbao-restore role, which can only restore
 }
 ```
 
@@ -309,8 +310,8 @@ Source: [`diagrams/03-initialization.mmd`](diagrams/03-initialization.mmd)
 | 2 | Pipeline | Deploys the chart, only if the KMS key is active |
 | 3 | Pod 0 | Its init container does not find the initialized marker and adds the `initialize` block: OpenBao creates the root key, the minimum is configured and it revokes the root token |
 | 4 | Pods 1 and 2 | Start **without** the block, join through `retry_join` and unseal with the same KMS key |
-| 5 | Configuration `Job` | Logs in with its `ServiceAccount`. If there is a snapshot of that tenant and environment, restores it (§4.3) |
-| 6 | Configuration `Job` | Applies engines, policies and roles from Git, and generates the declared secrets that are missing |
+| 5 | Restore `Job` | Only if there is a snapshot of that tenant and environment: it logs in with its own account and restores it (§4.3) |
+| 6 | Configuration `Job` | Logs in with its account, applies engines, policies and roles from Git, deletes the restore role and generates the declared secrets that are missing |
 | 7 | Configuration `Job` | Waits for the three replicas to vote and writes the **marker**, a `ConfigMap` |
 
 **Why only on pod 0.** With the block on all three replicas, each creates its own cluster: **5 out of 5 times** in the test. Only on pod 0, a single cluster **10 out of 10** (§9). The replicas of a `StatefulSet` share a template and the chart does not solve this today, so an init container decides by pod name.
@@ -325,7 +326,7 @@ Source: [`diagrams/03-initialization.mmd`](diagrams/03-initialization.mmd)
 
 Source: [`diagrams/06-recovery.mmd`](diagrams/06-recovery.mmd)
 
-A new cluster has no marker, so it starts as the first time. The only difference is that the `Job` finds a snapshot and restores it.
+A new cluster has no marker, so it starts as the first time. The only difference is that there is a snapshot and it is restored.
 
 | What is lost… | What happens | Loss |
 |---|---|---|
@@ -335,12 +336,24 @@ A new cluster has no marker, so it starts as the first time. The only difference
 | Access to the key: disabled or with deletion scheduled | The running pods carry on. The deletion is cancelled and the key re-enabled, prompted by the alert, and the sealed pods open on their own | None |
 | The KMS key, once the window has expired | **There is no way back** (§3.4). While a pod is still running the secrets can be got out | Everything, if OpenBao stops; with level 3 of §6.2, whatever changed since the last export |
 | The account | **Not recovered** with the base level: key and snapshots were in it | Everything; with levels 2 or 3 of §6.2, whatever changed since the last copy |
-| Authentication, through a wrong configuration | `openbao-restore` rebuilds OpenBao from a snapshot taken before the error. Deciding to go back, and to when, belongs to a person; running it does not | Whatever changed since |
+| Authentication, through an error **inside** OpenBao: a policy, a role or its configuration | `openbao-restore` creates a new instance and restores into it a snapshot taken before the error. Deciding to go back, and to when, belongs to a person; running it does not | Whatever changed since |
+| Authentication, through an error **outside**: `TokenReview`, the `system:auth-delegator` permission, the Kubernetes API | It is fixed in Kubernetes with a `deploy`. **Nothing is restored**: OpenBao keeps its data and admits everyone again | None |
 
-Three protections, because restoring on its own can also go wrong:
+**A restore always goes into a new instance, never into the broken one.** Restoring requires a token, and if authentication is broken there is no way to get one. In the new one, self-initialization provides it:
+
+1. The workflow first checks `TokenReview` with OpenBao's account. If it fails, the error is outside: it stops without touching anything.
+2. It creates the instance with new volumes and keeps the old ones until the end.
+3. The restore `Job` logs in and restores. The snapshot also **replaces** authentication, policies and tokens, so its token stops being valid.
+4. The configuration `Job` logs in, now with what was restored. Only if it succeeds does it write the marker. If not, it fails and raises an alert, and another snapshot is chosen.
+
+**Nobody keeps the permission to restore.** Whoever could use it could take the store back to an old state or empty it. The role is created only by self-initialization, and the configuration `Job` deletes it. Its account, `<env>-openbao-restore-<tenant>`, exists while the restore lasts: it is created, used and deleted, also if it fails. No controller can issue a token for it: Gatekeeper rejects RBAC that would allow it, and ESO's names other accounts (§5.1).
+
+**So that a snapshot does not lock everyone out**, the configuration of the `kubernetes` method stores nothing that belongs to one cluster. It does not set `kubernetes_ca_cert`, `token_reviewer_jwt` or `issuer`: OpenBao then uses the CA and the token of its own pod, which it re-reads periodically, and does not validate the issuer. The address is always `https://kubernetes.default.svc`. G1 rejects a configuration that sets any of the three (DOB25).
+
+Three more protections, because restoring on its own can also go wrong:
 
 - The snapshot `CronJob` **does not run without the marker**: an empty cluster never publishes a snapshot that hides the good one.
-- The `Job` restores without `-force`. OpenBao then rejects a snapshot encrypted with another key, and the deployment fails instead of ending up sealed.
+- The restore runs without `-force`, which is not needed because the KMS key is the same. OpenBao then rejects a snapshot encrypted with another key, and the deployment fails instead of ending up sealed.
 - If there are snapshots but none can be restored, the `Job` fails and raises an alert. It never carries on with an empty OpenBao, which would generate new passwords for applications that already have others.
 
 ### 4.4 No recovery keys
@@ -350,16 +363,20 @@ Three protections, because restoring on its own can also go wrong:
 | Question | Answer |
 |---|---|
 | What they are for | They authorise operations: generating a root token, rotating the unseal key or migrating the seal |
-| What they are not for | **They do not unseal or open a snapshot**: they do not replace the KMS key. Since 2.7, generating a root token with them also requires a valid token, so they are no use if authentication is broken |
-| What replaces them | Normal work is done by the configuration `Job`; broken authentication is solved by restoring (§4.3) |
-| After restoring a snapshot | The ones that existed when it was taken are valid. Here, none |
+| What they are not for | **They do not unseal or open a snapshot**: they do not replace the KMS key. By default, generating a root token with them also requires a valid token |
+| What replaces them | Normal work is done by the configuration `Job`; broken authentication is solved by restoring into a new instance (§4.3) |
+| What is lost without them | The last way out if **no** snapshot lets anyone in. With them it would be possible: with `disable_unauthed_generate_root_endpoints = false` in the listener, a change that arrives through Git, a root token is generated without having another. Here that case is prevented, not rescued (§4.3) |
+| After restoring a snapshot | The ones that existed when it was taken should be valid, because they are kept in the store that is copied **(VOB11)**. Here, none |
 
-**They can be generated later without stopping anything**, by an identity with permission on `sys/rotate/recovery`. There are two cases:
+**They can be generated later without stopping anything**, by an identity with permission on `sys/rotate/recovery`. There are three cases:
 
 | Case | How |
 |---|---|
 | Move (§3.6) | The workflow generates them for the occasion and discards them at the end |
-| An audit requires them | The `Job` generates them encrypted with the custodians' PGP public keys, a different set per tenant, and nobody sees a share in the clear. Generating them is automatic; **keeping them is up to people**, an exception to "nothing manual" (DOB14) that the customer has to accept |
+| A tenant wants that last way out, without people | The `Job` generates them at deployment and stores them in the secret manager of the same account; only `openbao-restore` reads them. The price: whoever reads them and can deploy has root in that tenant |
+| A tenant wants it in the hands of people, or an audit requires it | The `Job` generates them encrypted with the custodians' PGP public keys, a different set per tenant, and nobody sees a share in the clear. Generating them is automatic; **keeping them is up to people**, the exception at the customer's request that DOB14 admits |
+
+**By default there are none; a tenant has them if the customer asks for them** (DOB8).
 
 ### 4.5 Subsequent configuration
 
@@ -368,7 +385,11 @@ Three protections, because restoring on its own can also go wrong:
 | **In-cluster `Job`** that applies from Git, with its `ServiceAccount` | A reconciler to maintain | **Recommended** (DOB7): same pattern as `keycloak-config`, without exposing OpenBao to the pipeline |
 | OpenTofu provider | Needs to reach OpenBao **at plan time**, and OpenBao does not exist yet on the first one: it breaks the preview, like `kubernetes_manifest` (`CLAUDE.md`) | No |
 
-**That `Job`'s identity is equivalent to root, in its tenant's OpenBao and in no other.** Whoever writes policies can grant themselves any of them. It is bounded with a token lasting minutes, a namespace where only the platform deploys and an alert on every use outside a deployment.
+**That `Job`'s identity is equivalent to root, in its tenant's OpenBao and in no other.** Whoever writes policies can grant themselves any of them. It is bounded with a token lasting minutes, which it revokes when it finishes; an account that exists only while it runs, like the restore one; a namespace where only the platform deploys and an alert on every use outside a deployment.
+
+**It is the only reconciler.** The same `Job` does the initial configuration and that of every deployment. The restore one is separate, configures nothing and only runs in a new instance. If an installation already has a reconciler for OpenBao, that one is used and not this one: never two writing at once.
+
+**The `Job` cannot lock itself out.** After changing authentication or policies it logs in again with a new token. If it cannot, it undoes the change with the one it still has and the deployment fails. As it is the only one that writes that configuration, later snapshots carry one that works.
 
 ### 4.6 What each workflow does
 
@@ -518,6 +539,7 @@ The realm name appears in public URLs, so it carries a neutral identifier and no
 | Who | Permission | How it is bounded |
 |---|---|---|
 | Configuration `Job` | Engines, policies, roles and creation of secrets. **Equivalent to root** (§4.5) | Token lasting minutes, closed namespace, alert on use outside a deployment |
+| Restore `Job` | Restore a snapshot, and nothing else | Only in a new instance; the account and the role are deleted when it finishes (§4.3) |
 | Snapshot `CronJob` | Read `sys/storage/raft/snapshot` | Nothing in `kv`. The snapshot comes out encrypted |
 | Rotation `Job` of an application | Write **one** path, that of the secret it rotates | It is the only writer besides the configuration `Job` |
 | Export `Job`, only with level 3 of §6.2 | Read all the values of its tenant | A closed namespace; it only writes encrypted output; alert on use outside its schedule |
@@ -607,7 +629,7 @@ One ESO controller per tenant would close the first row. It is not chosen becaus
 | What | Raft snapshot every hour: at most 1 h of changes is lost |
 | How | `CronJob` with a role that only reads `sys/storage/raft/snapshot`, and `rclone`, which talks to the three object stores with workload identity **(VOB5)**. The chart's agent only documents S3 with static keys (DOB12) |
 | Where | One bucket per tenant of each environment, in the same account, with versioning and locked retention |
-| Who reads it | The configuration `Job`, when restoring. Neither that identity nor the `CronJob`'s can use the KMS key |
+| Who reads it | The restore `Job`. Neither that identity nor the `CronJob`'s can use the KMS key |
 | Retention | Whatever the customer sets. No version of the key is destroyed (§3.5), so any snapshot that is kept can be opened |
 
 **What it protects against, depending on what the customer asks for:**
@@ -628,11 +650,11 @@ One ESO controller per tenant would close the first row. It is not chosen becaus
 | Against level 3 | No `Job` reads all the values, there is no second format and the `transit` keys are included. In exchange, it has not been shown to work for changing cloud |
 | Security | Another path to open the store: compromising either of the two seals is enough |
 | Rotation | That of the root key is blocked while the KMS is unavailable |
-| Custody | The shares are kept and used by people, a set per tenant and never shared. It is an exception to "nothing manual" (DOB14) that the customer has to accept |
+| Custody | The shares are kept and used by people, a set per tenant and never shared. Only if the customer asks for it (DOB14) |
 
-**Recommendation:** do not design counting on it. Once released, prefer it to level 3 if the customer accepts that custody (DOB22).
+**Recommendation:** do not design counting on it. Once released, prefer it to level 3 if the customer asks for that custody (DOB22).
 
-**What is accepted.** The design does not include a periodic restore test: that a snapshot can be restored is checked at implementation (VOB2) and when it is used (ROB13).
+**What is accepted.** The design does not include a periodic restore test: that a snapshot can be restored is checked once at implementation (VOB2) and when it is used. **Until then, the only remedy if nobody can log in is an untested procedure** (ROB13).
 
 ### 6.3 Upgrades
 
@@ -733,7 +755,7 @@ With the official OpenBao 2.7.4 binary, three processes with Raft on one machine
 | Rotate the key with `sys/rotate/root` before removing it | Correct |
 | Restore a snapshot encrypted with `k1` into a cluster with `k2` current and `k1` previous | The secret is read; after `sys/rotate/root`, `k1` is retired without trouble |
 | Time until the three replicas vote | ≈ 14 s |
-| Generate a root token with recovery keys | Works, but also asks for a valid token: without it, `403` |
+| Generate a root token with recovery keys | Works, but with the default configuration it also asks for a valid token: without it, `403` |
 
 ---
 
@@ -748,13 +770,13 @@ With the official OpenBao 2.7.4 binary, three processes with Raft on one machine
 | DOB5 | Static key | **Rejected** | Only as an intermediate step in a move (§3.6), or on a cluster without KMS | — |
 | DOB6 | Initialization | Proposed | Declarative, only on pod 0 and only without the marker | — |
 | DOB7 | Configuration | Proposed | In-cluster `Job`, from Git | — |
-| DOB8 | Recovery keys | Proposed | Not generated; the restore covers their case | Generate them if an audit requires it |
+| DOB8 | Recovery keys | **Settled** | By default, none: being locked out is prevented (DOB25). If the customer asks for them, per tenant: in the account's secret manager or encrypted for its custodians | — |
 | DOB9 | Authentication | Proposed | `kubernetes` inside, `jwt` outside | `jwt` for everything |
 | DOB10 | Delivery to services | Proposed | ESO by default; declared Agent for dynamic ones; API for `transit` | CSI driver |
 | DOB11 | ESO provider | Proposed | `vault` (stable) | The OpenBao-specific one, once out of alpha |
 | DOB12 | Snapshots | Proposed | Own `CronJob` with `rclone` and workload identity | Chart agent, S3 only |
 | DOB13 | Split of secrets | **Settled** | Application in OpenBao, infrastructure in the cloud's secret manager (§1.1) | — |
-| DOB14 | Manual intervention | **Settled** | None in key creation, startup, rotation and recovery | — |
+| DOB14 | Manual intervention | **Settled** | None by default in the creation of the key, startup, rotation and recovery. A step with people exists only if the customer asks for it | — |
 | DOB15 | Where the key is | **Settled** | In the customer account where the environment runs; losing the account is losing the key | Levels 2 and 3 of §6.2, if the customer asks for them |
 | DOB16 | KMS plugins | Proposed | Inside the image, the same one for all clouds | OCI download at startup: depends on a registry |
 | DOB17 | Permissions | Proposed | One identity, one role and one policy per service and per use; listed paths, read-only | One policy per archetype with a wildcard |
@@ -763,8 +785,9 @@ With the official OpenBao 2.7.4 binary, three processes with Raft on one machine
 | DOB20 | What belongs to system and what to each tenant | **Settled** | Keycloak, ESO and the Kafka operator, shared; each Kafka server, in its tenant | — |
 | DOB21 | Permissions of the shared ESO | Proposed | RBAC of our own: tokens only for the `<env>-eso-*` accounts | One controller per tenant, if one requires it |
 | DOB22 | Emergency seal | Proposed, future option | Not part of the design. Once released, prefer it to level 3 if the customer accepts custody of the shares | Level 3 |
-| DOB23 | System's own secrets | **Settled** | In the OpenBao of the `main` tenant of each environment. Also recommended: no business applications in `main` | — |
+| DOB23 | System's own secrets | **Settled** | In the OpenBao of the `main` tenant of each environment. Applications can run in `main` too | — |
 | DOB24 | Keycloak realms | **Settled**: one per tenant, and system applications in `main`. The rest, proposed | `main` is a realm of its own, not `master`; one reconciler per realm, with an account of its realm | Using `master` as `main`: its administrator would reach all the realms |
+| DOB25 | Restore | Proposed | Always into a new instance, with a role and an account that are deleted afterwards; authentication with no cluster data; the `Job` checks that it can log in again | Restoring into the broken one: impossible without a token |
 
 ---
 
@@ -775,7 +798,7 @@ With the official OpenBao 2.7.4 binary, three processes with Raft on one machine
 | ROB1 | **KMS key deleted**: OpenBao does not start again and the snapshots cannot be read | Low | Critical, for one tenant | §3.4: no permission to delete, `prevent_destroy`, deferred deletion and immediate alert; level 3 of §6.2 if the customer asks for it |
 | ROB2 | **Key and snapshot in the same hands**: whoever can use the KMS key and read a snapshot decrypts everything | Low | Critical — they are in the same account, so an account administrator can get to both | Distinct identities (§6.2), alert on use. The account administrator is the customer |
 | ROB3 | **Two clusters where there should be one**, all looking healthy | Medium without the marker | Critical — secrets written where nobody reads them | DOB6, alert on cluster identifier |
-| ROB4 | **Improper automatic restore**: an old snapshot, or none, over applications with other passwords | Low | High | The three protections of §4.3 |
+| ROB4 | **Improper automatic restore**: an old snapshot, or none, over applications with other passwords | Low | High | The protections of §4.3 |
 | ROB5 | **Audit blocked**: disk full, OpenBao stops responding | Medium | High | Two devices, separate volume, alert |
 | ROB6 | **The configuration identity is equivalent to root** | Low | Critical | §4.5 |
 | ROB8 | **OpenBao down prevents scaling**: a new pod with Agent does not start | Medium | Medium | ESO by default; Agent only where it adds value |
@@ -787,6 +810,7 @@ With the official OpenBao 2.7.4 binary, three processes with Raft on one machine
 | ROB14 | **The cost grows with the tenants**: three replicas, six volumes and an almost monthly upgrade for each one, plus its Kafka server if it uses one | High | Medium | Everything comes from the same archetype and the same workflows; size the `system` pool for the expected number of tenants |
 | ROB15 | **Tenant crossing through the cluster**: they share nodes, etcd and API; whoever administers it, or escapes from a container, reaches all of them | Low | Critical | The four controls of §5.5 do not cover it. If required, one cluster per tenant |
 | ROB16 | **Keycloak or the Kafka operator compromised**: Keycloak opens the applications of all the tenants; the operator, the `Secret`s of their Kafka | Low | Critical | A consequence of sharing them (DOB20). §5.4 and §5.5: one realm per tenant, `master` only for emergencies, no client secret where possible, RBAC per namespace |
+| ROB17 | **Snapshot that lets nobody in**: it carries authentication that is not valid in the cluster it is restored into, and there is no token to correct it | Very low | Critical, for one tenant | DOB25; the old volumes are kept until access is checked; recovery keys, if the customer wants a last way out (§4.4) |
 
 ROB7 is withdrawn: without the import, the pipeline does not see the key. It comes back if the imported variant is chosen (DOB4).
 
@@ -799,13 +823,14 @@ They do not block the design. They are what has to be checked when it is built, 
 | # | Verification | Result that closes it |
 |---|---|---|
 | VOB1 | First start with the chart: init container, marker, `Job` and `kubernetes` method, repeated 10 times | A single cluster identifier per tenant every time, with no intervention |
-| VOB2 | Destroy the cluster and redeploy, with the same KMS key | The secrets come back on their own; time measured |
+| VOB2 | One-time rehearsal of the recovery path: destroy the cluster and redeploy with the same KMS key and with another Kubernetes CA and issuer: new instance, restore role, snapshot | The secrets come back on their own; the configuration `Job` logs in afterwards; the restore role and account no longer exist; the minimum permission the role needs is written down; time measured |
 | VOB4 | ESO with the `vault` provider against OpenBao 2.7, with `serviceAccountRef`, `openbao-<tenant>` audience, and RBAC that only issues tokens for the `<env>-eso-*` accounts | `ExternalSecret` in `Ready`; the audit shows the service, not ESO; another's path gives `403`, ESO cannot issue a token for another account, and one tenant's token is rejected in another's OpenBao |
 | VOB5 | Snapshots with `rclone` and workload identity on each cloud that is used | Copy and read without static keys |
 | VOB6 | Agent as a sidecar with `database` and a real application | Rotation without errors or restarts |
 | VOB7 | PSS `restricted` and startup without `mlock` with the chart, on nodes without swap | Pods admitted without exceptions; no node with swap |
 | VOB9 | Loss of a zone and node drain under load | No loss of quorum; active node switchover time measured |
 | VOB10 | Seal migration from KMS to static key and back, by workflow | The secrets are read at the destination; downtime measured |
+| VOB11 | If a tenant asks for recovery keys: which set is valid after restoring a snapshot, and generating a root token with it without having another | The ones that existed when it was taken are valid; if not, §4.4 is corrected |
 
 **VOB1 and VOB2 come first.** VOB3 and VOB8 dealt with the key import and are withdrawn with it; they come back if the imported variant is chosen (DOB4).
 
@@ -836,7 +861,7 @@ Consulted between 23 and 27 December 2026.
 | Self-initialization | [Self-init](https://openbao.org/docs/configuration/self-init/), [issue 2274](https://github.com/openbao/openbao/issues/2274) |
 | Storage | [Raft and PostgreSQL](https://openbao.org/docs/configuration/storage/) |
 | Helm and snapshots | [Chart](https://openbao.org/docs/platform/k8s/helm/run/), [snapshots](https://openbao.org/docs/platform/k8s/helm/examples/snapshot-cronjob/) |
-| Authentication | [`kubernetes`](https://openbao.org/docs/auth/kubernetes/), [`jwt` with Kubernetes](https://openbao.org/docs/auth/jwt/oidc-providers/kubernetes/) |
+| Authentication | [`kubernetes`](https://openbao.org/docs/auth/kubernetes/) and [its parameters](https://openbao.org/docs/api/auth/kubernetes/), [unauthenticated root token](https://openbao.org/docs/configuration/listener/tcp/), [`jwt` with Kubernetes](https://openbao.org/docs/auth/jwt/oidc-providers/kubernetes/) |
 | Delivery to pods | [Injector and CSI](https://openbao.org/docs/platform/k8s/injector-csi), [ESO, `vault` provider](https://external-secrets.io/latest/provider/hashicorp-vault/), [ESO provider stability](https://external-secrets.io/latest/introduction/stability-support/) |
 | System services | [Strimzi, namespaces the operator watches](https://strimzi.io/docs/operators/latest/full/deploying), [Keycloak without a client secret](https://www.keycloak.org/2026/01/federated-client-authentication), supported since [26.6](https://www.keycloak.org/2026/04/keycloak-2660-released) |
 | Audit | [Audit devices](https://openbao.org/docs/audit/) |

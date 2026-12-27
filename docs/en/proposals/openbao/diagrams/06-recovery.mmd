@@ -4,7 +4,9 @@ flowchart TB
   C -->|"no"| D["New tenant<br/>generates the declared secrets"]
   C -->|"yes"| E["Restores the latest,<br/>without -force"]
   E --> F{"Encrypted with<br/>this key?"}
-  F -->|"yes"| G["Secrets recovered"]
+  F -->|"yes"| K{"Can the Job log in with<br/>what was restored?"}
+  K -->|"no"| H
+  K -->|"yes"| G["Secrets recovered"]
   F -->|"no"| H["Fails and alerts<br/>never carries on empty"]
   D --> I["Applies the configuration<br/>and writes the marker"]
   G --> I

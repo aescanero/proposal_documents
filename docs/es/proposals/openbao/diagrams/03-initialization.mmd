@@ -4,6 +4,7 @@ sequenceDiagram
     participant SM as KMS
     participant P0 as openbao-0
     participant P12 as openbao-1, openbao-2
+    participant R as Job de restauración
     participant J as Job de configuración
 
     CI->>SM: OpenTofu crea la clave del tenant, si no existe
@@ -14,8 +15,8 @@ sequenceDiagram
     P0->>P0: revoca el token root
     P12->>SM: desellan con la misma clave KMS
     P12->>P0: retry_join, sin el bloque
+    R->>P0: restaura el último snapshot, si hay alguno
     J->>P0: entra con su ServiceAccount
-    J->>P0: restaura el último snapshot, si hay alguno
     J->>P0: aplica políticas y genera los secretos que falten
     J->>J: espera a que las tres voten y escribe la marca
     Note over P0,J: en cada reinicio posterior, cada pod se desella contra el KMS

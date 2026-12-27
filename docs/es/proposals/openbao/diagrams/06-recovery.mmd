@@ -4,7 +4,9 @@ flowchart TB
   C -->|"no"| D["Tenant nuevo<br/>genera los secretos declarados"]
   C -->|"sí"| E["Restaura el último,<br/>sin -force"]
   E --> F{"¿Cifrado con<br/>esta clave?"}
-  F -->|"sí"| G["Secretos recuperados"]
+  F -->|"sí"| K{"¿Entra el Job con<br/>lo restaurado?"}
+  K -->|"no"| H
+  K -->|"sí"| G["Secretos recuperados"]
   F -->|"no"| H["Falla y avisa<br/>nunca sigue vacío"]
   D --> I["Aplica la configuración<br/>y escribe la marca"]
   G --> I
