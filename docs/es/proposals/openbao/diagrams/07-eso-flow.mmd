@@ -1,11 +1,11 @@
 sequenceDiagram
     autonumber
-    participant E as ESO
+    participant E as ESO, de system
     participant K as API de Kubernetes
-    participant B as OpenBao
+    participant B as OpenBao de main
     participant N as Namespace keycloak
 
-    E->>K: pide un token de env-eso-keycloak, audiencia openbao
+    E->>K: pide un token de env-eso-keycloak, audiencia openbao-main
     K-->>E: token de vida corta
     E->>B: login con el rol eso-keycloak y ese token
     B->>K: TokenReview

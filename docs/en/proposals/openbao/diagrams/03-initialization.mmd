@@ -1,12 +1,13 @@
 sequenceDiagram
     autonumber
     participant CI as Pipeline
-    participant SM as Secret manager and KMS
+    participant SM as KMS
     participant P0 as openbao-0
     participant P12 as openbao-1, openbao-2
+    participant R as Restore Job
     participant J as Configuration Job
 
-    CI->>SM: if missing, generates the key, stores the original, imports it
+    CI->>SM: OpenTofu creates the tenant's key, if missing
     CI->>P0: deploys the chart
     P0->>SM: authenticates to the KMS
     Note over P0: no marker, so it gets the initialize block
@@ -14,8 +15,8 @@ sequenceDiagram
     P0->>P0: revokes the root token
     P12->>SM: unseal with the same KMS key
     P12->>P0: retry_join, without the block
+    R->>P0: restores the latest snapshot, if there is one
     J->>P0: logs in with its ServiceAccount
-    J->>P0: restores the latest snapshot, if there is one
     J->>P0: applies policies and generates the missing secrets
     J->>J: waits for all three to vote and writes the marker
     Note over P0,J: on every later restart, each pod unseals against the KMS

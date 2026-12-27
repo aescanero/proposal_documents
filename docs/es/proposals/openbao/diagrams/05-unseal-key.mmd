@@ -1,10 +1,28 @@
 flowchart LR
-  subgraph ENV["Cuenta del cliente"]
-    CI["Pipeline, paso openbao-key<br/>genera la clave si no existe"]
-    SM[("Gestor de secretos<br/>original k1")]
-    KMS[("KMS<br/>material importado")]
-    P["Pods de OpenBao<br/>plugin de KMS"]
-    CI -->|"1 · guarda el original"| SM
-    CI -->|"2 · importa"| KMS
-    P -->|"desellar<br/>identidad de workload"| KMS
+  subgraph ENV["Cuenta del cliente, un entorno"]
+    CI["Pipeline, OpenTofu<br/>sin permiso de uso ni de borrado"]
+    subgraph TA["Tenant A"]
+      KA[("Clave KMS de A<br/>rota sola")]
+      PA["Pods de OpenBao A"]
+      BA[("Snapshots de A")]
+      PA -->|"desellar"| KA
+      PA -->|"snapshot cifrado"| BA
+    end
+    subgraph TB["Tenant B"]
+      KB[("Clave KMS de B<br/>rota sola")]
+      PB["Pods de OpenBao B"]
+      BB[("Snapshots de B")]
+      PB -->|"desellar"| KB
+      PB -->|"snapshot cifrado"| BB
+    end
+    subgraph TS["Tenant main (system)"]
+      KS[("Clave KMS de main<br/>rota sola")]
+      PS["Pods de OpenBao main"]
+      BS[("Snapshots de main")]
+      PS -->|"desellar"| KS
+      PS -->|"snapshot cifrado"| BS
+    end
+    CI -->|"crea"| KS
+    CI -->|"crea"| KA
+    CI -->|"crea"| KB
   end

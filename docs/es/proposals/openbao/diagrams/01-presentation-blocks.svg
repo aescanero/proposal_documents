@@ -2,7 +2,7 @@
 <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><filter id="sh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#111827" flood-opacity="0.08"/></filter></defs>
 <rect width="1920" height="1080" fill="#ffffff"/>
 <text x="60" y="72" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="40" font-weight="800" fill="#1f2937" text-anchor="start">OpenBao dentro de Kubernetes</text>
-<text x="60" y="108" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">secretos de las aplicaciones · igual en toda cloud · KMS con clave importada · sin pasos manuales</text>
+<text x="60" y="108" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="400" fill="#4b5563" text-anchor="start">secretos de las aplicaciones · igual en toda cloud · nada se comparte entre tenants · sin pasos manuales</text>
 <rect x="60" y="124" width="120" height="5" rx="2" fill="#2563eb"/>
 <rect x="40" y="160" width="330" height="670" rx="18" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="64" y="204" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="700" fill="#1f2937" text-anchor="start">Quién se conecta</text>
@@ -25,7 +25,7 @@
 <g filter="url(#sh)">
 <rect x="420" y="160" width="1100" height="670" rx="22" fill="#fbfcff" stroke="#2563eb" stroke-width="3"/>
 </g>
-<text x="450" y="204" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="24" font-weight="800" fill="#2563eb" text-anchor="start">OpenBao · uno por entorno</text>
+<text x="450" y="204" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="24" font-weight="800" fill="#2563eb" text-anchor="start">OpenBao · uno por tenant de cada entorno</text>
 <text x="1490" y="204" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="500" fill="#4b5563" text-anchor="end">app-secrets-openbao</text>
 <text x="450" y="250" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700" fill="#2563eb" text-anchor="start">1 · Despliegue</text>
 <line x1="450" y1="260" x2="695" y2="260" stroke="#2563eb" stroke-width="2" opacity="0.35"/>
@@ -75,11 +75,11 @@
 <circle cx="744" cy="297" r="14" fill="#c2410c"/>
 <text x="744" y="303" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
 <text x="768" y="305" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#c2410c" text-anchor="start">KMS</text>
-<text x="736" y="350" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Clave importada</text>
+<text x="736" y="350" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Una clave por tenant</text>
 <circle cx="742" cy="373" r="3" fill="#c2410c"/>
-<text x="752" y="378" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">en la cuenta del cliente</text>
+<text x="752" y="378" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">la genera el KMS</text>
 <circle cx="742" cy="397" r="3" fill="#c2410c"/>
-<text x="752" y="402" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">un plugin por cloud</text>
+<text x="752" y="402" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">en la cuenta del cliente</text>
 <circle cx="742" cy="421" r="3" fill="#c2410c"/>
 <text x="752" y="426" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">cada uso, auditado</text>
 <rect x="720" y="458" width="245" height="170" rx="12" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
@@ -88,19 +88,19 @@
 <line x1="720" y1="504" x2="965" y2="504" stroke="#c2410c" stroke-width="1"/>
 <circle cx="744" cy="481" r="14" fill="#c2410c"/>
 <text x="744" y="487" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
-<text x="768" y="489" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#c2410c" text-anchor="start">original</text>
-<text x="736" y="534" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Gestor de secretos</text>
+<text x="768" y="489" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#c2410c" text-anchor="start">rotación</text>
+<text x="736" y="534" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Automática, anual</text>
 <circle cx="742" cy="557" r="3" fill="#c2410c"/>
-<text x="752" y="562" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">lo genera la pipeline</text>
+<text x="752" y="562" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">la hace el KMS</text>
 <circle cx="742" cy="581" r="3" fill="#c2410c"/>
-<text x="752" y="586" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">solo si no existe</text>
+<text x="752" y="586" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">versiones antiguas:</text>
 <circle cx="742" cy="605" r="3" fill="#c2410c"/>
-<text x="752" y="610" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">repone el material</text>
+<text x="752" y="610" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">nunca se destruyen</text>
 <rect x="720" y="642" width="245" height="170" rx="12" fill="#fffaf3" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="6 5"/>
 <text x="736" y="676" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="700" fill="#c2410c" text-anchor="start">Límite</text>
-<text x="736" y="706" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">el original no sustituye</text>
-<text x="736" y="730" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">a la clave KMS:</text>
-<text x="736" y="754" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">borrarla es perderlo todo</text>
+<text x="736" y="706" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">sin la clave no hay backup:</text>
+<text x="736" y="730" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">borrado diferido, alerta</text>
+<text x="736" y="754" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">y nadie puede borrarla</text>
 <rect x="990" y="274" width="245" height="170" rx="12" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
 <rect x="990" y="274" width="245" height="46" rx="12" fill="#e9f7ee"/>
 <rect x="990" y="308" width="245" height="12" fill="#e9f7ee"/>
@@ -152,25 +152,25 @@
 <text x="1308" y="305" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#7e22ce" text-anchor="start">snapshot</text>
 <text x="1276" y="350" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Cada hora</text>
 <circle cx="1282" cy="373" r="3" fill="#7e22ce"/>
-<text x="1292" y="378" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">bucket en la cuenta</text>
+<text x="1292" y="378" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">un bucket por tenant</text>
 <circle cx="1282" cy="397" r="3" fill="#7e22ce"/>
 <text x="1292" y="402" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">otra identidad</text>
 <circle cx="1282" cy="421" r="3" fill="#7e22ce"/>
-<text x="1292" y="426" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">ensayo semanal</text>
+<text x="1292" y="426" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">no abre sin la clave</text>
 <rect x="1260" y="458" width="245" height="170" rx="12" fill="#ffffff" stroke="#7e22ce" stroke-width="2"/>
 <rect x="1260" y="458" width="245" height="46" rx="12" fill="#f4ecff"/>
 <rect x="1260" y="492" width="245" height="12" fill="#f4ecff"/>
 <line x1="1260" y1="504" x2="1505" y2="504" stroke="#7e22ce" stroke-width="1"/>
 <circle cx="1284" cy="481" r="14" fill="#7e22ce"/>
 <text x="1284" y="487" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
-<text x="1308" y="489" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#7e22ce" text-anchor="start">rotación</text>
-<text x="1276" y="534" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">De la clave, anual</text>
+<text x="1308" y="489" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="21" font-weight="700" fill="#7e22ce" text-anchor="start">backup</text>
+<text x="1276" y="534" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2937" text-anchor="start">Tres niveles</text>
 <circle cx="1282" cy="557" r="3" fill="#7e22ce"/>
-<text x="1292" y="562" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">en la misma clave KMS</text>
+<text x="1292" y="562" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">1: base, en la cuenta</text>
 <circle cx="1282" cy="581" r="3" fill="#7e22ce"/>
-<text x="1292" y="586" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">sys/rotate/root</text>
+<text x="1292" y="586" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">2: clave en otra cuenta</text>
 <circle cx="1282" cy="605" r="3" fill="#7e22ce"/>
-<text x="1292" y="610" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">conservar la anterior</text>
+<text x="1292" y="610" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">3: exportación cifrada</text>
 <rect x="1260" y="642" width="245" height="170" rx="12" fill="#ffffff" stroke="#7e22ce" stroke-width="2"/>
 <rect x="1260" y="642" width="245" height="46" rx="12" fill="#f4ecff"/>
 <rect x="1260" y="676" width="245" height="12" fill="#f4ecff"/>
@@ -191,7 +191,7 @@
 <line x1="374" y1="495.0" x2="414" y2="495.0" stroke="#9ca3af" stroke-width="3" marker-end="url(#ah)"/>
 <rect x="1570" y="160" width="310" height="670" rx="18" fill="#ecfeff" stroke="#a5f3fc" stroke-width="1.5"/>
 <text x="1594" y="204" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="700" fill="#1f2937" text-anchor="start">Por cloud</text>
-<text x="1594" y="230" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">seal e importación</text>
+<text x="1594" y="230" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start" font-style="italic">seal e identidad</text>
 <rect x="1590" y="252" width="270" height="128" rx="10" fill="#ffffff" stroke="#a5f3fc" stroke-width="1.5"/>
 <text x="1608" y="288" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#0e7490" text-anchor="start">GKE</text>
 <text x="1608" y="320" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">gcpckms</text>
@@ -214,8 +214,8 @@
 <text x="78" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">ROB1</text>
 <text x="78" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">clave KMS borrada</text>
 <rect x="424" y="906" width="344" height="74" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="442" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">ROB3</text>
-<text x="442" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">dos clusters por error</text>
+<text x="442" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">DOB18</text>
+<text x="442" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">nada cruza tenants</text>
 <rect x="788" y="906" width="344" height="74" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="806" y="936" font-family="'JetBrains Mono','SFMono-Regular',Consolas,monospace" font-size="17" font-weight="700" fill="#374151" text-anchor="start">DOB17</text>
 <text x="806" y="962" font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">una política por servicio</text>
