@@ -150,7 +150,7 @@ Fuente: [`diagrams/02-topology.mmd`](diagrams/02-topology.mmd)
 | Unión de réplicas | `retry_join` con las tres direcciones escritas. El descubrimiento con `auto_join` queda obsoleto en la 2.8 |
 | Memoria | OpenBao 2.7 ya no admite `disable_mlock`; los nodos van sin swap **(verificar, VOB7)** |
 | Exposición | Sin acceso público, ni a la API ni a la consola. Dentro del cluster por defecto; un balanceador **interno** solo si hay clientes fuera de él (§5.2). Una persona entra por `port-forward` |
-| Red | `NetworkPolicy` default-deny. Entrada: 8200 desde ESO, los namespaces de ese tenant con acceso declarado, su reconciliador de Keycloak, los `Job` de la plataforma, Prometheus y, si existe, el balanceador interno; 8201 solo entre réplicas. Salida: 8201 entre réplicas, la API de Kubernetes, el KMS y el servicio de tokens de la cloud (443, por endpoint privado donde lo haya), DNS y los sistemas para los que genere credenciales |
+| Red | `NetworkPolicy` default-deny. Entrada: 8200 desde ESO, los namespaces de ese tenant con acceso declarado, su reconciliador de Keycloak, los `Job` de la plataforma, Prometheus y, si existe, el balanceador interno; entre réplicas, 8200 y 8201: una réplica nueva pide unirse por el 8200 y recibe los datos por el 8201 (§9). Salida: 8200 y 8201 entre réplicas, la API de Kubernetes, el KMS y el servicio de tokens de la cloud (443, por endpoint privado donde lo haya), DNS y los sistemas para los que genere credenciales |
 
 ---
 
@@ -587,7 +587,7 @@ El nombre del realm sale en URLs públicas, así que lleva un identificador neut
 | Solo `read`. Ni `list`, ni escritura, ni `kv/metadata` | Un consumidor no descubre qué más existe ni borra versiones |
 | Audiencia `openbao-<tenant>` | Un token robado a otro servicio o a otro tenant no sirve aquí, ni al revés |
 | TTL de 10 min para ESO, 1 h para Agent y API | Limita lo que vale un token filtrado |
-| Tokens de tipo `service`, nunca `batch` | Un token `batch` no se puede revocar: tras restaurar seguiría valiendo hasta caducar (§9) |
+| Tokens de tipo `service`, nunca `batch`. Se fija con `token_type = "service"` **en el método de login**, no en cada rol | Un token `batch` no se puede revocar: tras restaurar seguiría valiendo hasta caducar. El valor del método manda sobre el del rol, así que un rol mal escrito no puede cambiarlo (§9) |
 | Al fallar la renovación, volver a entrar | OpenBao vuelve a comprobar el token de Kubernetes **con el que se entró**, y no el actual del pod: cuando ese deja de valer, renovar da `403` (§9). Agent vuelve a entrar solo; una aplicación que usa la API tiene que hacerlo |
 
 ### 5.5 Quién declara los permisos
@@ -814,6 +814,8 @@ Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina,
 | Escribir en `kv` con `create` y sin `update` | Crea lo que no existe. No sobrescribe, tampoco tras un borrado lógico |
 | Tokens tras restaurar | Los de la instancia nueva dejan de valer. Los que valían al tomar el snapshot vuelven, **también uno revocado después** |
 | Revocarlos por el prefijo de login del método | Correcto, y pide `sudo`. Un login nuevo funciona. No alcanza a los tokens creados sin login ni a los de tipo `batch`, **ni siquiera a uno emitido después del snapshot** |
+| Tipo de token fijado en el método de login y en el rol | Manda el del método: con `service`, un rol `batch` da tokens `service`; con `batch`, un rol `service` da tokens `batch` |
+| Unir una réplica sin alcanzar el puerto 8201 | La petición de unión, por el 8200, sale bien, pero la réplica **queda sellada**: no recibe los datos |
 | Recovery keys tras restaurar | Con las del snapshot se genera un token root; las de la instancia nueva se rechazan |
 | Saber cuándo se ha aplicado el snapshot | Las peticiones esperan mientras se aplica, y después el token que lo restauró recibe `403`. Con tres nodos, ninguno mezcló datos antiguos y nuevos; los dos que no eran el activo dieron errores durante unos 5 s |
 | Dispositivo de auditoría distinto del que había al tomar el snapshot | **OpenBao queda sellado, y tras reiniciar no llega a activo.** Con la configuración de entonces y un reinicio, arranca. Tienen que coincidir tipo, descripción y opciones; uno de más se añade sin problema |

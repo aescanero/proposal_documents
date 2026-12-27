@@ -150,7 +150,7 @@ Source: [`diagrams/02-topology.mmd`](diagrams/02-topology.mmd)
 | Replica joining | `retry_join` with the three addresses written out. Discovery with `auto_join` is deprecated in 2.8 |
 | Memory | OpenBao 2.7 no longer supports `disable_mlock`; nodes run without swap **(verify, VOB7)** |
 | Exposure | No public access, neither to the API nor to the UI. Inside the cluster by default; an **internal** load balancer only if there are clients outside it (§5.2). A person gets in through `port-forward` |
-| Network | `NetworkPolicy` default-deny. Ingress: 8200 from ESO, that tenant's namespaces with declared access, its Keycloak reconciler, the platform's `Job`s, Prometheus and, if there is one, the internal load balancer; 8201 between replicas only. Egress: 8201 between replicas, the Kubernetes API, the KMS and the cloud's token service (443, through a private endpoint where there is one), DNS and the systems it generates credentials for |
+| Network | `NetworkPolicy` default-deny. Ingress: 8200 from ESO, that tenant's namespaces with declared access, its Keycloak reconciler, the platform's `Job`s, Prometheus and, if there is one, the internal load balancer; between replicas, 8200 and 8201: a new replica asks to join over 8200 and receives the data over 8201 (§9). Egress: 8200 and 8201 between replicas, the Kubernetes API, the KMS and the cloud's token service (443, through a private endpoint where there is one), DNS and the systems it generates credentials for |
 
 ---
 
@@ -587,7 +587,7 @@ The realm name appears in public URLs, so it carries a neutral identifier and no
 | Only `read`. No `list`, no writing, no `kv/metadata` | A consumer does not discover what else exists or delete versions |
 | `openbao-<tenant>` audience | A token stolen from another service or another tenant does not work here, or the other way round |
 | TTL of 10 min for ESO, 1 h for Agent and API | Limits what a leaked token is worth |
-| Tokens of type `service`, never `batch` | A `batch` token cannot be revoked: after restoring it would keep working until it expires (§9) |
+| Tokens of type `service`, never `batch`. It is set with `token_type = "service"` **on the login method**, not on each role | A `batch` token cannot be revoked: after restoring it would keep working until it expires. The method's value takes precedence over the role's, so a badly written role cannot change it (§9) |
 | When renewal fails, log in again | OpenBao checks again the Kubernetes token **used to log in**, and not the pod's current one: once that one is no longer valid, renewing gives `403` (§9). Agent logs in again on its own; an application that uses the API has to do it |
 
 ### 5.5 Who declares the permissions
@@ -814,6 +814,8 @@ With the official OpenBao 2.7.4 binary, three processes with Raft on one machine
 | Write to `kv` with `create` and without `update` | It creates what does not exist. It does not overwrite, not even after a soft delete |
 | Tokens after restoring | Those of the new instance stop being valid. Those that were valid when the snapshot was taken come back, **including one revoked afterwards** |
 | Revoke them by the login prefix of the method | Correct, and it asks for `sudo`. A new login works. It does not reach tokens created without a login or those of type `batch`, **not even one issued after the snapshot** |
+| Token type set on the login method and on the role | The method's takes precedence: with `service`, a `batch` role gives `service` tokens; with `batch`, a `service` role gives `batch` tokens |
+| Join a replica that cannot reach port 8201 | The join request, over 8200, succeeds, but the replica **stays sealed**: it does not receive the data |
 | Recovery keys after restoring | With those of the snapshot a root token is generated; those of the new instance are rejected |
 | Knowing when the snapshot has been applied | Requests wait while it is applied, and afterwards the token that restored it gets a `403`. With three nodes, none mixed old and new data; the two that were not the active one gave errors for about 5 s |
 | Audit device different from the one there was when the snapshot was taken | **OpenBao is left sealed, and after a restart it does not become active.** With the configuration of that time and a restart, it starts. Type, description and options have to match; an extra one is added without trouble |
