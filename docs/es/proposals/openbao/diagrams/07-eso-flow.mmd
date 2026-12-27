@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    participant E as ESO
+    participant K as API de Kubernetes
+    participant B as OpenBao
+    participant N as Namespace keycloak
+
+    E->>K: pide un token de env-eso-keycloak, audiencia openbao
+    K-->>E: token de vida corta
+    E->>B: login con el rol eso-keycloak y ese token
+    B->>K: TokenReview
+    K-->>B: cuenta y namespace confirmados
+    Note over B: compara con el rol: tienen que coincidir
+    B-->>E: token de 10 min, política eso-keycloak
+    E->>B: lee kv/keycloak/admin
+    B-->>E: valor
+    E->>N: crea el Secret keycloak-admin
+    E-xB: lee kv/sonarqube/admin
+    B-->>E: 403, no está en la política

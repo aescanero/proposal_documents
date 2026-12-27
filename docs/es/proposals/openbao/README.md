@@ -1,0 +1,706 @@
+# OpenBao dentro de Kubernetes — despliegue, desellado, inicialización y conexión de servicios
+
+| | |
+|---|---|
+| **Estado** | Propuesta · revisión 3, en fase de diseño. **Fijado:** un OpenBao independiente por entorno, lo más agnóstico posible, sin pasos manuales, solo para los secretos de las aplicaciones, con todo dentro de la cuenta del cliente y desellado con un **KMS con clave importada** |
+| **Alcance** | Diseño, sin desarrollo, de OpenBao como almacén de los secretos de las aplicaciones dentro de un cluster de Kubernetes en cualquier cloud: qué guarda, cómo se despliega, cómo se desella, se inicializa y se recupera solo, cómo se conecta cada servicio y con qué permisos |
+| **Especificación de referencia** | `archetype-model.md` (AM §n), `external-secrets-qa` (el contrato `secrets` y ESO), `keycloak-qa`, `cert-manager-qa`, `gatekeeper-qa`, `infra-repo-qa`, `source-hydration` |
+| **Diagramas** | `diagrams/*.mmd` (fuente Mermaid) y `diagrams/*.svg` (renderizados). `diagrams/01-presentation-blocks.svg` (1920×1080, para presentaciones) se genera con su `.py`, no con Mermaid |
+| **Identificadores locales** | Decisiones `DOB1…`, riesgos candidatos `ROB1…`, verificaciones `VOB1…`. Los riesgos se adoptan en `risk-register.md` cuando un entorno enlace OpenBao |
+| **Versiones** | OpenBao 2.7.4 (17 de diciembre de 2026), chart oficial `openbao/openbao` 0.30.x **(fijar la patch al implementar)** |
+
+![OpenBao en Kubernetes, en bloques](diagrams/01-presentation-blocks.svg)
+
+Fuente: [`diagrams/01-presentation-blocks.py`](diagrams/01-presentation-blocks.py) — vista de presentación; el detalle está en §1–§6.
+
+---
+
+## 0. Resumen
+
+| Pregunta | Respuesta | Detalle |
+|---|---|---|
+| **Qué guarda** | Los secretos **de las aplicaciones** (el admin de Keycloak, sus claves de firma, los client secrets). Los **de infraestructura** siguen en el gestor de secretos de la cloud | §1 |
+| **Dónde corre** | Un OpenBao **por entorno**, independiente de los demás: 3 réplicas con Raft en el cluster del entorno, chart oficial, y la imagen oficial más los plugins de KMS | §2 |
+| **Cómo se desella** | Con el KMS de la cuenta del cliente y una **clave importada**: la pipeline la genera en el primer despliegue, guarda el original en el gestor de secretos de la misma cuenta y lo importa | §3 |
+| **Cómo se inicializa** | Solo: autoinicialización declarativa en el primer arranque. Nadie ve el token root | §4 |
+| **Cómo se recupera** | Solo: se redespliega, encuentra el último snapshot y lo restaura con la misma clave KMS | §4.3 |
+| **Cómo se conectan los servicios** | Cada uno con su `ServiceAccount`, su rol y su política. **ESO** por defecto, **OpenBao Agent** para credenciales dinámicas, **API directa** para cifrado | §5 |
+| **Con qué permisos** | Solo lectura, y solo de las rutas que declara su manifiesto. Lo no declarado está denegado | §5.4 |
+
+**Hay que conservar dos cosas: la clave KMS y el original de su material.** Una clave generada dentro de un KMS no se puede exportar; con una importada, el original permite reponer el material en AWS y GCP si se borra. Pero el original **no sustituye a la clave KMS**: en AWS y en Azure, otra clave con el mismo material no abre los snapshots (§3.4). Por eso la clave KMS se protege contra el borrado tanto como el original.
+
+---
+
+## 1. Qué secreto va a cada sitio
+
+### 1.1 La regla
+
+> **Infraestructura** — lo crea la pipeline o un recurso de la cloud, o hace falta **antes** de que OpenBao esté en marcha. Va al gestor de secretos de la cloud.
+> **Aplicación** — nace y muere con la aplicación, y se iría con ella a otra cloud. Va a OpenBao.
+
+En caso de duda decide el arranque: **nada de lo que OpenBao necesita puede estar en OpenBao.**
+
+| Secreto | Dónde | Por qué |
+|---|---|---|
+| Original de la clave de desellado de OpenBao | Gestor de la cloud | Hace falta antes de que OpenBao arranque, para importarlo en el KMS |
+| Contraseña de la base de datos gestionada | Gestor de la cloud | La crea la pipeline junto con la instancia |
+| Credenciales de los receptores de alertas | Gestor de la cloud | Avisan, entre otras cosas, de que OpenBao ha caído |
+| Credenciales de registros, DNS y otros servicios de la cloud | Gestor de la cloud | Son de infraestructura; donde se pueda, identidad de workload y ningún secreto |
+| **Admin de arranque de Keycloak** | **OpenBao** | Es de Keycloak |
+| Credencial del reconciliador, claves de firma del realm y certificado ante el IdP corporativo | **OpenBao** | Son de Keycloak |
+| Client secrets OIDC de los consumidores | **OpenBao** | Los comparten dos aplicaciones |
+| Admin y clave de cifrado de SonarQube, admin de Grafana, contraseñas SCRAM de Kafka | **OpenBao** | Son de cada aplicación |
+| Certificados TLS internos | Ninguno: `cert-manager` | Ya tienen dueño |
+
+### 1.2 Ejemplo completo: el admin de Keycloak
+
+| Paso | Quién | Qué pasa |
+|---|---|---|
+| 1 | Manifiesto de Keycloak | Declara que necesita `kv/keycloak/admin`, **generado** |
+| 2 | `Job` de configuración de OpenBao | Si no existe, OpenBao genera la contraseña y el `Job` la guarda. Si existe, no la toca |
+| 3 | ESO, con el `ServiceAccount` de Keycloak | La lee y crea el `Secret` `keycloak-admin` en el namespace `keycloak` |
+| 4 | Keycloak | Crea su admin de arranque con ese `Secret`, la primera vez que arranca con la base de datos vacía |
+
+Ninguna persona ni la pipeline ven el valor. **Cambiarlo en OpenBao no lo cambia en Keycloak:** Keycloak solo lo lee en el primer arranque. La rotación la hace un `Job` que cambia la contraseña por la API de Keycloak y después guarda la nueva en OpenBao.
+
+### 1.3 Qué se gana
+
+El gestor de la cloud por sí solo sirve para guardar secretos estáticos. OpenBao añade que las rutas, las políticas y la auditoría de los secretos de aplicación son **iguales en todas las clouds**, y abre las credenciales dinámicas y el cifrado como servicio. El precio es operarlo: upgrades casi mensuales, snapshots y restauraciones, que aquí se automatizan (§6).
+
+---
+
+## 2. Despliegue
+
+### 2.1 Dónde corre
+
+| Opción | A favor | En contra | Veredicto |
+|---|---|---|---|
+| **T1 · Uno por entorno, en el cluster del entorno** | El fallo y el compromiso se quedan en un entorno; `prod` no comparte nada; autenticación local contra la API del cluster | Una instancia por entorno que operar | **Elegida** (DOB1) |
+| T2 · Uno por entorno, en un cluster dedicado | Un administrador del cluster de aplicaciones no llega a OpenBao | Un cluster más por entorno; la autenticación cruza clusters | Si varios clusters de un entorno lo comparten, o si se exige separar administradores |
+| T3 · Uno central para todos los entornos | Una sola instancia | Un fallo afecta a todos; `prod` comparte almacén con lo demás, contra `CLAUDE.md` | No |
+| T4 · Fuera de Kubernetes, en máquinas virtuales | Independiente del cluster | Otro sistema operativo, otro despliegue y otro parcheado | No: fuera del modelo de arquetipos |
+
+**Independientes de verdad.** Los entornos son de cliente: todo lo que OpenBao necesita está en la cuenta, proyecto o suscripción de ese entorno («la cuenta», en adelante), y nada sale de ella salvo en una mudanza decidida por el cliente. Cada entorno tiene su clave KMS, sus snapshots y su bucket. Ningún OpenBao desella a otro, así que el seal `transit` queda fuera: ataría todos los entornos al que hiciera de raíz.
+
+**Límite de T1.** Quien administra el cluster puede leer la memoria de los pods de OpenBao y suplantar cualquier `ServiceAccount`. OpenBao no protege frente al administrador del cluster; si ese es el requisito, la opción es T2.
+
+### 2.2 Con qué se instala
+
+| Opción | A favor | En contra | Veredicto |
+|---|---|---|---|
+| **Chart oficial de Helm** | Mantenido por el proyecto; se renderiza en `_rendered/` y se revisa en el PR (`source-hydration`) | No opera: backups, upgrades y claves son del equipo | **Recomendada** (DOB2) |
+| Operador de la comunidad (`openbao-operator`, KubeBao) | Autoinicialización, backups a S3, GCS y Azure, upgrades azul-verde | No es del proyecto OpenBao; API `v1alpha1` con cambios incompatibles entre versiones menores; sin GA | Reevaluar cuando llegue a GA |
+| Manifiestos propios | Control total | Reescribe el chart | No |
+
+El `StatefulSet` del chart usa la estrategia `OnDelete`: **`helm upgrade` no reinicia nada**. El upgrade es un procedimiento (§6.3), no un efecto del `apply`.
+
+### 2.3 Dónde guarda los datos
+
+OpenBao cifra todo antes de escribirlo; el almacenamiento solo ve datos cifrados. Los dos backends admiten producción y alta disponibilidad:
+
+| Opción | A favor | En contra | Veredicto |
+|---|---|---|---|
+| **Raft integrado, sobre volúmenes persistentes** | No depende de nada más; igual en toda cloud; snapshot atómico propio | El equipo opera el quórum; escrituras más lentas, porque vota la mayoría | **Recomendada** (DOB3) |
+| PostgreSQL gestionado (Cloud SQL, RDS, Flexible Server) | Backups y failover del proveedor. La documentación de OpenBao lo sugiere a quien empieza, por ser más fácil de operar que Raft | OpenBao depende de otra pieza y de su credencial, que no puede salir de OpenBao; en la plataforma, `secrets` es capa 3 y `database-platform` capa 4: sería una dependencia hacia arriba | Alternativa, con una instancia propia creada en la capa del arquetipo |
+| PostgreSQL en el cluster (CloudNativePG) | Sin servicio de la cloud | Dos sistemas con quórum en vez de uno, y la misma dependencia hacia arriba | No |
+| `file` | — | Eliminado en la 2.7 | No existe |
+
+### 2.4 Forma del despliegue
+
+![Topología](diagrams/02-topology.svg)
+
+Fuente: [`diagrams/02-topology.mmd`](diagrams/02-topology.mmd)
+
+| Aspecto | Diseño |
+|---|---|
+| Réplicas | 3, con `topologySpreadConstraints` por zona y anti-afinidad por nodo. Toleran la pérdida de una; 5 toleran dos, a cambio de más escrituras |
+| Interrupciones | `PodDisruptionBudget` con `maxUnavailable: 1`: el drenaje de un nodo nunca rompe el quórum |
+| Nodos | Pool `system`, namespace `openbao` solo de la plataforma, PSS `restricted` |
+| Volúmenes | Datos en disco SSD, 10 GiB por réplica (supuesto, medir), y uno aparte para auditoría: llenarlo no llena el de datos |
+| Imagen | La oficial más los binarios de los plugins `kms-aws`, `kms-gcp` y `kms-azure` (0.1.0), fijados por hash y copiados al registro de la plataforma. Desde la 2.7 los seals de KMS no van en el binario. **Una sola imagen para todas las clouds**: solo cambia el bloque `seal`. No se descargan al arrancar, para que un reinicio no dependa de un registro |
+| TLS | De extremo a extremo hasta el pod, con certificado de la CA interna (`cert-manager`) y `tls_auto_reload`, que recarga el certificado renovado sin reiniciar |
+| Unión de réplicas | `retry_join` con las tres direcciones escritas. El descubrimiento con `auto_join` queda obsoleto en la 2.8 |
+| Memoria | OpenBao 2.7 ya no admite `disable_mlock`; los nodos van sin swap **(verificar, VOB7)** |
+| Exposición | Sin acceso público, ni a la API ni a la consola. Dentro del cluster por defecto; un balanceador **interno** solo si hay clientes fuera de él (§5.2). Una persona entra por `port-forward` |
+| Red | `NetworkPolicy` default-deny. Entrada: 8200 desde ESO, los namespaces con acceso declarado, los `Job` de la plataforma, Prometheus y, si existe, el balanceador interno; 8201 solo entre réplicas. Salida: 8201 entre réplicas, la API de Kubernetes, el KMS y el servicio de tokens de la cloud (443, por endpoint privado donde lo haya), DNS y los sistemas para los que genere credenciales |
+
+---
+
+## 3. Desellado automático
+
+**Desellar** ocurre en cada arranque de cada pod: OpenBao descifra su clave raíz. Kubernetes reinicia pods por rutina, así que tiene que ser automático.
+
+### 3.1 Las opciones
+
+| Opción | Dónde está la clave en uso | Sin pasos manuales | Veredicto |
+|---|---|---|---|
+| Shamir | Repartida entre personas | **No**: tres personas en cada reinicio | No |
+| KMS, clave generada por el KMS | Solo en el KMS | Sí | No: si el material se pierde, no hay original con que reponerlo |
+| **KMS, clave importada** | En el KMS; el original, en el gestor de secretos | Sí | **Elegida** (DOB4) |
+| Clave estática | En un `Secret` del cluster | Sí | No (DOB5). Queda como paso intermedio en una mudanza (§3.6) y para un cluster sin KMS |
+| `transit` | En otro OpenBao | Sí | No: acopla los entornos (§2.1) |
+
+**Lo que da:** la clave no está en el cluster, cada uso queda en la auditoría del KMS y se puede cortar el acceso desde fuera. **Lo que cuesta:** un plugin, un procedimiento de importación por cloud y un arranque que depende del KMS.
+
+### 3.2 Quién genera la clave y cómo llega al KMS
+
+![La clave de desellado, de la pipeline al KMS](diagrams/05-unseal-key.svg)
+
+Fuente: [`diagrams/05-unseal-key.mmd`](diagrams/05-unseal-key.mmd)
+
+OpenTofu crea los contenedores vacíos: el secreto y, donde se puede, la clave KMS sin material. **El material no pasa por OpenTofu**, porque acabaría en el estado. Lo pone un paso propio de la pipeline, `openbao-key`, antes de desplegar el chart. En cada despliegue compara lo que hay y hace solo lo que falta:
+
+| Original en el gestor | Material en el KMS | Qué hace con la clave que pide el binding (`k1`, `k2`…) |
+|---|---|---|
+| No | No | Entorno nuevo, o una rotación: genera la clave, **la guarda primero**, la vuelve a leer y la importa |
+| Sí | No | La importa. Es a la vez el reintento de un primer despliegue cortado y la recuperación de un material borrado. En Azure, si la clave está borrada, la **restaura** en vez de importarla: una importación nueva no abriría lo ya cifrado |
+| Sí | Sí | Nada |
+| No | Sí | **Falla y avisa.** OpenBao funciona, pero ya no hay original. Nunca genera otro |
+
+| Aspecto | Diseño |
+|---|---|
+| Qué es | 32 bytes aleatorios en AWS y GCP; una clave RSA de 3072 bits en Azure, porque Key Vault no importa claves simétricas fuera de su HSM gestionado. Una por entorno, con nombre (`k1`, `k2`…) |
+| Dónde se guarda | El original, en el gestor de secretos de la misma cuenta; el material, en el KMS de la misma cuenta. Nada sale de ella |
+| Quién lo hace | La identidad `openbao-key-<env>`, federada solo desde `main`: escribe y lee los originales de OpenBao, e importa, activa y restaura material en **esa** clave. No puede descifrar con ella ni borrar nada |
+| En el runner | Efímero. La clave vive unos segundos en un fichero en memoria (`/dev/shm`), sin trazas del shell, sin artefactos y sin caché |
+| Caducidad del material | Ninguna: un material caducado deja OpenBao sellado en el siguiente reinicio |
+
+### 3.3 La importación en cada cloud
+
+| | AWS | GCP | Azure |
+|---|---|---|---|
+| Contenedor vacío, con OpenTofu | Clave con origen `EXTERNAL`, sin material | Clave `import_only`, sin versión inicial | Solo el Key Vault; la clave la crea la importación |
+| Preparar | `get-parameters-for-import`: clave pública y token, válidos 24 h | `import-jobs create`: válido 3 días | Nada; con HSM, una clave de intercambio |
+| Importar | Cifrar el original con la clave pública e `import-key-material` | `keys versions import`: el comando cifra por su cuenta | `az keyvault key import`, fichero PEM o BYOK |
+| Plugin de OpenBao | `awskms` | `gcpckms` | `azurekeyvault` |
+| Permisos del `ServiceAccount` `<env>-openbao`, sobre esa clave | `Encrypt`, `Decrypt`, `DescribeKey` | `cryptoKeyEncrypterDecrypter` y `viewer` | `get`, `wrapKey`, `unwrapKey` |
+
+Los tres procedimientos están detrás del mismo paso y del mismo contrato. Para el resto del diseño, lo que cambia por cloud es el bloque `seal`:
+
+```hcl
+# Ilustrativo — AWS. La credencial es la identidad de workload del pod
+plugin "kms" "awskms" {
+  command = "kms-aws"
+  version = "v0.1.0"
+}
+seal "awskms" {
+  region     = "<region>"
+  kms_key_id = "<arn>"
+}
+```
+
+### 3.4 Qué se puede recuperar
+
+| Se pierde… | AWS | GCP | Azure |
+|---|---|---|---|
+| El cluster | Sí: snapshot y la misma clave | Sí | Sí |
+| El material de la clave | Sí: `openbao-key` reimporta el mismo en la misma clave | Sí: en la misma versión, si es apta para reimportar | Restaurando la clave borrada dentro de su retención, o desde el backup del vault |
+| **La clave KMS entera** | **No**: el texto cifrado queda ligado a esa clave, aunque otra tenga el mismo material | Sin garantía documentada **(VOB8)** | **No** con una importación nueva: el plugin pide la versión exacta con la que cifró. El backup del vault solo se restaura en la misma suscripción y geografía |
+| El original | OpenBao sigue; no se podría reponer el material. Se rota a una clave nueva (§3.5) | Igual | Igual |
+| La cuenta | **No**: clave, original y snapshots estaban en ella | No | No |
+
+**Consecuencia: el riesgo que queda es borrar la clave KMS.** Se protege en tres niveles: ninguna identidad de la pipeline tiene permiso de borrado; `prevent_destroy` en OpenTofu, sobre la clave en AWS y GCP y sobre el Key Vault en Azure, donde la clave no la crea OpenTofu; y el borrado diferido de cada cloud (30 días en AWS, destrucción programada de versiones en GCP, soft-delete con purge protection en Azure), con una alerta inmediata que deja tiempo para cancelarlo. En AWS, una clave multi-Region con réplica en otra región del mismo territorio añade una segunda clave que sí descifra lo mismo; es opcional, según el cliente.
+
+**Si el KMS no responde:**
+
+| Situación | Qué ocurre |
+|---|---|
+| OpenBao en marcha | Sigue sirviendo secretos (probado, §9) |
+| Reinicia un pod | Ese pod no arranca y Kubernetes lo reintenta; los otros dos siguen (probado) |
+| Reinician los tres | OpenBao no está disponible hasta que vuelva el KMS. Los `Secret` que ESO ya creó siguen en el cluster |
+
+### 3.5 Rotación
+
+La clave en uso es un dato del binding (`unseal_key: k2`). Un workflow programado abre el cambio y lo fusiona cuando pasan los gates; si las normas del cliente exigen una revisión, esa aprobación es el único paso humano. El despliegue hace el resto, **dentro de la misma clave KMS**:
+
+1. `openbao-key` genera `k2`, guarda el original como un secreto nuevo, sin tocar `k1`, y lo importa.
+2. Lo activa: `rotate-key-on-demand` en AWS (hasta 25 veces por clave), nueva versión primaria en GCP, nueva versión de la clave en Azure.
+3. El `Job` de configuración, dentro del cluster, llama a **`sys/rotate/root`**, que vuelve a cifrar con `k2`, y toma un snapshot.
+4. `k1` se conserva mientras quede algún snapshot que la necesite. **En AWS se conserva siempre**: si falta un solo material de los que ha tenido la clave, la clave entera deja de funcionar.
+
+Un snapshot anterior a la rotación se restaura después de ella (probado con un KMS simulado, §9).
+
+### 3.6 Mudanza a otra cuenta o a otra cloud
+
+El snapshot no se abre con otra clave KMS, así que una mudanza es una **migración de seal**: en el origen se pasa de KMS a una clave estática temporal, se toma el snapshot, se restaura en el destino y allí se pasa a su KMS. Tiene parada y pide recovery keys, que el workflow genera para la ocasión y descarta al final **(VOB10)**. Es el precio de no tener la clave en el cluster; con la clave estática bastaría con copiarla.
+
+---
+
+## 4. Arranque y recuperación sin pasos manuales
+
+**Inicializar** ocurre una vez en la vida del cluster: crea la clave raíz. El disparador de todo es un merge en `main` o un workflow programado; a partir de ahí no interviene nadie.
+
+### 4.1 Quién inicializa
+
+| Opción | Qué pasa con el token root | Veredicto |
+|---|---|---|
+| A mano, `bao operator init` | Aparece en el terminal de una persona | No: manual |
+| Un `Job` que inicializa y guarda el resultado en un `Secret` | **Queda en etcd**, legible por quien lea ese `Secret`. Es el patrón más copiado y el peor | No |
+| **Autoinicialización declarativa** (bloque `initialize`) | Se usa dentro del servidor y se revoca; nadie lo ve | **Recomendada** (DOB6) |
+
+El bloque se ejecuta **una sola vez** y hace lo mínimo: dejar entrar al `Job` que configura el resto.
+
+```hcl
+# Ilustrativo — solo llega al pod 0, y solo si el entorno no está inicializado
+initialize "bootstrap" {
+  request "enable-kubernetes" {
+    operation = "update"
+    path      = "sys/auth/kubernetes"
+    data      = { type = "kubernetes" }
+  }
+  # … configuración del método, política config-admin y rol openbao-config
+}
+```
+
+### 4.2 El primer arranque
+
+![Primer arranque](diagrams/03-initialization.svg)
+
+Fuente: [`diagrams/03-initialization.mmd`](diagrams/03-initialization.mmd)
+
+| Paso | Quién | Resultado |
+|---|---|---|
+| 1 | Pipeline | `openbao-key` genera la clave si no existe, guarda el original e importa el material en el KMS (§3.2) |
+| 2 | Pipeline | Despliega el chart, solo si la clave KMS está activa |
+| 3 | Pod 0 | Su init container no encuentra la marca de inicializado y añade el bloque `initialize`: OpenBao crea la clave raíz, se configura lo mínimo y revoca el token root |
+| 4 | Pods 1 y 2 | Arrancan **sin** el bloque, se unen por `retry_join` y se desellan con la misma clave KMS |
+| 5 | `Job` de configuración | Entra con su `ServiceAccount`. Si hay un snapshot del entorno, lo restaura (§4.3) |
+| 6 | `Job` de configuración | Aplica motores, políticas y roles desde Git, y genera los secretos declarados que falten |
+| 7 | `Job` de configuración | Espera a que las tres réplicas voten y escribe la **marca**, un `ConfigMap` |
+
+**Por qué solo en el pod 0.** Con el bloque en las tres réplicas, cada una crea su propio cluster: **5 de 5 veces** en la prueba. Solo en el pod 0, un único cluster **10 de 10** (§9). Las réplicas de un `StatefulSet` comparten plantilla y el chart no lo resuelve hoy, así que decide un init container por el nombre del pod.
+
+**Por qué la marca.** Si el pod 0 perdiera su volumen más adelante y volviera a ver el bloque, inicializaría un segundo cluster en vez de unirse al que existe (probado). Con la marca no lo ve, y se une solo.
+
+**Por qué esperar a los votos.** Las réplicas nuevas entran sin voto y tardan unos 14 s en obtenerlo. Hasta entonces, perder el pod 0 deja el cluster sin quórum.
+
+### 4.3 La recuperación es el mismo camino
+
+![Recuperación](diagrams/06-recovery.svg)
+
+Fuente: [`diagrams/06-recovery.mmd`](diagrams/06-recovery.mmd)
+
+Un cluster nuevo no tiene marca, así que arranca como la primera vez. La única diferencia es que el `Job` encuentra un snapshot y lo restaura.
+
+| Se pierde… | Qué ocurre | Pérdida |
+|---|---|---|
+| Un pod o un nodo | Reinicia y se desella solo | Ninguna |
+| Un volumen | El pod se une vacío y Raft le copia los datos | Ninguna |
+| El cluster entero | Redespliegue: autoinicialización y restauración | Hasta 1 h de cambios |
+| El material de la clave KMS | Los pods en marcha siguen. `deploy`, relanzado por la alerta, lo repone con el paso `openbao-key`, y los pods sellados se abren solos | Ninguna |
+| La clave KMS entera | Se cancela el borrado dentro de su plazo. **Pasado el plazo no hay vuelta atrás** (§3.4) | Todo, si vence el plazo |
+| La cuenta | **No se recupera**: clave, original y snapshots estaban en ella | Todo |
+| La autenticación, por una configuración errónea | `openbao-restore` recrea OpenBao desde un snapshot anterior al error. Decidir volver atrás y a qué momento es de una persona; la ejecución, no | Lo cambiado desde entonces |
+
+Tres protecciones, porque restaurar solo también puede salir mal:
+
+- El `CronJob` de snapshots **no se ejecuta sin la marca**: un cluster vacío nunca publica un snapshot que tape al bueno.
+- El `Job` restaura sin `-force`. OpenBao rechaza entonces un snapshot cifrado con otra clave, y el despliegue falla en vez de quedar sellado.
+- Si hay snapshots pero ninguno se puede restaurar, el `Job` falla y avisa. Nunca sigue con un OpenBao vacío, que generaría contraseñas nuevas para aplicaciones que ya tienen otras.
+
+### 4.4 Sin recovery keys
+
+La autoinicialización no genera recovery keys y aquí no se crean. Su custodia es manual por definición, no desellan, y desde la 2.7 generar un token root con ellas exige además un token válido, así que tampoco sirven si la autenticación está rota. Ese caso lo cubre la restauración (§4.3). Se pueden generar más tarde sin parar nada: lo hace el workflow de una mudanza (§3.6), o si una auditoría las exige (DOB8).
+
+### 4.5 La configuración posterior
+
+| Opción | En contra | Veredicto |
+|---|---|---|
+| **`Job` en el cluster** que aplica desde Git, con su `ServiceAccount` | Un reconciliador que mantener | **Recomendada** (DOB7): mismo patrón que `keycloak-config`, sin exponer OpenBao al pipeline |
+| Proveedor de OpenTofu | Necesita llegar a OpenBao **en el plan**, y OpenBao no existe todavía en el primero: rompe la preview, como `kubernetes_manifest` (`CLAUDE.md`) | No |
+
+**La identidad de ese `Job` equivale a root.** Quien escribe políticas puede concederse cualquiera. Se acota con token de minutos, un namespace donde solo despliega la plataforma y una alerta por cada uso fuera de un despliegue.
+
+### 4.6 Qué hace cada workflow
+
+| Workflow | Disparador | Identidad | Toca la clave |
+|---|---|---|---|
+| `deploy` | Merge en `main` | `openbao-key-<env>` para el paso de la clave; `tf-apply-<env>` para el resto | Solo el paso `openbao-key`; `tf-apply-<env>` no puede leer el original |
+| `openbao-restore-drill` | Programado, semanal | Identidad de recuperación: usa la clave KMS y lee el bucket y el original | Lee el original y lo compara con su huella |
+| `openbao-rotate-unseal` | Programado, anual | Solo abre y fusiona el cambio en Git; lo aplica `deploy` | No |
+| `openbao-restore` | A petición, con el snapshot elegido | `tf-apply-<env>` | No |
+| `openbao-upgrade` | Merge de una versión nueva | `tf-apply-<env>` | No |
+
+El ensayo semanal levanta un OpenBao efímero, en la misma cuenta, restaura el último snapshot con la clave KMS del entorno y comprueba que lee un secreto de prueba. También comprueba que el original coincide con la huella que `openbao-key` anotó al importarlo. Así se demuestra cada semana que la copia, la clave y el original siguen sirviendo.
+
+---
+
+## 5. Conexión de los servicios
+
+### 5.1 Cómo se conecta ESO, paso a paso
+
+![ESO lee un secreto de OpenBao](diagrams/07-eso-flow.svg)
+
+Fuente: [`diagrams/07-eso-flow.mmd`](diagrams/07-eso-flow.mmd)
+
+**ESO no tiene acceso propio a OpenBao.** Actúa cada vez con la identidad del servicio que pide el secreto, igual que hoy con el gestor de la cloud.
+
+| Paso | Qué pasa | Qué lo limita |
+|---|---|---|
+| 1 | ESO ve un `ExternalSecret` en el namespace `keycloak` y su `SecretStore` | Un `SecretStore` solo puede usar cuentas de su propio namespace |
+| 2 | Pide a Kubernetes un token de `<env>-eso-keycloak`, de vida corta y con audiencia `openbao` | Ese token no sirve ante ningún otro servicio |
+| 3 | Lo presenta en `auth/kubernetes/login` con el rol `eso-keycloak` | TLS con la CA interna |
+| 4 | OpenBao lo valida con la API de Kubernetes (`TokenReview`) y compara cuenta, namespace y audiencia con el rol | Tienen que coincidir exactamente |
+| 5 | Devuelve un token de OpenBao de 10 min con la política `eso-keycloak` | Solo lectura de las rutas de Keycloak |
+| 6 | ESO lee `kv/keycloak/admin` y crea el `Secret` en `keycloak` | Cualquier otra ruta responde `403` |
+
+```yaml
+# Ilustrativo — lo emite el generador, no se escribe a mano
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata: { name: openbao, namespace: keycloak }
+spec:
+  provider:
+    vault:                      # compatible con OpenBao
+      server: https://openbao.openbao.svc:8200
+      path: kv
+      version: v2
+      caProvider: { type: ConfigMap, name: internal-ca-bundle, key: ca.crt }
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: eso-keycloak
+          serviceAccountRef:
+            name: <env>-eso-keycloak
+            audiences: [openbao]
+```
+
+```hcl
+# Ilustrativo — política eso-keycloak
+path "kv/data/keycloak/admin"      { capabilities = ["read"] }
+path "kv/data/keycloak/entra-cert" { capabilities = ["read"] }
+```
+
+El namespace tiene así dos `SecretStore`: `gcpsm` (o el de su cloud) para lo de infraestructura y `openbao` para lo de la aplicación. Se usa el proveedor `vault` de ESO, estable; el propio de OpenBao sigue en alfa (DOB11, VOB4).
+
+### 5.2 Las otras formas de conectarse
+
+![Conexión de servicios](diagrams/04-service-connection.svg)
+
+Fuente: [`diagrams/04-service-connection.mmd`](diagrams/04-service-connection.mmd)
+
+| Criterio | **A · ESO** | **B · Agent declarado** | C · Agent Injector | D · Driver CSI | **E · API directa** |
+|---|---|---|---|---|---|
+| Qué recibe la aplicación | `Secret` de Kubernetes | Fichero en memoria | Fichero en memoria | Fichero montado | Lo que pida |
+| Cambios en la aplicación | Ninguno | Leer un fichero | Leer un fichero | Leer un fichero | Cliente de OpenBao |
+| Sirve para charts de terceros | **Sí** | Si admiten un sidecar | Sí | Si admiten un volumen | No |
+| El valor queda en etcd | **Sí** | No | No | No, salvo que se sincronice | No |
+| Renueva credenciales dinámicas | Limitado | **Sí** | Sí | No | Sí, si se programa |
+| Lo que se añade | Un operador, que ya existe | Un contenedor por pod | Un webhook mutante y un contenedor por pod | Un DaemonSet con `hostPath` | Nada |
+| Si OpenBao cae | Los `Secret` siguen; no hay refresco | Lo ya entregado vale hasta su TTL; un pod nuevo no arranca | Igual que B | Un pod nuevo no arranca | Falla la llamada |
+| Lo revisado en el PR es lo que corre | Sí | **Sí** | **No**: el webhook cambia el pod en la admisión | Sí | Sí |
+| Veredicto | **Por defecto** | **Credenciales dinámicas** | No (DOB10) | Si el valor no puede estar en etcd y no rota | **`transit`** |
+
+El OpenBao Secrets Operator (BSO) aparece en guías de terceros, pero su repositorio está archivado: descartado.
+
+**Por qué no el Injector.** Hace lo mismo que B, pero con un webhook mutante: el contenedor añadido no aparece en `_rendered/`, y la plataforma ya decidió no mutar en la admisión (`CLAUDE.md`). B declara el mismo agente en el chart del consumidor, a la vista de quien revisa.
+
+**Qué opción para cada servicio:**
+
+| El servicio… | Opción | Motor |
+|---|---|---|
+| Es un chart de terceros o lee variables de entorno | A | `kv` |
+| Es propio y usa PostgreSQL con credenciales de vida corta | B | `database` |
+| Es de terceros y usa PostgreSQL | A, con **rol estático**: el mismo usuario, con la contraseña rotada por OpenBao | `database` |
+| Cifra datos sin tener la clave | E | `transit` |
+| Necesita un secreto de infraestructura (§1.1) | Ninguna: ESO contra el gestor de la cloud, como hoy | — |
+| Necesita un certificado TLS interno | Ninguna: sigue siendo `cert-manager` con la CA interna | — |
+| Corre fuera del cluster (CI, máquina virtual) | E, con `jwt` y un balanceador **interno** | `kv` |
+
+**Credenciales dinámicas: lo que hay que cambiar en la aplicación.** El usuario caduca, así que el pool de conexiones debe releer el fichero y reconectar sin reiniciar. Y lo que cree un usuario temporal le pertenece: las migraciones usan un rol propietario fijo, no el usuario dinámico. Sin esas dos cosas, el rol estático es la opción correcta.
+
+### 5.3 Con qué identidad
+
+| Método | Cómo | Veredicto |
+|---|---|---|
+| **`kubernetes`** | El cliente presenta el token de su `ServiceAccount` y OpenBao lo valida contra la API con `TokenReview`. Borrar el pod o la cuenta invalida el token | **Recomendado dentro del cluster** (DOB9). El `ServiceAccount` de OpenBao necesita `system:auth-delegator` |
+| `jwt` | OpenBao verifica la firma con las claves públicas del emisor | Para lo externo: CI, otro cluster. No detecta una revocación: TTL cortos |
+| `oidc` | La persona entra con el IdP corporativo | Solo para personas (§5.4) |
+| Identidad de la cloud | IAM de cada proveedor | No: una configuración por cloud |
+| AppRole | Un identificador y un secreto | No: el secreto que da acceso a los secretos hay que guardarlo en algún sitio |
+
+### 5.4 Permisos por servicio
+
+**La regla: una identidad, un rol y una política por servicio y por uso.** OpenBao deniega todo lo que no está en la política. Las rutas son `kv/<dueño>/<secreto>`; el dueño es el servicio que declara el secreto.
+
+| Servicio | Identidad (`namespace` / `ServiceAccount`) | Vía | Puede leer | Nada más, en particular |
+|---|---|---|---|---|
+| Keycloak | `keycloak` / `<env>-eso-keycloak` | ESO | `kv/keycloak/admin`, `kv/keycloak/entra-cert` | No lee los client secrets de otros |
+| Reconciliador de Keycloak | `keycloak` / `<env>-keycloak-config` | ESO, con su propio `SecretStore` | `kv/keycloak/config-cli`, `kv/keycloak/realm-signing` y `kv/<consumidor>/oidc` de cada consumidor que lo declara | No lee el admin de arranque |
+| SonarQube | `sonarqube` / `<env>-eso-sonarqube` | ESO | `kv/sonarqube/admin`, `kv/sonarqube/encryption-key` | — |
+| Grafana | `monitoring` / `<env>-eso-grafana` | ESO | `kv/grafana/admin`, `kv/grafana/oidc` | No lee las credenciales de las alertas, que están en el gestor de la cloud |
+| Kafka | `kafka` / `<env>-eso-kafka` | ESO | `kv/<cliente>/kafka` de cada cliente que lo declara | No lee otros secretos de ese cliente |
+| Cliente de Kafka | El suyo / `<env>-eso-<app>` | ESO | `kv/<app>/kafka` | No lee la contraseña de otro cliente |
+| Aplicación propia con PostgreSQL | El suyo / el de la propia aplicación | Agent | `database/creds/<app>`: un usuario temporal suyo | No puede pedir el usuario de otra |
+| Aplicación que cifra | El suyo / el de la propia aplicación | API | Nada. **Usa** `transit/encrypt/<app>` y `transit/decrypt/<app>` | No puede leer ni exportar la clave |
+| Repositorio de CI | `jwt`: repositorio y rama exactos | API | `kv/ci/<repositorio>/<secreto>`, los que declara | No lee secretos de aplicaciones |
+
+**Las identidades de la plataforma y las personas:**
+
+| Quién | Permiso | Cómo se acota |
+|---|---|---|
+| `Job` de configuración | Motores, políticas, roles y creación de secretos. **Equivale a root** (§4.5) | Token de minutos, namespace cerrado, alerta por uso fuera de un despliegue |
+| `CronJob` de snapshots | Leer `sys/storage/raft/snapshot` | Nada en `kv`. El snapshot sale cifrado |
+| `Job` de rotación de una aplicación | Escribir **una** ruta, la del secreto que rota | Es el único escritor aparte del `Job` de configuración |
+| Prometheus | Leer `sys/metrics` | Nada en `kv` |
+| SRE de guardia | Leer `kv/keycloak/admin` y los demás admin de emergencia | OIDC contra el IdP corporativo, **no contra Keycloak**, que sería un ciclo; pertenencia temporal al grupo; alerta en cada lectura |
+| Administrador de la plataforma | Estado, montajes y nombres de los secretos | **No lee valores.** Los permisos cambian en Git, no en la consola |
+
+**Reglas comunes a los roles de los servicios:**
+
+| Regla | Por qué |
+|---|---|
+| `ServiceAccount` y namespace **exactos**, sin comodines | Es el equivalente del `sub` exacto en OIDC (R12) |
+| La política enumera rutas; nada de `kv/data/*` | Un servicio nuevo no hereda el acceso a lo que ya había |
+| Solo `read`. Ni `list`, ni escritura, ni `kv/metadata` | Un consumidor no descubre qué más existe ni borra versiones |
+| Audiencia `openbao` | Un token robado a otro servicio no sirve aquí, ni al revés |
+| TTL de 10 min para ESO, 1 h para Agent y API | Limita lo que vale un token filtrado |
+
+### 5.5 Quién declara los permisos
+
+El servicio dice en su manifiesto qué secretos tiene y quién más los lee. Nadie escribe una política a mano:
+
+```yaml
+# Ilustrativo — manifiesto de Grafana
+app_secrets:
+  - name: admin
+    generate: password
+  - name: oidc
+    generate: password
+    readers: [keycloak-config]   # lectura cruzada, visible en el PR
+```
+
+| Del manifiesto sale… | Dónde |
+|---|---|
+| El secreto generado, si no existe | OpenBao, por el `Job` de configuración |
+| El rol y la política del servicio, y la línea que se añade a la de cada lector | OpenBao, por el `Job` de configuración |
+| `ServiceAccount`, `SecretStore`, `ExternalSecret` y `NetworkPolicy` | El namespace del servicio |
+
+**La lectura cruzada la concede el dueño del secreto, no quien quiere leerlo.** Así, el cambio aparece en el PR de quien asume el riesgo.
+
+| Control | Dónde | Qué rechaza |
+|---|---|---|
+| Rol y política | OpenBao | Todo lo no declarado. **Es la barrera real** |
+| G1, sobre los manifiestos | CI | Comodines, un lector que no existe, dos servicios con la misma identidad, una ruta ajena sin `readers` |
+| Gatekeeper | Admisión | Un `SecretStore` con otro servidor, con el rol de otro namespace o con una credencial fija |
+| `NetworkPolicy` | Red | El puerto 8200 desde cualquier pod que no sea ESO, un consumidor con Agent o API, o la plataforma |
+
+**Lo que se acepta.** El controlador de ESO puede pedir tokens de las cuentas que nombran los `SecretStore`: quien lo comprometa puede leer lo que lee cualquier servicio conectado por ESO. Ya es así con el gestor de la cloud. Se puede reducir dando a ESO permiso para emitir tokens solo en los namespaces con un `SecretStore`, con RBAC propio en lugar del del chart **(VOB4)**, y los secretos más sensibles pueden ir por Agent o API, que no pasan por él.
+
+---
+
+## 6. Operación
+
+### 6.1 Dependencias y ciclos
+
+| OpenBao necesita | De dónde sale | Ciclo |
+|---|---|---|
+| La clave de desellado | KMS de la cuenta, con la identidad de workload del pod | No: ni el KMS ni `openbao-key` dependen de OpenBao |
+| Certificado TLS | `cert-manager` y la CA interna | No, mientras la CA no se mueva al motor `pki` de OpenBao |
+| Imagen | Registro de la plataforma, con la identidad del nodo | No |
+| Monitorización | La declara el arquetipo de monitorización (`external-secrets-qa` §9.1) | No: sus receptores están en el gestor de la cloud (§1.1) |
+
+### 6.2 Snapshots
+
+| Aspecto | Diseño |
+|---|---|
+| Qué | Snapshot de Raft cada hora: se pierde 1 h de cambios como máximo |
+| Cómo | `CronJob` con un rol que solo lee `sys/storage/raft/snapshot`, y `rclone`, que habla con los tres almacenes de objetos con identidad de workload **(VOB5)**. El agente del chart solo documenta S3 con claves estáticas (DOB12) |
+| Dónde | Un bucket por entorno, en la misma cuenta, con versionado y retención bloqueada |
+| Quién lo lee | Una identidad distinta de la que usa la clave KMS. La excepción es la del ensayo, que necesita las dos y solo existe durante el workflow |
+| Retención | Ningún snapshot vive más que el material de la clave que lo cifra |
+
+### 6.3 Upgrades
+
+El workflow toma un snapshot, aplica el chart (que no reinicia nada), borra las réplicas en espera de una en una esperando a que cada una se deselle y se una, y borra la activa la última. Si una no vuelve, se detiene con el quórum intacto. No hay vuelta atrás garantizada: volver a la versión anterior es restaurar el snapshot. OpenBao publica parches de seguridad casi cada mes.
+
+### 6.4 Auditoría y alertas
+
+**Si ningún dispositivo de auditoría puede escribir, OpenBao deja de responder.** Es deliberado. Se declaran dos en la configuración: salida estándar, que recoge el agente de logs, y un fichero en su propio volumen.
+
+| Alerta | Umbral |
+|---|---|
+| Pod sellado | > 2 min |
+| Sin nodo activo, o quórum sin margen (2 de 3) | > 1 min / > 10 min |
+| Réplicas con distinto identificador de cluster | Cualquiera |
+| Volumen de auditoría o de datos | > 80 % |
+| Último snapshot correcto, o último ensayo correcto | > 2 h / > 8 días |
+| Borrado o desactivación de la clave KMS o de su material | Cualquiera, inmediata: hay un plazo para cancelarlo |
+| Uso de la clave KMS, o lectura del original, por una identidad no prevista | Cualquiera, desde los logs de la cloud |
+| Fallo de la comprobación periódica del KMS que hace OpenBao | > 10 min |
+| Lectura de un admin de emergencia, o `403` repetidos de un mismo servicio | Cualquiera / > 5 en 10 min |
+| Uso de la identidad del `Job` fuera de un despliegue | Cualquiera |
+
+---
+
+## 7. Lo que cambia por cloud
+
+| Pieza | GKE | EKS | AKS |
+|---|---|---|---|
+| KMS y plugin | Cloud KMS, `gcpckms` | KMS, `awskms` | Key Vault, `azurekeyvault` |
+| Importación de la clave | §3.3 | §3.3 | §3.3 |
+| Dónde está el original | Secret Manager | Secrets Manager | Key Vault |
+| Identidad del pod (KMS y snapshots) | Workload Identity Federation | Pod Identity o IRSA | Workload Identity |
+| Disco | `pd-ssd` / `hyperdisk-balanced` | `gp3` | Premium SSD |
+| Destino de snapshots | Cloud Storage | S3 | Blob Storage |
+
+Cambian el bloque `seal`, el paso de importación y la infraestructura de alrededor. **La imagen, el chart, la inicialización, los permisos y la conexión de los servicios son los mismos.**
+
+Los `ServiceAccount` con permisos en la cloud llevan el prefijo del entorno (`<env>-openbao`, `<env>-openbao-snapshot`), porque en GKE el pool es uno por proyecto (R54).
+
+---
+
+## 8. Encaje en el modelo de arquetipos
+
+| Aspecto | Propuesta |
+|---|---|
+| Capability | **`app-secrets`** 1.0.0 (nueva), junto a `secrets`, que no cambia. Son dos, porque un entorno usa las dos a la vez y cada capability tiene un solo proveedor |
+| Arquetipo | `app-secrets-openbao`, capa 3. Requiere `certs` y `policy`. Quien se conecta por ESO requiere además `secrets` con el trait `eso` |
+| Salidas | `address`, `auth_mount`, `kv_mount`, `ca_ref` |
+| Consumidores | Quien tenga secretos de aplicación requiere `app-secrets` y los declara en su manifiesto, generados o no |
+| KMS | La clave de OpenBao vive en la cuenta del entorno, no en la landing zone, donde está el resto de claves: es del cliente y se protege con los datos que abre. Es una excepción que hay que recoger en `landing-zone-qa` |
+| Gatekeeper | La regla de forma del `SecretStore` admite dos: el del gestor de la cloud y el de OpenBao del propio entorno |
+| D1 de `sonarqube-qa` (ESO y Secret Manager, sin OpenBao en `qa`) | Se mantiene para los secretos de infraestructura. Para los de aplicación, la sustituye esta propuesta cuando `qa` enlace `app-secrets` |
+
+Cambios en otros documentos, pendientes de VOB1 y VOB2:
+
+| Documento | Cambio |
+|---|---|
+| `registry/capabilities.yaml` y los esquemas | Capability `app-secrets` |
+| `keycloak-qa` §5.4, §6.5 y §7 | `-admin`, `-config-cli`, `-realm-signing` y los client secrets OIDC pasan a OpenBao; el reconciliador los lee de allí con su `ServiceAccount`. `-db` se queda en Secret Manager |
+| `sonarqube-qa`, `kafka-qa`, `monitoring-qa` | Sus secretos de aplicación, según §1.1 |
+| `external-secrets-qa` §11.2 | El segundo `SecretStore` admitido, con las comprobaciones de §5.5 |
+| `landing-zone-qa` | La identidad `openbao-key-<env>` y la excepción de la clave KMS |
+
+---
+
+## 9. Lo que ya se ha probado
+
+Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina, sin Kubernetes ni TLS y con `userpass` en lugar del método `kubernetes`. Prueba el comportamiento de OpenBao, no el del chart ni el de una cloud.
+
+**Con el plugin oficial `kms-aws` 0.1.0 y un KMS simulado**, que imita lo que AWS documenta: material importado, texto cifrado ligado a la clave y rotación con varios materiales:
+
+| Prueba | Resultado |
+|---|---|
+| Autoinicialización con el seal de KMS, y reinicio de los tres | Un cluster; se desellan solos |
+| Restaurar un snapshot en un cluster nuevo con la misma clave KMS | El secreto se lee, también tras reiniciar |
+| Restaurarlo con otra clave KMS del **mismo material**, con la original borrada | **Rechazado** |
+| KMS caído con OpenBao en marcha | Sigue sirviendo secretos |
+| Un nodo reinicia con el KMS caído | El proceso termina con error; al volver el KMS hay que arrancarlo de nuevo, que es lo que hace Kubernetes |
+| Material borrado y reinicio de los tres | Quedan sellados, reintentando. Al reimportarlo se abren solos en ≈ 5 s |
+| Rotar el material y llamar a `sys/rotate/root` | Arranca sin necesitar el material anterior |
+| Restaurar después un snapshot anterior a la rotación | El secreto se lee |
+
+**Con el seal estático**, para lo que no depende del seal y para la mudanza (§3.6):
+
+| Prueba | Resultado |
+|---|---|
+| Bloque `initialize` solo en el nodo 0, tres nodos a la vez | **10 de 10**: un cluster, tres nodos, ≈ 5 s |
+| Bloque `initialize` en los tres nodos | **5 de 5 mal**: tres clusters distintos, todos «sanos» y desellados |
+| Reinicio de uno en uno y de los tres a la vez | Se desellan solos; con los tres, líder en 3,5 s |
+| El nodo 0 pierde el volumen, sin bloque | Se une al cluster y recupera los datos |
+| El nodo 0 pierde el volumen, con bloque | **Crea un segundo cluster** |
+| Restaurar un snapshot en un cluster nuevo con la **misma** clave | El secreto se lee, y los nodos se desellan tras reiniciar |
+| Restaurar con **otra** clave | Rechazado. Con `-force` se acepta y el cluster queda **sellado sin remedio** |
+| Rotar la clave y retirar la anterior sin `sys/rotate/root` | **Los tres nodos quedan sellados** |
+| Rotar la clave con `sys/rotate/root` antes de retirarla | Correcto |
+| Restaurar un snapshot cifrado con `k1` en un cluster con `k2` actual y `k1` anterior | El secreto se lee; tras `sys/rotate/root`, `k1` se retira sin problema |
+| Tiempo hasta que las tres réplicas votan | ≈ 14 s |
+| Generar un token root con recovery keys | Funciona, pero pide además un token válido: sin él, `403` |
+
+---
+
+## 10. Decisiones
+
+| # | Decisión | Estado | Elección o recomendación | Alternativa |
+|---|---|---|---|---|
+| DOB1 | Topología | **Cerrada** | Uno por entorno, independientes, en su cluster | — |
+| DOB2 | Instalación | Propuesta | Chart oficial | Operador, cuando sea GA |
+| DOB3 | Almacenamiento | Propuesta | Raft integrado, 3 réplicas | PostgreSQL gestionado propio |
+| DOB4 | Desellado | **Cerrada** | KMS de la cuenta del cliente con clave importada; la genera la pipeline y el original queda en el gestor de secretos de la misma cuenta | — |
+| DOB5 | Clave estática | **Descartada** | Solo como paso intermedio en una mudanza (§3.6), o en un cluster sin KMS | — |
+| DOB6 | Inicialización | Propuesta | Declarativa, solo en el pod 0 y solo sin la marca | — |
+| DOB7 | Configuración | Propuesta | `Job` en el cluster, desde Git | — |
+| DOB8 | Recovery keys | Propuesta | No se generan; la restauración cubre su caso | Generarlas si una auditoría las exige |
+| DOB9 | Autenticación | Propuesta | `kubernetes` dentro, `jwt` fuera | `jwt` para todo |
+| DOB10 | Entrega a los servicios | Propuesta | ESO por defecto; Agent declarado para dinámicas; API para `transit` | Driver CSI |
+| DOB11 | Proveedor de ESO | Propuesta | `vault` (estable) | El propio de OpenBao, cuando salga de alfa |
+| DOB12 | Snapshots | Propuesta | `CronJob` propio con `rclone` e identidad de workload | Agente del chart, solo S3 |
+| DOB13 | Reparto de secretos | **Cerrada** | Aplicación en OpenBao, infraestructura en el gestor de la cloud (§1.1) | — |
+| DOB14 | Intervención manual | **Cerrada** | Ninguna: generación de la clave, arranque, rotación y recuperación por pipeline | — |
+| DOB15 | Dónde está la clave | **Cerrada** | En la cuenta del cliente donde corre el entorno; perder la cuenta es perder la clave | — |
+| DOB16 | Plugins de KMS | Propuesta | Dentro de la imagen, la misma para todas las clouds | Descarga OCI al arrancar: depende de un registro |
+| DOB17 | Permisos | Propuesta | Una identidad, un rol y una política por servicio y por uso; rutas enumeradas, solo lectura | Una política por arquetipo con comodín |
+| DOB18 | Lectura cruzada | Propuesta | La concede el dueño del secreto en su manifiesto | La pide el lector |
+
+---
+
+## 11. Riesgos candidatos
+
+| # | Riesgo | Probabilidad | Impacto | Mitigación |
+|---|---|---|---|---|
+| ROB1 | **Clave KMS borrada**: OpenBao no vuelve a arrancar y los snapshots no se leen, aunque se conserve el original | Baja | Crítico | §3.4: sin permiso de borrado, `prevent_destroy`, borrado diferido y alerta inmediata |
+| ROB2 | **Original y snapshot en las mismas manos**: quien puede usar la clave KMS y leer un snapshot lo descifra todo | Baja | Crítico — están en la misma cuenta, así que un administrador de la cuenta puede leer los dos | Identidades distintas (§6.2), alerta de uso. El administrador de la cuenta es el cliente |
+| ROB3 | **Dos clusters donde debía haber uno**, todos con aspecto sano | Media sin la marca | Crítico — secretos escritos donde nadie los lee | DOB6, alerta por identificador de cluster |
+| ROB4 | **Restauración automática indebida**: un snapshot viejo, o ninguno, sobre aplicaciones con otras contraseñas | Baja | Alto | Las tres protecciones de §4.3 |
+| ROB5 | **Auditoría bloqueada**: disco lleno, OpenBao deja de responder | Media | Alto | Dos dispositivos, volumen aparte, alerta |
+| ROB6 | **La identidad de configuración equivale a root** | Baja | Crítico | §4.5 |
+| ROB7 | **La pipeline puede escribir la clave**: un runner comprometido durante el primer despliegue la ve | Baja | Crítico | Runner efímero, identidad ligada a `main`, y rotación si hay sospecha |
+| ROB8 | **OpenBao caído impide escalar**: un pod nuevo con Agent no arranca | Media | Medio | ESO por defecto; Agent solo donde aporta |
+| ROB9 | **Pérdida o cierre de la cuenta**: desaparecen la clave, los snapshots y el entorno | Muy baja | Crítico | Aceptado (DOB15) |
+| ROB10 | **KMS caído y reinicio de las tres réplicas**: OpenBao no arranca hasta que vuelva | Muy baja | Alto | `PodDisruptionBudget`, endpoint privado, alerta de la comprobación del KMS; los `Secret` de ESO siguen en el cluster |
+| ROB11 | **Controlador de ESO comprometido**: lee lo de todos los servicios que conecta | Baja | Alto | §5.5: RBAC por namespace, tokens de 10 min, lo más sensible por Agent o API |
+| ROB12 | **Plugins de KMS jóvenes** (0.1.0): un fallo impide desellar | Media | Alto | Fijados por hash, y todo cambio pasa por el ensayo semanal antes de llegar al entorno |
+
+---
+
+## 12. Verificaciones
+
+Lo que falta por probar, ya en Kubernetes:
+
+| # | Verificación | Resultado que la cierra |
+|---|---|---|
+| VOB1 | Primer arranque con el chart: init container, marca, `Job` y método `kubernetes`, repetido 10 veces | Un único identificador de cluster siempre, sin intervención |
+| VOB2 | Destruir el cluster y redesplegar, con la misma clave KMS | Los secretos vuelven solos; tiempo medido |
+| VOB3 | `openbao-key` en cada cloud que se use: primer despliegue, repetición, corte a mitad y reimportación | Un solo original; ninguna traza en el log ni en el estado; el seal real abre OpenBao |
+| VOB4 | ESO con el proveedor `vault` contra OpenBao 2.7, con `serviceAccountRef`, audiencia `openbao` y su permiso de emitir tokens limitado por namespace | `ExternalSecret` en `Ready`; la auditoría muestra al servicio, no a ESO; una ruta ajena da `403` |
+| VOB5 | Snapshots con `rclone` e identidad de workload en cada cloud que se use | Copia y lectura sin claves estáticas |
+| VOB6 | Agent como sidecar con `database` y una aplicación real | Rotación sin errores ni reinicios |
+| VOB7 | PSS `restricted` y arranque sin `mlock` con el chart, en nodos sin swap | Pods admitidos sin excepciones; ningún nodo con swap |
+| VOB8 | Clave KMS perdida: material importado en una clave nueva en GCP, y réplica multi-Region en AWS | El cluster se desella; si no, §3.4 se corrige |
+| VOB9 | Pérdida de una zona y drenaje de nodos con carga | Sin pérdida de quórum; tiempo de cambio de nodo activo medido |
+| VOB10 | Migración de seal de KMS a clave estática y de vuelta, por workflow | Los secretos se leen en el destino; parada medida |
+
+**VOB1, VOB2 y VOB3 deciden primero.**
+
+---
+
+## 13. Fases
+
+| Fase | Contenido | Criterio de salida |
+|---|---|---|
+| 0 | Prueba en un cluster efímero | VOB1, VOB2, VOB3 y VOB7 |
+| 1 | OpenBao en un entorno no productivo, sin consumidores | Ensayo semanal en verde, VOB5 y VOB9 |
+| 2 | Keycloak con sus secretos en OpenBao | VOB4 |
+| 3 | El resto de los secretos de aplicación, y dinámicas en una aplicación propia | VOB6 |
+| 4 | `prod` | Un trimestre en no producción, con dos upgrades y una rotación de clave |
+
+---
+
+## 14. Fuentes
+
+Consultadas entre el 23 y el 26 de diciembre de 2026.
+
+| Tema | Fuente |
+|---|---|
+| Versiones, seals retirados del binario | [Notas de la 2.7](https://openbao.org/community/release-notes/2-7-0/), [avisos de obsolescencia](https://openbao.org/community/deprecation/) |
+| Desellado | [Seal](https://openbao.org/docs/concepts/seal/), [clave estática](https://openbao.org/docs/configuration/seal/static/) y [su RFC](https://openbao.org/community/rfcs/static-auto-unseal/) |
+| Clave importada | [AWS, importar](https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys-import-key-material.html) y [rotar](https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-on-demand.html), [GCP, importar](https://docs.cloud.google.com/kms/docs/importing-a-key) y [rotar](https://docs.cloud.google.com/kms/docs/rotate-key), [Azure, BYOK](https://learn.microsoft.com/azure/key-vault/keys/byok-specification) y [backup del vault](https://learn.microsoft.com/azure/key-vault/general/backup). Lo de la versión exacta en Azure sale del código del seal, `go-kms-wrapping` 2.4.0 |
+| Plugins de KMS | [Declaración de plugins](https://openbao.org/docs/configuration/plugins/), [`awskms`](https://openbao.org/docs/configuration/seal/awskms/), [comprobación periódica del seal](https://openbao.org/docs/configuration/seal/) |
+| Autoinicialización | [Self-init](https://openbao.org/docs/configuration/self-init/), [incidencia 2274](https://github.com/openbao/openbao/issues/2274) |
+| Almacenamiento | [Raft y PostgreSQL](https://openbao.org/docs/configuration/storage/) |
+| Helm y snapshots | [Chart](https://openbao.org/docs/platform/k8s/helm/run/), [snapshots](https://openbao.org/docs/platform/k8s/helm/examples/snapshot-cronjob/) |
+| Autenticación | [`kubernetes`](https://openbao.org/docs/auth/kubernetes/), [`jwt` con Kubernetes](https://openbao.org/docs/auth/jwt/oidc-providers/kubernetes/) |
+| Entrega a pods | [Injector y CSI](https://openbao.org/docs/platform/k8s/injector-csi), [ESO, proveedor `vault`](https://external-secrets.io/latest/provider/hashicorp-vault/), [estabilidad de los proveedores de ESO](https://external-secrets.io/latest/introduction/stability-support/) |
+| Auditoría | [Dispositivos de auditoría](https://openbao.org/docs/audit/) |
+| Operador | [`openbao-operator`](https://github.com/dc-tec/openbao-operator) |

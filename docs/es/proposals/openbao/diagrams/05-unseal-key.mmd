@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph ENV["Cuenta del cliente"]
+    CI["Pipeline, paso openbao-key<br/>genera la clave si no existe"]
+    SM[("Gestor de secretos<br/>original k1")]
+    KMS[("KMS<br/>material importado")]
+    P["Pods de OpenBao<br/>plugin de KMS"]
+    CI -->|"1 · guarda el original"| SM
+    CI -->|"2 · importa"| KMS
+    P -->|"desellar<br/>identidad de workload"| KMS
+  end

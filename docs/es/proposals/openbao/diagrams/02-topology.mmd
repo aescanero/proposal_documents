@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph K8S["Cluster del entorno"]
+    subgraph OB["namespace openbao · pool system"]
+      direction TB
+      P0["openbao-0 · zona a<br/>activo"]
+      P1["openbao-1 · zona b<br/>en espera"]
+      P2["openbao-2 · zona c<br/>en espera"]
+      P0 <-->|"Raft 8201"| P1
+      P0 <-->|"Raft 8201"| P2
+    end
+    CM["cert-manager<br/>CA interna"]
+    API["API de Kubernetes<br/>TokenReview"]
+    CJ["CronJob<br/>snapshot cada hora"]
+    CONS["Consumidores<br/>con acceso declarado"]
+  end
+  KMS[("KMS de la cuenta<br/>clave importada")]
+  BKT[("Bucket de snapshots<br/>en la misma cuenta")]
+  CJ -->|"lee snapshot"| OB
+  CJ -->|"identidad de workload"| BKT
+  CONS -->|"TLS 8200"| OB
+  CM -->|"certificado"| OB
+  OB -->|"valida tokens"| API
+  OB -->|"desellar, identidad de workload"| KMS

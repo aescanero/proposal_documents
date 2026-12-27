@@ -1,0 +1,11 @@
+flowchart TB
+  A["Despliegue en un cluster<br/>sin marca"] --> B["Autoinicialización<br/>con la clave del entorno"]
+  B --> C{"¿Hay snapshots<br/>del entorno?"}
+  C -->|"no"| D["Entorno nuevo<br/>genera los secretos declarados"]
+  C -->|"sí"| E["Restaura el último,<br/>sin -force"]
+  E --> F{"¿Cifrado con<br/>esta clave?"}
+  F -->|"sí"| G["Secretos recuperados"]
+  F -->|"no"| H["Falla y avisa<br/>nunca sigue vacío"]
+  D --> I["Aplica la configuración<br/>y escribe la marca"]
+  G --> I
+  I --> J["Empiezan los snapshots"]
