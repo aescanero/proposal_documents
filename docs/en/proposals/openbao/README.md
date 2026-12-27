@@ -655,7 +655,7 @@ One ESO controller per tenant would close the first row. It is not chosen becaus
 
 **Recommendation: level 1**, and level 3 if the customer requires surviving the loss of the key or changing cloud (DOB19). Level 2 does not protect against losing the key itself: it only separates it from the account where OpenBao runs. In level 3, keeping the private key in custody is the customer's business, outside the pipeline.
 
-**Future option: the emergency seal.** An OpenBao proposal (*Emergency Seal*) adds a second, independent Shamir seal next to the KMS seal: people holding shares of a key could unseal when the KMS does not respond. **It is an RFC, not a feature of 2.7.4**, and its proof of concept is still to be done.
+**Future option: the emergency seal.** An OpenBao proposal (*Emergency Seal*) adds a second, independent Shamir seal next to the KMS seal: people holding shares of a key could unseal when the KMS does not respond. **It is an RFC, not a feature of 2.7.4**, and its implementation is a [draft in progress](https://github.com/openbao/openbao/pull/4410), with no planned release.
 
 | Aspect | Assessment |
 |---|---|

@@ -655,7 +655,7 @@ Un controlador de ESO por tenant cerraría la primera fila. No se elige porque E
 
 **Recomendación: nivel 1**, y el 3 si el cliente exige sobrevivir a la pérdida de la clave o cambiar de cloud (DOB19). El nivel 2 no protege de perder la propia clave: solo la separa de la cuenta donde corre OpenBao. En el nivel 3, custodiar la clave privada es cosa del cliente, fuera de la pipeline.
 
-**Opción futura: el sello de emergencia.** Una propuesta de OpenBao (*Emergency Seal*) añade al sello KMS un segundo sello Shamir, independiente: unas personas con fragmentos de una clave podrían desellar cuando el KMS no responde. **Es un RFC, no una función de la 2.7.4**, y su prueba de concepto está por hacer.
+**Opción futura: el sello de emergencia.** Una propuesta de OpenBao (*Emergency Seal*) añade al sello KMS un segundo sello Shamir, independiente: unas personas con fragmentos de una clave podrían desellar cuando el KMS no responde. **Es un RFC, no una función de la 2.7.4**, y su implementación es un [borrador en curso](https://github.com/openbao/openbao/pull/4410), sin versión prevista.
 
 | Aspecto | Valoración |
 |---|---|
