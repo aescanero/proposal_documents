@@ -556,7 +556,7 @@ The realm name appears in public URLs, so it carries a neutral identifier and no
 
 | Who | Permission | How it is bounded |
 |---|---|---|
-| Configuration `Job` | Engines, policies, roles and creation of secrets. **Equivalent to root** (§4.5) | Token lasting minutes, closed namespace, alert on use outside a deployment |
+| Configuration `Job` | Engines, policies, roles and creation of secrets. **Equivalent to root** (§4.5) | On `kv`, only `create`: a mistake does not overwrite a secret that already exists (§9). Token lasting minutes, closed namespace, alert on use outside a deployment |
 | Access `Job` | The role and the policy of the configuration `Job`, and the configuration of the `kubernetes` method. Nothing else, not even its own | Runs only if they change in Git; the account is deleted when it finishes. Also equivalent to root: it decides what the other one can do (§4.5) |
 | Restore `Job` | Restore a snapshot, and nothing else | Only in a new instance; the account and the role are deleted when it finishes (§4.3) |
 | Snapshot `CronJob` | Read `sys/storage/raft/snapshot` | Nothing in `kv`. The snapshot comes out encrypted |
@@ -575,6 +575,7 @@ The realm name appears in public URLs, so it carries a neutral identifier and no
 | Only `read`. No `list`, no writing, no `kv/metadata` | A consumer does not discover what else exists or delete versions |
 | `openbao-<tenant>` audience | A token stolen from another service or another tenant does not work here, or the other way round |
 | TTL of 10 min for ESO, 1 h for Agent and API | Limits what a leaked token is worth |
+| When renewal fails, log in again | OpenBao checks again the Kubernetes token **used to log in**, and not the pod's current one: once that one is no longer valid, renewing gives `403` (§9). Agent logs in again on its own; an application that uses the API has to do it |
 
 ### 5.5 Who declares the permissions
 
@@ -796,6 +797,8 @@ With the official OpenBao 2.7.4 binary, three processes with Raft on one machine
 | Change the `Job`'s policy in self-initialization and restore | **The old one comes back** |
 | The `Job` narrows its own policy | It loses the permission at once: `403` when undoing it |
 | The `Job` is denied its own role and policy, but can create others | It creates a new policy and a new role, logs in with them and **reads everything** |
+| Renew a token when the Kubernetes one used to log in is no longer valid | `403`. The token keeps working until it expires |
+| Write to `kv` with `create` and without `update` | It creates what does not exist. It does not overwrite, not even after a soft delete |
 
 ---
 

@@ -556,7 +556,7 @@ El nombre del realm sale en URLs públicas, así que lleva un identificador neut
 
 | Quién | Permiso | Cómo se acota |
 |---|---|---|
-| `Job` de configuración | Motores, políticas, roles y creación de secretos. **Equivale a root** (§4.5) | Token de minutos, namespace cerrado, alerta por uso fuera de un despliegue |
+| `Job` de configuración | Motores, políticas, roles y creación de secretos. **Equivale a root** (§4.5) | Sobre `kv`, solo `create`: un error no sobrescribe un secreto que ya existe (§9). Token de minutos, namespace cerrado, alerta por uso fuera de un despliegue |
 | `Job` de acceso | El rol y la política del `Job` de configuración, y la configuración del método `kubernetes`. Nada más, ni lo suyo | Corre solo si cambian en Git; la cuenta se borra al terminar. También equivale a root: decide lo que puede el otro (§4.5) |
 | `Job` de restauración | Restaurar un snapshot, y nada más | Solo en una instancia nueva; la cuenta y el rol se borran al terminar (§4.3) |
 | `CronJob` de snapshots | Leer `sys/storage/raft/snapshot` | Nada en `kv`. El snapshot sale cifrado |
@@ -575,6 +575,7 @@ El nombre del realm sale en URLs públicas, así que lleva un identificador neut
 | Solo `read`. Ni `list`, ni escritura, ni `kv/metadata` | Un consumidor no descubre qué más existe ni borra versiones |
 | Audiencia `openbao-<tenant>` | Un token robado a otro servicio o a otro tenant no sirve aquí, ni al revés |
 | TTL de 10 min para ESO, 1 h para Agent y API | Limita lo que vale un token filtrado |
+| Al fallar la renovación, volver a entrar | OpenBao vuelve a comprobar el token de Kubernetes **con el que se entró**, y no el actual del pod: cuando ese deja de valer, renovar da `403` (§9). Agent vuelve a entrar solo; una aplicación que usa la API tiene que hacerlo |
 
 ### 5.5 Quién declara los permisos
 
@@ -796,6 +797,8 @@ Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina,
 | Cambiar la política del `Job` en la autoinicialización y restaurar | **Vuelve la antigua** |
 | El `Job` recorta su propia política | Pierde el permiso al momento: `403` al deshacerlo |
 | El `Job` tiene negado su rol y su política, pero puede crear otros | Crea una política y un rol nuevos, entra con ellos y **lo lee todo** |
+| Renovar un token cuando el de Kubernetes con el que se entró ya no vale | `403`. El token sigue sirviendo hasta que caduca |
+| Escribir en `kv` con `create` y sin `update` | Crea lo que no existe. No sobrescribe, tampoco tras un borrado lógico |
 
 ---
 
