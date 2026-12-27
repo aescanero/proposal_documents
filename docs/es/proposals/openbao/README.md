@@ -356,10 +356,10 @@ Un cluster nuevo no tiene marca, así que arranca como la primera vez. La única
 **Se restaura siempre en una instancia nueva, nunca en la averiada.** Restaurar exige un token, y si la autenticación está rota no hay forma de obtenerlo. En la nueva lo da la autoinicialización:
 
 1. El workflow comprueba primero `TokenReview` con la cuenta de OpenBao. Si falla, el error está fuera: se detiene sin tocar nada.
-2. Escribe la marca `restoring`, un `ConfigMap`, **antes** de crear la instancia. Mientras exista, ni un `deploy` ni el `CronJob` de snapshots hacen nada, y el `Service` que usan los clientes no lleva a ningún pod: solo entran los `Job` de este workflow. Si no, ESO leería los valores antiguos y taparía con ellos los `Secret` que hoy funcionan. Después crea la instancia con volúmenes nuevos, y conserva los antiguos hasta el final. Lleva **los mismos dispositivos de auditoría** que cuando se tomó el snapshot: si difieren, OpenBao no llega a arrancar con lo restaurado (§9).
-3. El `Job` de restauración entra y restaura. OpenBao responde **antes** de aplicar el snapshot. Este **sustituye** también la autenticación, las políticas y los tokens, incluidos los que acaba de crear la autoinicialización, así que el `Job` sabe que ha terminado cuando su propio token recibe un `403`.
+2. **Antes** de crear la instancia escribe la marca `restoring`, un `ConfigMap`, y una `NetworkPolicy` que cierra la entrada a sus pods. Mientras existan, ni un `deploy` ni el `CronJob` de snapshots hacen nada, y solo entran las otras réplicas, que se unen por esa red, y los `Job` de este workflow. Si no, ESO leería los valores antiguos y taparía con ellos los `Secret` que hoy funcionan. Después crea la instancia con volúmenes nuevos, y conserva los antiguos hasta el final. Lleva **los mismos dispositivos de auditoría** que cuando se tomó el snapshot: si difieren, OpenBao no llega a arrancar con lo restaurado (§9).
+3. El `Job` de restauración entra y restaura. OpenBao responde **antes** de aplicar el snapshot. Este **sustituye** también la autenticación, las políticas y los tokens, incluidos los que acaba de crear la autoinicialización, así que el `Job` sabe que ha terminado cuando su propio token recibe un `403`. Antes de restaurar comprueba que esa misma consulta le da `200`, y después espera a las tres réplicas: las que no son la activa tardan unos segundos más (§9).
 4. El `Job` de configuración entra, ya con lo restaurado. Revoca todos los tokens que venían en el snapshot, vuelve a entrar y aplica lo que hay en Git. Si no puede, falla y avisa, y se elige otro snapshot.
-5. Se renuevan las credenciales que cambiaron después del snapshot. Solo entonces se borra `restoring`, se escribe la marca de inicializado y vuelven a entrar los clientes.
+5. Se renuevan las credenciales que cambiaron después del snapshot. Solo entonces se borran la `NetworkPolicy` y `restoring`, se escribe la marca de inicializado y vuelven a entrar los clientes.
 
 **Las credenciales rotadas después del snapshot.** Git recupera la configuración, no los valores: vuelve la contraseña antigua, y el destino ya tiene la nueva (ROB19).
 
@@ -367,7 +367,7 @@ Un cluster nuevo no tiene marca, así que arranca como la primera vez. La única
 |---|---|
 | Al rotar | Se toma un snapshot justo después. Si el destino admite dos credenciales, la antigua no se retira hasta que ese snapshot está en el bucket |
 | Al crear o rotar una clave de `transit` | Snapshot **antes** de usar la versión nueva. Lo cifrado con una versión que se pierde no se puede descifrar |
-| Al restaurar, para saber cuáles son | El registro de auditoría, que está fuera de la instancia: da la ruta y la versión de cada escritura posterior, nunca el valor. Los metadatos restaurados no sirven: solo llegan hasta el snapshot (§9) |
+| Al restaurar, para saber cuáles son | El registro de auditoría, que está fuera de la instancia: da la ruta de cada escritura posterior, y la versión si guardó un valor. Los textos salen en HMAC, pero **los números y los booleanos, en claro**: todo secreto se guarda como texto. Los metadatos restaurados no sirven: solo llegan hasta el snapshot (§9) |
 | Al restaurar, para arreglarlas | Las generadas se rotan otra vez, con el acceso de administración del destino. Las que entregó el cliente las tiene que volver a entregar |
 
 **Por qué se revocan los tokens.** El snapshot trae de vuelta los que valían cuando se tomó, **también los revocados después** (§9). Uno filtrado y ya anulado volvería a servir hasta caducar. Se revocan por el prefijo de login de cada método, que pide `sudo`; ESO y las aplicaciones vuelven a entrar con su cuenta (ROB18).
@@ -587,6 +587,7 @@ El nombre del realm sale en URLs públicas, así que lleva un identificador neut
 | Solo `read`. Ni `list`, ni escritura, ni `kv/metadata` | Un consumidor no descubre qué más existe ni borra versiones |
 | Audiencia `openbao-<tenant>` | Un token robado a otro servicio o a otro tenant no sirve aquí, ni al revés |
 | TTL de 10 min para ESO, 1 h para Agent y API | Limita lo que vale un token filtrado |
+| Tokens de tipo `service`, nunca `batch` | Un token `batch` no se puede revocar: tras restaurar seguiría valiendo hasta caducar (§9) |
 | Al fallar la renovación, volver a entrar | OpenBao vuelve a comprobar el token de Kubernetes **con el que se entró**, y no el actual del pod: cuando ese deja de valer, renovar da `403` (§9). Agent vuelve a entrar solo; una aplicación que usa la API tiene que hacerlo |
 
 ### 5.5 Quién declara los permisos
@@ -798,7 +799,7 @@ Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina,
 | Tiempo hasta que las tres réplicas votan | ≈ 14 s |
 | Generar un token root con recovery keys | Funciona, pero con la configuración por defecto pide además un token válido: sin él, `403` |
 
-**Restauración y permisos**, con un nodo, el KMS simulado y el método `kubernetes` contra un `TokenReview` simulado:
+**Restauración y permisos**, con un nodo salvo donde se indica, el KMS simulado y el método `kubernetes` contra un `TokenReview` simulado:
 
 | Prueba | Resultado |
 |---|---|
@@ -812,11 +813,11 @@ Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina,
 | Renovar un token cuando el de Kubernetes con el que se entró ya no vale | `403`. El token sigue sirviendo hasta que caduca |
 | Escribir en `kv` con `create` y sin `update` | Crea lo que no existe. No sobrescribe, tampoco tras un borrado lógico |
 | Tokens tras restaurar | Los de la instancia nueva dejan de valer. Los que valían al tomar el snapshot vuelven, **también uno revocado después** |
-| Revocarlos por el prefijo de login del método | Correcto, y pide `sudo`. Un login nuevo funciona. No alcanza a los tokens creados sin login |
+| Revocarlos por el prefijo de login del método | Correcto, y pide `sudo`. Un login nuevo funciona. No alcanza a los tokens creados sin login ni a los de tipo `batch`, **ni siquiera a uno emitido después del snapshot** |
 | Recovery keys tras restaurar | Con las del snapshot se genera un token root; las de la instancia nueva se rechazan |
-| Saber cuándo se ha aplicado el snapshot | Las peticiones esperan mientras se aplica, y después el token que lo restauró recibe `403` |
-| Dispositivo de auditoría distinto del que había al tomar el snapshot | **OpenBao queda sellado, y tras reiniciar no llega a activo.** Con la configuración de entonces y un reinicio, arranca |
-| Secreto cambiado después del snapshot | Vuelve el valor antiguo, con su versión antigua: los metadatos no muestran que hubo otra. La auditoría sí da la ruta y el número de versión, con el valor en HMAC |
+| Saber cuándo se ha aplicado el snapshot | Las peticiones esperan mientras se aplica, y después el token que lo restauró recibe `403`. Con tres nodos, ninguno mezcló datos antiguos y nuevos; los dos que no eran el activo dieron errores durante unos 5 s |
+| Dispositivo de auditoría distinto del que había al tomar el snapshot | **OpenBao queda sellado, y tras reiniciar no llega a activo.** Con la configuración de entonces y un reinicio, arranca. Tienen que coincidir tipo, descripción y opciones; uno de más se añade sin problema |
+| Secreto cambiado después del snapshot | Vuelve el valor antiguo, con su versión antigua: los metadatos no muestran que hubo otra. La auditoría sí da la ruta y el número de versión, con el texto en HMAC y los números en claro |
 | Cifrar con una versión de `transit` posterior al snapshot | **No se puede descifrar** tras restaurar |
 
 ---
