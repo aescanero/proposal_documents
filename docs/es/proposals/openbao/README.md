@@ -154,6 +154,18 @@ Fuente: [`diagrams/02-topology.mmd`](diagrams/02-topology.mmd)
 
 ---
 
+### 2.5 La base y las opciones
+
+**La base la tienen todos los tenants y no necesita ningún paso manual.** Lo demás es una opción: existe solo si el cliente la pide, por tenant, y el coste va a su cargo (DOB14).
+
+| Opción | Qué añade a la base | Dónde |
+|---|---|---|
+| Clave importada | Una copia del material de la clave en custodia, y su pipeline de importación | §3.2 |
+| Recovery keys | Una última salida si ningún snapshot deja entrar | §4.4 |
+| Backup de nivel 2 | Clave y copia de los snapshots en otra cuenta | §6.2 |
+| Backup de nivel 3 | Exportación cifrada de los secretos | §6.2 |
+| Sello de emergencia, cuando se publique | Fragmentos en manos de personas para desellar sin el KMS | §6.2 |
+
 ## 3. Desellado automático
 
 **Desellar** ocurre en cada arranque de cada pod: OpenBao descifra su clave raíz. Kubernetes reinicia pods por rutina, así que tiene que ser automático.
@@ -776,7 +788,7 @@ Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina,
 | DOB11 | Proveedor de ESO | Propuesta | `vault` (estable) | El propio de OpenBao, cuando salga de alfa |
 | DOB12 | Snapshots | Propuesta | `CronJob` propio con `rclone` e identidad de workload | Agente del chart, solo S3 |
 | DOB13 | Reparto de secretos | **Cerrada** | Aplicación en OpenBao, infraestructura en el gestor de la cloud (§1.1) | — |
-| DOB14 | Intervención manual | **Cerrada** | Ninguna por defecto en la creación de la clave, el arranque, la rotación y la recuperación. Un paso con personas existe solo si el cliente lo pide | — |
+| DOB14 | Intervención manual | **Cerrada** | Ninguna por defecto en la creación de la clave, el arranque, la rotación y la recuperación. Lo que se sale de la base existe solo si el cliente lo pide, y a su cargo (§2.5) | — |
 | DOB15 | Dónde está la clave | **Cerrada** | En la cuenta del cliente donde corre el entorno; perder la cuenta es perder la clave | Los niveles 2 y 3 de §6.2, si el cliente los pide |
 | DOB16 | Plugins de KMS | Propuesta | Dentro de la imagen, la misma para todas las clouds | Descarga OCI al arrancar: depende de un registro |
 | DOB17 | Permisos | Propuesta | Una identidad, un rol y una política por servicio y por uso; rutas enumeradas, solo lectura | Una política por arquetipo con comodín |
@@ -784,7 +796,7 @@ Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina,
 | DOB19 | Backup | Propuesta | Nivel 1 por defecto; el 3 si hay que sobrevivir a la clave o cambiar de cloud | Nivel 2 |
 | DOB20 | Qué es de system y qué de cada tenant | **Cerrada** | Keycloak, ESO y el operador de Kafka, compartidos; cada servidor de Kafka, en su tenant | — |
 | DOB21 | Permisos del ESO compartido | Propuesta | RBAC propio: tokens solo de las cuentas `<env>-eso-*` | Un controlador por tenant, si uno lo exige |
-| DOB22 | Sello de emergencia | Propuesta, opción futura | No forma parte del diseño. Cuando se publique, preferirlo al nivel 3 si el cliente acepta custodiar los fragmentos | Nivel 3 |
+| DOB22 | Sello de emergencia | Propuesta, opción futura | No forma parte del diseño. Cuando se publique, preferirlo al nivel 3 si el cliente pide custodiar los fragmentos | Nivel 3 |
 | DOB23 | Secretos propios de system | **Cerrada** | En el OpenBao del tenant `main` de cada entorno. En `main` también puede haber aplicaciones | — |
 | DOB24 | Realms de Keycloak | **Cerrada**: uno por tenant, y las aplicaciones de system en `main`. El resto, propuesta | `main` es un realm propio, no `master`; un reconciliador por realm, con cuenta de su realm | Usar `master` como `main`: su administrador llegaría a todos los realms |
 | DOB25 | Restauración | Propuesta | Siempre en una instancia nueva, con un rol y una cuenta que se borran después; autenticación sin datos del cluster; el `Job` comprueba que puede volver a entrar | Restaurar en la averiada: imposible sin un token |
