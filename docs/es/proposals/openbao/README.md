@@ -345,7 +345,21 @@ Tres protecciones, porque restaurar solo también puede salir mal:
 
 ### 4.4 Sin recovery keys
 
-La autoinicialización no genera recovery keys y aquí no se crean. Su custodia es manual por definición, no desellan, y desde la 2.7 generar un token root con ellas exige además un token válido, así que tampoco sirven si la autenticación está rota. Ese caso lo cubre la restauración (§4.3). Se pueden generar más tarde sin parar nada: lo hace el workflow de una mudanza (§3.6), o si una auditoría las exige (DOB8).
+**El primer despliegue no devuelve ninguna.** Con un KMS, `bao operator init` devolvería recovery keys y un token root; la autoinicialización no genera las primeras y revoca el segundo. No hay nada que guardar ni nadie que pueda leerlas, en ningún tenant, tampoco en `main` (DOB8).
+
+| Pregunta | Respuesta |
+|---|---|
+| Para qué sirven | Autorizan operaciones: generar un token root, rotar la clave de desellado o migrar de seal |
+| Para qué no | **No desellan ni abren un snapshot**: no sustituyen a la clave KMS. Desde la 2.7, generar un token root con ellas exige además un token válido, así que no sirven si la autenticación está rota |
+| Qué las sustituye | Lo normal lo hace el `Job` de configuración; una autenticación rota se resuelve restaurando (§4.3) |
+| Tras restaurar un snapshot | Valen las que existían cuando se tomó. Aquí, ninguna |
+
+**Se pueden generar más tarde sin parar nada**, con una identidad con permiso sobre `sys/rotate/recovery`. Hay dos casos:
+
+| Caso | Cómo |
+|---|---|
+| Mudanza (§3.6) | El workflow las genera para la ocasión y las descarta al final |
+| Una auditoría las exige | El `Job` las genera cifradas con las claves públicas PGP de los custodios, un juego distinto por tenant, y nadie ve un fragmento en claro. Generarlas es automático; **custodiarlas es cosa de personas**, una excepción a «nada manual» (DOB14) que tiene que aceptar el cliente |
 
 ### 4.5 La configuración posterior
 

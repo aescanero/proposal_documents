@@ -345,7 +345,21 @@ Three protections, because restoring on its own can also go wrong:
 
 ### 4.4 No recovery keys
 
-Self-initialization generates no recovery keys and none are created here. Their custody is manual by definition, they do not unseal, and since 2.7 generating a root token with them also requires a valid token, so they are no use either if authentication is broken. That case is covered by the restore (§4.3). They can be generated later without stopping anything: the workflow of a move does it (§3.6), or if an audit requires them (DOB8).
+**The first deployment returns none.** With a KMS, `bao operator init` would return recovery keys and a root token; self-initialization does not generate the former and revokes the latter. There is nothing to store and nobody who can read them, in any tenant, `main` included (DOB8).
+
+| Question | Answer |
+|---|---|
+| What they are for | They authorise operations: generating a root token, rotating the unseal key or migrating the seal |
+| What they are not for | **They do not unseal or open a snapshot**: they do not replace the KMS key. Since 2.7, generating a root token with them also requires a valid token, so they are no use if authentication is broken |
+| What replaces them | Normal work is done by the configuration `Job`; broken authentication is solved by restoring (§4.3) |
+| After restoring a snapshot | The ones that existed when it was taken are valid. Here, none |
+
+**They can be generated later without stopping anything**, by an identity with permission on `sys/rotate/recovery`. There are two cases:
+
+| Case | How |
+|---|---|
+| Move (§3.6) | The workflow generates them for the occasion and discards them at the end |
+| An audit requires them | The `Job` generates them encrypted with the custodians' PGP public keys, a different set per tenant, and nobody sees a share in the clear. Generating them is automatic; **keeping them is up to people**, an exception to "nothing manual" (DOB14) that the customer has to accept |
 
 ### 4.5 Subsequent configuration
 
