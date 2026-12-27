@@ -150,7 +150,7 @@ Fuente: [`diagrams/02-topology.mmd`](diagrams/02-topology.mmd)
 | Unión de réplicas | `retry_join` con las tres direcciones escritas. El descubrimiento con `auto_join` queda obsoleto en la 2.8 |
 | Memoria | OpenBao 2.7 ya no admite `disable_mlock`; los nodos van sin swap **(verificar, VOB7)** |
 | Exposición | Sin acceso público, ni a la API ni a la consola. Dentro del cluster por defecto; un balanceador **interno** solo si hay clientes fuera de él (§5.2). Una persona entra por `port-forward` |
-| Red | `NetworkPolicy` default-deny. Entrada: 8200 desde ESO, los namespaces de ese tenant con acceso declarado, su reconciliador de Keycloak, los `Job` de la plataforma, Prometheus y, si existe, el balanceador interno; 8201 solo entre réplicas. Salida: 8201 entre réplicas, la API de Kubernetes, el KMS y el servicio de tokens de la cloud (443, por endpoint privado donde lo haya), DNS y los sistemas para los que genere credenciales |
+| Red | `NetworkPolicy` default-deny. Entrada: 8200 desde ESO, los namespaces de ese tenant con acceso declarado, su reconciliador de Keycloak, los `Job` de la plataforma, Prometheus y, si existe, el balanceador interno; entre réplicas, 8200 y 8201: una réplica nueva pide unirse por el 8200 y recibe los datos por el 8201 (§9). Salida: 8200 y 8201 entre réplicas, la API de Kubernetes, el KMS y el servicio de tokens de la cloud (443, por endpoint privado donde lo haya), DNS y los sistemas para los que genere credenciales |
 
 ---
 
@@ -307,7 +307,8 @@ initialize "bootstrap" {
     data      = { type = "kubernetes" }
   }
   # … configuración del método, política config-admin y rol openbao-config,
-  # y rol openbao-restore, que solo puede restaurar
+  # rol openbao-restore, que solo puede restaurar,
+  # y rol openbao-access, que solo cambia el acceso del Job (§4.5)
 }
 ```
 
@@ -355,18 +356,30 @@ Un cluster nuevo no tiene marca, así que arranca como la primera vez. La única
 **Se restaura siempre en una instancia nueva, nunca en la averiada.** Restaurar exige un token, y si la autenticación está rota no hay forma de obtenerlo. En la nueva lo da la autoinicialización:
 
 1. El workflow comprueba primero `TokenReview` con la cuenta de OpenBao. Si falla, el error está fuera: se detiene sin tocar nada.
-2. Crea la instancia con volúmenes nuevos y conserva los antiguos hasta el final.
-3. El `Job` de restauración entra y restaura. El snapshot **sustituye** también la autenticación, las políticas y los tokens, así que su token deja de valer.
-4. El `Job` de configuración entra, ya con lo restaurado. Solo si lo consigue escribe la marca. Si no, falla y avisa, y se elige otro snapshot.
+2. **Antes** de crear la instancia escribe la marca `restoring`, un `ConfigMap`, y una `NetworkPolicy` que cierra la entrada a sus pods. Mientras existan, ni un `deploy` ni el `CronJob` de snapshots hacen nada, y solo entran las otras réplicas, que se unen por esa red, y los `Job` de este workflow. Si no, ESO leería los valores antiguos y taparía con ellos los `Secret` que hoy funcionan. Después crea la instancia con volúmenes nuevos, y conserva los antiguos hasta el final. Lleva **los mismos dispositivos de auditoría** que cuando se tomó el snapshot: si difieren, OpenBao no llega a arrancar con lo restaurado (§9).
+3. El `Job` de restauración entra y restaura. OpenBao responde **antes** de aplicar el snapshot. Este **sustituye** también la autenticación, las políticas y los tokens, incluidos los que acaba de crear la autoinicialización, así que el `Job` sabe que ha terminado cuando su propio token recibe un `403`. Antes de restaurar comprueba que esa misma consulta le da `200`, y después espera a las tres réplicas: las que no son la activa tardan unos segundos más (§9).
+4. El `Job` de configuración entra, ya con lo restaurado. Revoca todos los tokens que venían en el snapshot, vuelve a entrar y aplica lo que hay en Git. Si no puede, falla y avisa, y se elige otro snapshot.
+5. Se renuevan las credenciales que cambiaron después del snapshot. Solo entonces se borran la `NetworkPolicy` y `restoring`, se escribe la marca de inicializado y vuelven a entrar los clientes.
 
-**Nadie conserva el permiso de restaurar.** Quien pudiera usarlo podría devolver el almacén a un estado antiguo o vaciarlo. El rol solo lo crea la autoinicialización, y el `Job` de configuración lo borra. Su cuenta, `<env>-openbao-restore-<tenant>`, existe mientras dura la restauración: se crea, se usa y se borra, también si falla. Ningún controlador puede emitir un token para ella: Gatekeeper rechaza el RBAC que lo permita, y el de ESO nombra otras cuentas (§5.1).
+**Las credenciales rotadas después del snapshot.** Git recupera la configuración, no los valores: vuelve la contraseña antigua, y el destino ya tiene la nueva (ROB19).
+
+| Cuándo | Qué se hace |
+|---|---|
+| Al rotar | Se toma un snapshot justo después. Si el destino admite dos credenciales, la antigua no se retira hasta que ese snapshot está en el bucket |
+| Al crear o rotar una clave de `transit` | Snapshot **antes** de usar la versión nueva. Lo cifrado con una versión que se pierde no se puede descifrar |
+| Al restaurar, para saber cuáles son | El registro de auditoría, que está fuera de la instancia: da la ruta de cada escritura posterior, y la versión si guardó un valor. Los textos salen en HMAC, pero **los números y los booleanos, en claro**: todo secreto se guarda como texto. Los metadatos restaurados no sirven: solo llegan hasta el snapshot (§9) |
+| Al restaurar, para arreglarlas | Las generadas se rotan otra vez, con el acceso de administración del destino. Las que entregó el cliente las tiene que volver a entregar |
+
+**Por qué se revocan los tokens.** El snapshot trae de vuelta los que valían cuando se tomó, **también los revocados después** (§9). Uno filtrado y ya anulado volvería a servir hasta caducar. Se revocan por el prefijo de login de cada método, que pide `sudo`; ESO y las aplicaciones vuelven a entrar con su cuenta (ROB18).
+
+**Nadie conserva el permiso de restaurar.** Quien pudiera usarlo podría devolver el almacén a un estado antiguo o vaciarlo. El rol solo lo crea la autoinicialización, y el `Job` de configuración lo borra, también después de restaurar: un snapshot tomado antes de borrarlo lo trae de vuelta (§9). Su cuenta, `<env>-openbao-restore-<tenant>`, existe mientras dura la restauración: se crea, se usa y se borra, también si falla. Ningún controlador puede emitir un token para ella: Gatekeeper rechaza el RBAC que lo permita, y el de ESO nombra otras cuentas (§5.1).
 
 **Para que un snapshot no deje fuera a todos**, la configuración del método `kubernetes` no guarda nada propio de un cluster. No fija `kubernetes_ca_cert`, `token_reviewer_jwt` ni `issuer`: OpenBao usa entonces la CA y el token de su propio pod, que vuelve a leer periódicamente, y no valida el emisor. La dirección es siempre `https://kubernetes.default.svc`. G1 rechaza una configuración que fije cualquiera de los tres (DOB25).
 
 Otras tres protecciones, porque restaurar solo también puede salir mal:
 
 - El `CronJob` de snapshots **no se ejecuta sin la marca**: un cluster vacío nunca publica un snapshot que tape al bueno.
-- Se restaura sin `-force`, que no hace falta porque la clave KMS es la misma. OpenBao rechaza entonces un snapshot cifrado con otra clave, y el despliegue falla en vez de quedar sellado.
+- Se restaura sin `-force`, que no hace falta porque la clave KMS es la misma: lo que se comprueba es la clave del sello, y no el llavero interno, que en la instancia nueva es otro (§9). OpenBao rechaza entonces un snapshot cifrado con otra clave, y el despliegue falla en vez de quedar sellado.
 - Si hay snapshots pero ninguno se puede restaurar, el `Job` falla y avisa. Nunca sigue con un OpenBao vacío, que generaría contraseñas nuevas para aplicaciones que ya tienen otras.
 
 ### 4.4 Sin recovery keys
@@ -379,7 +392,7 @@ Otras tres protecciones, porque restaurar solo también puede salir mal:
 | Para qué no | **No desellan ni abren un snapshot**: no sustituyen a la clave KMS. Por defecto, generar un token root con ellas exige además un token válido |
 | Qué las sustituye | Lo normal lo hace el `Job` de configuración; una autenticación rota se resuelve restaurando en una instancia nueva (§4.3) |
 | Qué se pierde sin ellas | La última salida si **ningún** snapshot deja entrar. Con ellas se podría: con `disable_unauthed_generate_root_endpoints = false` en el listener, un cambio que llega por Git, se genera un token root sin tener otro. Aquí ese caso se evita, no se rescata (§4.3) |
-| Tras restaurar un snapshot | Deberían valer las que existían cuando se tomó, porque se guardan en el almacén que se copia **(VOB11)**. Aquí, ninguna |
+| Tras restaurar un snapshot | Valen las que existían cuando se tomó, y las de la instancia nueva se rechazan (§9). Aquí, ninguna |
 
 **Se pueden generar más tarde sin parar nada**, con una identidad con permiso sobre `sys/rotate/recovery`. Hay tres casos:
 
@@ -402,7 +415,11 @@ Otras tres protecciones, porque restaurar solo también puede salir mal:
 
 **Es el único reconciliador.** El mismo `Job` hace la configuración inicial y la de cada despliegue. El de restauración es aparte, no configura nada y solo corre en una instancia nueva. Si una instalación ya tiene un reconciliador para OpenBao, se usa ese y no este: nunca dos escribiendo a la vez.
 
-**El `Job` no puede dejarse fuera a sí mismo.** Después de cambiar la autenticación o las políticas vuelve a entrar con un token nuevo. Si no puede, deshace el cambio con el que todavía tiene y el despliegue falla. Como es el único que escribe esa configuración, los snapshots posteriores llevan una que funciona.
+**El `Job` no puede cambiar su propio acceso.** Su política le niega su rol, su política y la configuración del método `kubernetes`. Comprobar el acceso después de cambiarlo no basta: OpenBao evalúa las políticas en cada petición, así que un `Job` que recorta la suya pierde al momento el permiso para deshacerlo (§9). Eso evita errores, no a un atacante: quien puede crear una política y un rol nuevos puede ampliarse los permisos con ellos, y por eso su identidad sigue contando como root.
+
+**Quién cambia entonces ese acceso.** Un segundo rol, `openbao-access`, que solo escribe esas tres cosas y no puede tocarse a sí mismo. Lo usa un `Job` aparte, antes del de configuración y solo si cambian en Git, con una cuenta que existe mientras corre, como la de restauración. Comprueba que el `Job` de configuración puede entrar; si no, deja lo que había, con un token cuyos permisos no dependen de lo que ha cambiado. **No se puede hacer recreando la instancia y restaurando**: el snapshot devuelve el rol, la política y la configuración antiguos (§9).
+
+Es un cambio raro. Dar de alta un servicio solo crea su rol y su política, y rotar la CA o el emisor del cluster no cambia nada en OpenBao. Hace falta al usar un motor o un método de autenticación que la política del `Job` no cubra.
 
 ### 4.6 Qué hace cada workflow
 
@@ -551,7 +568,8 @@ El nombre del realm sale en URLs públicas, así que lleva un identificador neut
 
 | Quién | Permiso | Cómo se acota |
 |---|---|---|
-| `Job` de configuración | Motores, políticas, roles y creación de secretos. **Equivale a root** (§4.5) | Token de minutos, namespace cerrado, alerta por uso fuera de un despliegue |
+| `Job` de configuración | Motores, políticas, roles y creación de secretos. **Equivale a root** (§4.5) | Sobre `kv`, solo `create`: un error no sobrescribe un secreto que ya existe (§9). Token de minutos, namespace cerrado, alerta por uso fuera de un despliegue |
+| `Job` de acceso | El rol y la política del `Job` de configuración, y la configuración del método `kubernetes`. Nada más, ni lo suyo | Corre solo si cambian en Git; la cuenta se borra al terminar. También equivale a root: decide lo que puede el otro (§4.5) |
 | `Job` de restauración | Restaurar un snapshot, y nada más | Solo en una instancia nueva; la cuenta y el rol se borran al terminar (§4.3) |
 | `CronJob` de snapshots | Leer `sys/storage/raft/snapshot` | Nada en `kv`. El snapshot sale cifrado |
 | `Job` de rotación de una aplicación | Escribir **una** ruta, la del secreto que rota | Es el único escritor aparte del `Job` de configuración |
@@ -569,6 +587,8 @@ El nombre del realm sale en URLs públicas, así que lleva un identificador neut
 | Solo `read`. Ni `list`, ni escritura, ni `kv/metadata` | Un consumidor no descubre qué más existe ni borra versiones |
 | Audiencia `openbao-<tenant>` | Un token robado a otro servicio o a otro tenant no sirve aquí, ni al revés |
 | TTL de 10 min para ESO, 1 h para Agent y API | Limita lo que vale un token filtrado |
+| Tokens de tipo `service`, nunca `batch`. Se fija con `token_type = "service"` **en el método de login**, no en cada rol | Un token `batch` no se puede revocar: tras restaurar seguiría valiendo hasta caducar. El valor del método manda sobre el del rol, así que un rol mal escrito no puede cambiarlo (§9) |
+| Al fallar la renovación, volver a entrar | OpenBao vuelve a comprobar el token de Kubernetes **con el que se entró**, y no el actual del pod: cuando ese deja de valer, renovar da `403` (§9). Agent vuelve a entrar solo; una aplicación que usa la API tiene que hacerlo |
 
 ### 5.5 Quién declara los permisos
 
@@ -747,7 +767,7 @@ Cambios en otros documentos, pendientes de VOB1 y VOB2:
 
 ## 9. Lo que ya se ha probado
 
-Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina, sin Kubernetes ni TLS y con `userpass` en lugar del método `kubernetes`. Prueba el comportamiento de OpenBao, no el del chart ni el de una cloud.
+Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina, sin Kubernetes ni TLS y con `userpass` en lugar del método `kubernetes`, salvo donde se indica. Prueba el comportamiento de OpenBao, no el del chart ni el de una cloud.
 
 **Con el plugin oficial `kms-aws` 0.1.0 y un KMS simulado**, que imita lo que AWS documenta: texto cifrado ligado a la clave, rotación con varios materiales y material importado. Las dos pruebas con material importado, la de otra clave del mismo material y la de reimportarlo, no se aplican a una clave generada; el resto vale igual:
 
@@ -779,6 +799,29 @@ Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina,
 | Tiempo hasta que las tres réplicas votan | ≈ 14 s |
 | Generar un token root con recovery keys | Funciona, pero con la configuración por defecto pide además un token válido: sin él, `403` |
 
+**Restauración y permisos**, con un nodo salvo donde se indica, el KMS simulado y el método `kubernetes` contra un `TokenReview` simulado:
+
+| Prueba | Resultado |
+|---|---|
+| Restaurar en una instancia nueva con la misma clave KMS, sin `-force` | Correcto. Con `-force`, también |
+| Lo mismo con sello Shamir, donde la instancia nueva tiene otra clave | Sin `-force`, rechazado; con `-force`, aceptado |
+| Permiso mínimo | Guardar: `read` sobre `sys/storage/raft/snapshot`. Restaurar: `update` sobre la misma ruta. Ninguno pide `sudo`, tampoco `snapshot-force` |
+| Rol de restauración tras restaurar | Desaparece, salvo que el snapshot sea anterior a su borrado: entonces **vuelve** |
+| Cambiar la política del `Job` en la autoinicialización y restaurar | **Vuelve la antigua** |
+| El `Job` recorta su propia política | Pierde el permiso al momento: `403` al deshacerlo |
+| El `Job` tiene negado su rol y su política, pero puede crear otros | Crea una política y un rol nuevos, entra con ellos y **lo lee todo** |
+| Renovar un token cuando el de Kubernetes con el que se entró ya no vale | `403`. El token sigue sirviendo hasta que caduca |
+| Escribir en `kv` con `create` y sin `update` | Crea lo que no existe. No sobrescribe, tampoco tras un borrado lógico |
+| Tokens tras restaurar | Los de la instancia nueva dejan de valer. Los que valían al tomar el snapshot vuelven, **también uno revocado después** |
+| Revocarlos por el prefijo de login del método | Correcto, y pide `sudo`. Un login nuevo funciona. No alcanza a los tokens creados sin login ni a los de tipo `batch`, **ni siquiera a uno emitido después del snapshot** |
+| Tipo de token fijado en el método de login y en el rol | Manda el del método: con `service`, un rol `batch` da tokens `service`; con `batch`, un rol `service` da tokens `batch` |
+| Unir una réplica sin alcanzar el puerto 8201 | La petición de unión, por el 8200, sale bien, pero la réplica **queda sellada**: no recibe los datos |
+| Recovery keys tras restaurar | Con las del snapshot se genera un token root; las de la instancia nueva se rechazan |
+| Saber cuándo se ha aplicado el snapshot | Las peticiones esperan mientras se aplica, y después el token que lo restauró recibe `403`. Con tres nodos, ninguno mezcló datos antiguos y nuevos; los dos que no eran el activo dieron errores durante unos 5 s |
+| Dispositivo de auditoría distinto del que había al tomar el snapshot | **OpenBao queda sellado, y tras reiniciar no llega a activo.** Con la configuración de entonces y un reinicio, arranca. Tienen que coincidir tipo, descripción y opciones; uno de más se añade sin problema |
+| Secreto cambiado después del snapshot | Vuelve el valor antiguo, con su versión antigua: los metadatos no muestran que hubo otra. La auditoría sí da la ruta y el número de versión, con el texto en HMAC y los números en claro |
+| Cifrar con una versión de `transit` posterior al snapshot | **No se puede descifrar** tras restaurar |
+
 ---
 
 ## 10. Decisiones
@@ -809,7 +852,7 @@ Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina,
 | DOB22 | Sello de emergencia | Propuesta, opción futura | No forma parte del diseño. Cuando se publique, preferirlo al nivel 3 si el cliente pide custodiar los fragmentos | Nivel 3 |
 | DOB23 | Secretos propios de system | **Cerrada** | En el OpenBao del tenant `main` de cada entorno. En `main` también puede haber aplicaciones | — |
 | DOB24 | Realms de Keycloak | **Cerrada**: uno por tenant, y las aplicaciones de system en `main`. El resto, propuesta | `main` es un realm propio, no `master`; un reconciliador por realm, con cuenta de su realm | Usar `master` como `main`: su administrador llegaría a todos los realms |
-| DOB25 | Restauración | Propuesta | Siempre en una instancia nueva, con un rol y una cuenta que se borran después; autenticación sin datos del cluster; el `Job` comprueba que puede volver a entrar | Restaurar en la averiada: imposible sin un token |
+| DOB25 | Restauración | Propuesta | Siempre en una instancia nueva, con un rol y una cuenta que se borran después; autenticación sin datos del cluster; el `Job` de configuración no puede cambiar su propio acceso, que tiene un rol aparte (§4.5) | Restaurar en la averiada: imposible sin un token |
 | DOB26 | Seal HA | **Cerrada** | Fuera de la base. Si el cliente lo exige, Vault Enterprise en lugar de OpenBao para ese tenant, con la licencia a su cargo | Esperar a *Parallel Unseal* en OpenBao |
 
 ---
@@ -834,6 +877,8 @@ Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina,
 | ROB15 | **Cruce de tenants por el cluster**: comparten nodos, etcd y API; quien lo administra, o escapa de un contenedor, llega a todos | Baja | Crítico | Los cuatro controles de §5.5 no lo cubren. Si se exige, un cluster por tenant |
 | ROB16 | **Keycloak o el operador de Kafka comprometidos**: Keycloak abre las aplicaciones de todos los tenants; el operador, los `Secret` de sus Kafka | Baja | Crítico | Consecuencia de compartirlos (DOB20). §5.4 y §5.5: un realm por tenant, `master` solo para la emergencia, sin client secret donde se pueda, RBAC por namespace |
 | ROB17 | **Snapshot que no deja entrar**: trae una autenticación que no vale en el cluster donde se restaura, y no hay token para corregirla | Muy baja | Crítico, para un tenant | DOB25; los volúmenes antiguos se conservan hasta comprobar el acceso; las recovery keys, si el cliente quiere una última salida (§4.4) |
+| ROB18 | **Un token revocado vuelve a valer** al restaurar un snapshot anterior a su revocación | Baja | Alto, para un tenant | §4.3: el `Job` de configuración los revoca todos antes de escribir la marca; TTL de 10 min a 1 h |
+| ROB19 | **Una restauración deshace rotaciones**: la aplicación recibe una contraseña que el destino ya no acepta, o se pierde una clave de `transit` con lo que cifró | Baja | Alto, para un tenant | §4.3: snapshot después de cada rotación; la auditoría, fuera de la instancia, dice qué cambió |
 
 ROB7 se retira: sin importación, la pipeline no ve la clave. Vuelve si se elige la variante importada (DOB4).
 
@@ -846,14 +891,14 @@ No bloquean el diseño. Son lo que hay que comprobar cuando se construya, ya en 
 | # | Verificación | Resultado que la cierra |
 |---|---|---|
 | VOB1 | Primer arranque con el chart: init container, marca, `Job` y método `kubernetes`, repetido 10 veces | Un único identificador de cluster por tenant siempre, sin intervención |
-| VOB2 | Ensayo único del camino de recuperación: destruir el cluster y redesplegar con la misma clave KMS y con otra CA y otro emisor de Kubernetes: instancia nueva, rol de restauración, snapshot | Los secretos vuelven solos; el `Job` de configuración entra después; el rol y la cuenta de restauración ya no existen; queda anotado el permiso mínimo que pide el rol; tiempo medido |
+| VOB2 | Ensayo único del camino de recuperación: destruir el cluster y redesplegar con la misma clave KMS y con otra CA y otro emisor de Kubernetes: instancia nueva, rol de restauración, snapshot | Los secretos vuelven solos; el `Job` de configuración entra después; el rol y la cuenta de restauración ya no existen; el permiso mínimo de §9 basta; tiempo medido |
 | VOB4 | ESO con el proveedor `vault` contra OpenBao 2.7, con `serviceAccountRef`, audiencia `openbao-<tenant>`, y RBAC que solo emite tokens de las cuentas `<env>-eso-*` | `ExternalSecret` en `Ready`; la auditoría muestra al servicio, no a ESO; una ruta ajena da `403`, ESO no puede emitir un token de otra cuenta, y un token de un tenant se rechaza en el OpenBao de otro |
 | VOB5 | Snapshots con `rclone` e identidad de workload en cada cloud que se use | Copia y lectura sin claves estáticas |
 | VOB6 | Agent como sidecar con `database` y una aplicación real | Rotación sin errores ni reinicios |
 | VOB7 | PSS `restricted` y arranque sin `mlock` con el chart, en nodos sin swap | Pods admitidos sin excepciones; ningún nodo con swap |
 | VOB9 | Pérdida de una zona y drenaje de nodos con carga | Sin pérdida de quórum; tiempo de cambio de nodo activo medido |
 | VOB10 | Migración de seal de KMS a clave estática y de vuelta, por workflow | Los secretos se leen en el destino; parada medida |
-| VOB11 | Si un tenant pide recovery keys: qué juego vale tras restaurar un snapshot, y generar con él un token root sin tener otro | Valen las que existían al tomarlo; si no, §4.4 se corrige |
+| VOB11 | Si un tenant pide recovery keys: generar con ellas un token root sin tener otro, con la opción del listener de §4.4 | Se genera; si no, §4.4 se corrige |
 
 **VOB1 y VOB2 van primero.** VOB3 y VOB8 trataban de la importación de la clave y se retiran con ella; vuelven si se elige la variante importada (DOB4).
 
