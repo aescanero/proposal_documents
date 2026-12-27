@@ -165,6 +165,7 @@ Source: [`diagrams/02-topology.mmd`](diagrams/02-topology.mmd)
 | Level 2 backup | The key and a copy of the snapshots in another account | §6.2 |
 | Level 3 backup | Encrypted export of the secrets | §6.2 |
 | Emergency seal, once released | Shares in the hands of people to unseal without the KMS | §6.2 |
+| Seal HA | Two or three KMSs at once. **It is not added to OpenBao: that tenant uses Vault Enterprise instead**, with the licence paid by the customer | §6.2 |
 
 ## 3. Automatic unsealing
 
@@ -666,6 +667,15 @@ One ESO controller per tenant would close the first row. It is not chosen becaus
 
 **Recommendation:** do not design counting on it. Once released, prefer it to level 3 if the customer asks for that custody (DOB22).
 
+**Several KMSs at once: Seal HA.** OpenBao 2.7.4 does not have it; its equivalent (*Parallel Unseal*) is another RFC with no release. If the customer requires it today, the way is Vault Enterprise, 1.16 or later, and the customer pays the licence (DOB26).
+
+| Aspect | Assessment |
+|---|---|
+| What it solves | Vault starts with any of its two or three KMSs, so one being down does not leave it sealed (ROB10) |
+| What it does not admit | Shamir seals: it is no use for people to open it |
+| What its documentation does not say | Whether the second KMS is enough when the key of the first is lost for good, or whether it opens the snapshots. It has to be checked before offering it as a backup of the key |
+| What changes | The whole product for that tenant. This design relies on OpenBao's self-initialization (§4.1): startup and recovery are redesigned for Vault |
+
 **What is accepted.** The design does not include a periodic restore test: that a snapshot can be restored is checked once at implementation (VOB2) and when it is used. **Until then, the only remedy if nobody can log in is an untested procedure** (ROB13).
 
 ### 6.3 Upgrades
@@ -800,6 +810,7 @@ With the official OpenBao 2.7.4 binary, three processes with Raft on one machine
 | DOB23 | System's own secrets | **Settled** | In the OpenBao of the `main` tenant of each environment. Applications can run in `main` too | — |
 | DOB24 | Keycloak realms | **Settled**: one per tenant, and system applications in `main`. The rest, proposed | `main` is a realm of its own, not `master`; one reconciler per realm, with an account of its realm | Using `master` as `main`: its administrator would reach all the realms |
 | DOB25 | Restore | Proposed | Always into a new instance, with a role and an account that are deleted afterwards; authentication with no cluster data; the `Job` checks that it can log in again | Restoring into the broken one: impossible without a token |
+| DOB26 | Seal HA | **Settled** | Outside the base. If the customer requires it, Vault Enterprise instead of OpenBao for that tenant, with the licence at their cost | Wait for *Parallel Unseal* in OpenBao |
 
 ---
 
@@ -867,7 +878,7 @@ Consulted between 23 and 27 December 2026.
 | Topic | Source |
 |---|---|
 | Versions, seals removed from the binary | [2.7 release notes](https://openbao.org/community/release-notes/2-7-0/), [deprecation notices](https://openbao.org/community/deprecation/) |
-| Unsealing | [Seal](https://openbao.org/docs/concepts/seal/), [static key](https://openbao.org/docs/configuration/seal/static/) and [its RFC](https://openbao.org/community/rfcs/static-auto-unseal/), [emergency seal RFC](https://openbao.org/community/rfcs/emergency-seal/) |
+| Unsealing | [Seal](https://openbao.org/docs/concepts/seal/), [static key](https://openbao.org/docs/configuration/seal/static/) and [its RFC](https://openbao.org/community/rfcs/static-auto-unseal/), [emergency seal RFC](https://openbao.org/community/rfcs/emergency-seal/), [Parallel Unseal RFC](https://openbao.org/community/rfcs/parallel-unseal/), [Vault Enterprise Seal HA](https://developer.hashicorp.com/vault/docs/configuration/seal/seal-ha) |
 | KMS keys | AWS: [automatic rotation](https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html), [deletion](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html), [import](https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys-import-key-material.html). GCP: [rotate](https://docs.cloud.google.com/kms/docs/rotate-key), [destroy and restore versions](https://docs.cloud.google.com/kms/docs/destroy-restore), [import](https://docs.cloud.google.com/kms/docs/importing-a-key). Azure: [automatic rotation](https://learn.microsoft.com/azure/key-vault/keys/how-to-configure-key-rotation), [soft-delete](https://learn.microsoft.com/azure/key-vault/general/soft-delete-overview). That Azure stores the exact version comes from the seal's code, `go-kms-wrapping` 2.4.0 |
 | KMS plugins | [Plugin declaration](https://openbao.org/docs/configuration/plugins/), [`awskms`](https://openbao.org/docs/configuration/seal/awskms/), [periodic seal check](https://openbao.org/docs/configuration/seal/) |
 | Self-initialization | [Self-init](https://openbao.org/docs/configuration/self-init/), [issue 2274](https://github.com/openbao/openbao/issues/2274) |
