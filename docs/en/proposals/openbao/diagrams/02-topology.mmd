@@ -1,6 +1,6 @@
 flowchart LR
   subgraph K8S["Environment cluster"]
-    subgraph OB["namespace openbao · system pool"]
+    subgraph OB["namespace openbao-TENANT · one per tenant"]
       direction TB
       P0["openbao-0 · zone a<br/>active"]
       P1["openbao-1 · zone b<br/>standby"]
@@ -11,10 +11,10 @@ flowchart LR
     CM["cert-manager<br/>internal CA"]
     API["Kubernetes API<br/>TokenReview"]
     CJ["CronJob<br/>hourly snapshot"]
-    CONS["Consumers<br/>with declared access"]
+    CONS["Tenant's consumers<br/>with declared access"]
   end
-  KMS[("Account's KMS<br/>imported key")]
-  BKT[("Snapshot bucket<br/>in the same account")]
+  KMS[("Account's KMS<br/>the tenant's own key")]
+  BKT[("Snapshot bucket<br/>the tenant's own")]
   CJ -->|"reads snapshot"| OB
   CJ -->|"workload identity"| BKT
   CONS -->|"TLS 8200"| OB

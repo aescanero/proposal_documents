@@ -1,5 +1,5 @@
 flowchart TB
-  ESO["External Secrets<br/>Operator"]
+  ESO["External Secrets<br/>Operator del tenant"]
   subgraph NSA["Chart de terceros"]
     S["Secret de Kubernetes"] --> PA["Pod"]
   end
@@ -10,7 +10,7 @@ flowchart TB
     PE["Aplicación con cliente"]
   end
   EXT["CI o máquina virtual"]
-  subgraph BAO["OpenBao"]
+  subgraph BAO["OpenBao del tenant"]
     AUTH["auth kubernetes (dentro) · jwt (fuera)<br/>un rol por consumidor"]
     KV["kv"]
     DB["database"]

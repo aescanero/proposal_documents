@@ -1,7 +1,7 @@
 flowchart TB
-  A["Deployment on a cluster<br/>with no marker"] --> B["Self-initialization<br/>with the environment's key"]
-  B --> C{"Any snapshots<br/>of the environment?"}
-  C -->|"no"| D["New environment<br/>generates the declared secrets"]
+  A["Deployment on a cluster<br/>with no marker"] --> B["Self-initialization<br/>with the tenant's key"]
+  B --> C{"Any snapshots<br/>of the tenant?"}
+  C -->|"no"| D["New tenant<br/>generates the declared secrets"]
   C -->|"yes"| E["Restores the latest,<br/>without -force"]
   E --> F{"Encrypted with<br/>this key?"}
   F -->|"yes"| G["Secrets recovered"]

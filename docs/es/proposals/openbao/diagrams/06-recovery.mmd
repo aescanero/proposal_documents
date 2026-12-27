@@ -1,7 +1,7 @@
 flowchart TB
-  A["Despliegue en un cluster<br/>sin marca"] --> B["Autoinicialización<br/>con la clave del entorno"]
-  B --> C{"¿Hay snapshots<br/>del entorno?"}
-  C -->|"no"| D["Entorno nuevo<br/>genera los secretos declarados"]
+  A["Despliegue en un cluster<br/>sin marca"] --> B["Autoinicialización<br/>con la clave del tenant"]
+  B --> C{"¿Hay snapshots<br/>del tenant?"}
+  C -->|"no"| D["Tenant nuevo<br/>genera los secretos declarados"]
   C -->|"sí"| E["Restaura el último,<br/>sin -force"]
   E --> F{"¿Cifrado con<br/>esta clave?"}
   F -->|"sí"| G["Secretos recuperados"]
