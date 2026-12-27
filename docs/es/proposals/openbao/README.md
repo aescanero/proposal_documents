@@ -356,9 +356,19 @@ Un cluster nuevo no tiene marca, así que arranca como la primera vez. La única
 **Se restaura siempre en una instancia nueva, nunca en la averiada.** Restaurar exige un token, y si la autenticación está rota no hay forma de obtenerlo. En la nueva lo da la autoinicialización:
 
 1. El workflow comprueba primero `TokenReview` con la cuenta de OpenBao. Si falla, el error está fuera: se detiene sin tocar nada.
-2. Escribe la marca `restoring`, un `ConfigMap`, **antes** de crear la instancia. El `Job` de configuración y el `CronJob` de snapshots no hacen nada mientras exista: un `deploy` a la vez no puede borrar el rol de restauración ni escribir algo que la restauración va a tapar. Después crea la instancia con volúmenes nuevos, y conserva los antiguos hasta el final.
-3. El `Job` de restauración entra y restaura. OpenBao responde **antes** de aplicar el snapshot, así que el `Job` espera a leer los datos restaurados. El snapshot **sustituye** también la autenticación, las políticas y los tokens, incluidos los que acaba de crear la autoinicialización: su token deja de valer.
-4. Se borra `restoring` y el `Job` de configuración entra, ya con lo restaurado. Revoca todos los tokens que venían en el snapshot, vuelve a entrar y solo entonces escribe la marca de inicializado. Si no puede, falla y avisa, y se elige otro snapshot.
+2. Escribe la marca `restoring`, un `ConfigMap`, **antes** de crear la instancia. Mientras exista, ni un `deploy` ni el `CronJob` de snapshots hacen nada, y el `Service` que usan los clientes no lleva a ningún pod: solo entran los `Job` de este workflow. Si no, ESO leería los valores antiguos y taparía con ellos los `Secret` que hoy funcionan. Después crea la instancia con volúmenes nuevos, y conserva los antiguos hasta el final. Lleva **los mismos dispositivos de auditoría** que cuando se tomó el snapshot: si difieren, OpenBao no llega a arrancar con lo restaurado (§9).
+3. El `Job` de restauración entra y restaura. OpenBao responde **antes** de aplicar el snapshot. Este **sustituye** también la autenticación, las políticas y los tokens, incluidos los que acaba de crear la autoinicialización, así que el `Job` sabe que ha terminado cuando su propio token recibe un `403`.
+4. El `Job` de configuración entra, ya con lo restaurado. Revoca todos los tokens que venían en el snapshot, vuelve a entrar y aplica lo que hay en Git. Si no puede, falla y avisa, y se elige otro snapshot.
+5. Se renuevan las credenciales que cambiaron después del snapshot. Solo entonces se borra `restoring`, se escribe la marca de inicializado y vuelven a entrar los clientes.
+
+**Las credenciales rotadas después del snapshot.** Git recupera la configuración, no los valores: vuelve la contraseña antigua, y el destino ya tiene la nueva (ROB19).
+
+| Cuándo | Qué se hace |
+|---|---|
+| Al rotar | Se toma un snapshot justo después. Si el destino admite dos credenciales, la antigua no se retira hasta que ese snapshot está en el bucket |
+| Al crear o rotar una clave de `transit` | Snapshot **antes** de usar la versión nueva. Lo cifrado con una versión que se pierde no se puede descifrar |
+| Al restaurar, para saber cuáles son | El registro de auditoría, que está fuera de la instancia: da la ruta y la versión de cada escritura posterior, nunca el valor. Los metadatos restaurados no sirven: solo llegan hasta el snapshot (§9) |
+| Al restaurar, para arreglarlas | Las generadas se rotan otra vez, con el acceso de administración del destino. Las que entregó el cliente las tiene que volver a entregar |
 
 **Por qué se revocan los tokens.** El snapshot trae de vuelta los que valían cuando se tomó, **también los revocados después** (§9). Uno filtrado y ya anulado volvería a servir hasta caducar. Se revocan por el prefijo de login de cada método, que pide `sudo`; ESO y las aplicaciones vuelven a entrar con su cuenta (ROB18).
 
@@ -804,6 +814,10 @@ Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina,
 | Tokens tras restaurar | Los de la instancia nueva dejan de valer. Los que valían al tomar el snapshot vuelven, **también uno revocado después** |
 | Revocarlos por el prefijo de login del método | Correcto, y pide `sudo`. Un login nuevo funciona. No alcanza a los tokens creados sin login |
 | Recovery keys tras restaurar | Con las del snapshot se genera un token root; las de la instancia nueva se rechazan |
+| Saber cuándo se ha aplicado el snapshot | Las peticiones esperan mientras se aplica, y después el token que lo restauró recibe `403` |
+| Dispositivo de auditoría distinto del que había al tomar el snapshot | **OpenBao queda sellado, y tras reiniciar no llega a activo.** Con la configuración de entonces y un reinicio, arranca |
+| Secreto cambiado después del snapshot | Vuelve el valor antiguo, con su versión antigua: los metadatos no muestran que hubo otra. La auditoría sí da la ruta y el número de versión, con el valor en HMAC |
+| Cifrar con una versión de `transit` posterior al snapshot | **No se puede descifrar** tras restaurar |
 
 ---
 
@@ -861,6 +875,7 @@ Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina,
 | ROB16 | **Keycloak o el operador de Kafka comprometidos**: Keycloak abre las aplicaciones de todos los tenants; el operador, los `Secret` de sus Kafka | Baja | Crítico | Consecuencia de compartirlos (DOB20). §5.4 y §5.5: un realm por tenant, `master` solo para la emergencia, sin client secret donde se pueda, RBAC por namespace |
 | ROB17 | **Snapshot que no deja entrar**: trae una autenticación que no vale en el cluster donde se restaura, y no hay token para corregirla | Muy baja | Crítico, para un tenant | DOB25; los volúmenes antiguos se conservan hasta comprobar el acceso; las recovery keys, si el cliente quiere una última salida (§4.4) |
 | ROB18 | **Un token revocado vuelve a valer** al restaurar un snapshot anterior a su revocación | Baja | Alto, para un tenant | §4.3: el `Job` de configuración los revoca todos antes de escribir la marca; TTL de 10 min a 1 h |
+| ROB19 | **Una restauración deshace rotaciones**: la aplicación recibe una contraseña que el destino ya no acepta, o se pierde una clave de `transit` con lo que cifró | Baja | Alto, para un tenant | §4.3: snapshot después de cada rotación; la auditoría, fuera de la instancia, dice qué cambió |
 
 ROB7 se retira: sin importación, la pipeline no ve la clave. Vuelve si se elige la variante importada (DOB4).
 
