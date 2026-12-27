@@ -15,6 +15,14 @@ flowchart LR
       PB -->|"desellar"| KB
       PB -->|"snapshot cifrado"| BB
     end
+    subgraph TS["Tenant main (system)"]
+      KS[("Clave KMS de main<br/>rota sola")]
+      PS["Pods de OpenBao main"]
+      BS[("Snapshots de main")]
+      PS -->|"desellar"| KS
+      PS -->|"snapshot cifrado"| BS
+    end
+    CI -->|"crea"| KS
     CI -->|"crea"| KA
     CI -->|"crea"| KB
   end

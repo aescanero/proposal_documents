@@ -15,6 +15,14 @@ flowchart LR
       PB -->|"unseal"| KB
       PB -->|"encrypted snapshot"| BB
     end
+    subgraph TS["Tenant main (system)"]
+      KS[("main's KMS key<br/>rotates itself")]
+      PS["main's OpenBao pods"]
+      BS[("main's snapshots")]
+      PS -->|"unseal"| KS
+      PS -->|"encrypted snapshot"| BS
+    end
+    CI -->|"creates"| KS
     CI -->|"creates"| KA
     CI -->|"creates"| KB
   end

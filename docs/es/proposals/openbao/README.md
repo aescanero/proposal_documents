@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Propuesta · revisión 4, en fase de diseño. **Fijado:** un entorno tiene varios tenants y **un tenant nunca comparte datos con otro, tampoco credenciales**: un OpenBao independiente por cada par entorno/tenant. Lo más agnóstico posible, sin pasos manuales, solo para los secretos de las aplicaciones, con todo dentro de la cuenta del cliente y desellado con su **KMS**. **Pendiente de confirmar:** que la clave la genere el KMS en lugar de importarla (DOB4) |
+| **Estado** | Propuesta · revisión 4, en fase de diseño. **Fijado:** un entorno tiene varios tenants y **un tenant nunca comparte datos con otro, tampoco credenciales**: un OpenBao independiente por cada par entorno/tenant. **Keycloak, ESO y el operador de Kafka son de system** y se reparten entre todos; el OpenBao de system es el del tenant `main`, y cada tenant tiene su realm; cada servidor de Kafka va en su tenant. Lo más agnóstico posible, sin pasos manuales, solo para los secretos de las aplicaciones, con todo dentro de la cuenta del cliente y desellado con su **KMS**. **Pendiente de confirmar:** que la clave la genere el KMS en lugar de importarla (DOB4) |
 | **Alcance** | Diseño, sin desarrollo, de OpenBao como almacén de los secretos de las aplicaciones dentro de un cluster de Kubernetes en cualquier cloud: qué guarda, cómo se despliega, cómo se desella, se inicializa y se recupera solo, qué se copia, cómo se conecta cada servicio y con qué permisos |
 | **Especificación de referencia** | `archetype-model.md` (AM §n), `external-secrets-qa` (el contrato `secrets` y ESO), `keycloak-qa`, `cert-manager-qa`, `gatekeeper-qa`, `infra-repo-qa`, `source-hydration` |
 | **Diagramas** | `diagrams/*.mmd` (fuente Mermaid) y `diagrams/*.svg` (renderizados). `diagrams/01-presentation-blocks.svg` (1920×1080, para presentaciones) se genera con su `.py`, no con Mermaid |
@@ -20,7 +20,7 @@ Fuente: [`diagrams/01-presentation-blocks.py`](diagrams/01-presentation-blocks.p
 | Pregunta | Respuesta | Detalle |
 |---|---|---|
 | **Qué guarda** | Los secretos **de las aplicaciones** (el admin de Keycloak, sus claves de firma, los client secrets). Los **de infraestructura** siguen en el gestor de secretos de la cloud | §1 |
-| **Dónde corre** | Un OpenBao **por cada tenant de cada entorno**, independiente de los demás: 3 réplicas con Raft en el cluster del entorno, chart oficial, y la imagen oficial más los plugins de KMS | §2 |
+| **Dónde corre** | Un OpenBao **por cada tenant de cada entorno**, todos independientes; el del tenant `main` es también el de system: 3 réplicas con Raft en el cluster del entorno, chart oficial, y la imagen oficial más los plugins de KMS | §2 |
 | **Cómo se desella** | Con una clave del KMS de la cuenta del cliente, una por tenant de cada entorno. La genera el KMS, la rota solo y nadie llega a tener el material | §3 |
 | **Cómo se inicializa** | Solo: autoinicialización declarativa en el primer arranque. Nadie ve el token root | §4 |
 | **Cómo se recupera** | Solo: se redespliega, encuentra el último snapshot y lo restaura con la misma clave KMS | §4.3 |
@@ -47,12 +47,14 @@ En caso de duda decide el arranque: **nada de lo que OpenBao necesita puede esta
 | Credenciales de los receptores de alertas | Gestor de la cloud | Avisan, entre otras cosas, de que OpenBao ha caído |
 | Credenciales de registros, DNS y otros servicios de la cloud | Gestor de la cloud | Son de infraestructura; donde se pueda, identidad de workload y ningún secreto |
 | **Admin de arranque de Keycloak** | **OpenBao** | Es de Keycloak |
-| Credencial del reconciliador, claves de firma del realm y certificado ante el IdP corporativo | **OpenBao** | Son de Keycloak |
+| Credencial de los reconciliadores, claves de firma de los realms y certificado ante el IdP corporativo | **OpenBao** | Son de Keycloak |
 | Client secrets OIDC de los consumidores | **OpenBao** | Los comparten dos aplicaciones |
 | Admin y clave de cifrado de SonarQube, admin de Grafana, contraseñas SCRAM de Kafka | **OpenBao** | Son de cada aplicación |
 | Certificados TLS internos | Ninguno: `cert-manager` | Ya tienen dueño |
 
 ### 1.2 Ejemplo completo: el admin de Keycloak
+
+Keycloak es de system, así que su OpenBao es el del tenant `main` (§2.1):
 
 | Paso | Quién | Qué pasa |
 |---|---|---|
@@ -83,7 +85,7 @@ El gestor de la cloud por sí solo sirve para guardar secretos estáticos. OpenB
 
 **Entorno y tenant.** Un entorno (`qa`, `sandbox`…) contiene uno o varios tenants, y cada tenant, varias aplicaciones. No es el «tenant» de AM §10, que es cada consumidor de un proveedor compartido.
 
-> **Un tenant nunca comparte datos con otro, y una credencial es un dato.** No hay excepciones ni permisos que lo abran: ni un secreto, ni una clave, ni un snapshot, ni una lectura concedida.
+> **Un tenant nunca comparte datos con otro, y una credencial es un dato.** Ningún tenant puede leer nada de otro: ni un secreto, ni una clave, ni un snapshot, ni con permiso del dueño.
 
 **Independientes de verdad.** Todo lo que un OpenBao necesita está en la cuenta, proyecto o suscripción del entorno donde corre («la cuenta», en adelante), y nada sale de ella salvo que el cliente lo decida (§3.6, §6.2). Ninguno desella a otro, así que el seal `transit` queda fuera: ataría a todos al que hiciera de raíz.
 
@@ -92,18 +94,21 @@ El gestor de la cloud por sí solo sirve para guardar secretos estáticos. OpenB
 | Namespace y dirección | `openbao-<tenant>`, `https://openbao.openbao-<tenant>.svc:8200` |
 | Audiencia de los tokens | `openbao-<tenant>`: un token emitido para un tenant no sirve en el OpenBao de otro |
 | Clave KMS | Una, que no se comparte con otro tenant, otro entorno ni otro uso |
-| Bucket, `Job` de configuración, `CronJob`, marca y controlador de ESO (§5.1) | Uno de cada |
+| Bucket, `Job` de configuración, `CronJob` y marca | Uno de cada |
 | `ServiceAccount` con permisos en la cloud | `<env>-openbao-<tenant>` y `<env>-openbao-snapshot-<tenant>` |
 
-**Qué significa para los servicios comunes.** Lo que decide es si el servicio necesita credenciales de las aplicaciones de un tenant:
+**System y el tenant `main`.** System son los servicios comunes del entorno. No tiene un OpenBao aparte: **es el tenant `main` de cada entorno**, y sus secretos van al OpenBao de `main`, `openbao-main` (DOB23).
 
-| Servicio | Necesita credenciales de un tenant | Consecuencia |
+| Pieza | Dónde va | Sus secretos |
 |---|---|---|
-| Keycloak, Kafka | Sí: client secrets, contraseñas SCRAM | **Uno por tenant.** Compartido, tendría las de todos |
-| Grafana, si entra con OIDC | Sí: su client secret es del Keycloak de un tenant | Uno por tenant, o entrada con un IdP que no sea de ningún tenant |
-| `cert-manager`, Envoy Gateway, Gatekeeper, métricas y logs | No | Compartidos en el cluster |
+| Keycloak, Grafana y las demás aplicaciones de system | `main`, compartidas | OpenBao de `main` |
+| ESO, el operador de Kafka, `cert-manager`, Envoy Gateway, Gatekeeper | System, compartidas | Ninguno en OpenBao |
+| Cada servidor de Kafka, con sus usuarios y sus contraseñas | **Su tenant.** El operador de usuarios de Strimzi se despliega con cada servidor, en su namespace | OpenBao de su tenant |
+| Las aplicaciones | Su tenant | OpenBao de su tenant |
 
-Los secretos propios de un servicio compartido, si los tiene, son de infraestructura y van al gestor de la cloud (§1.1).
+**`main` es un tenant más en todo, salvo en lo que guarda.** Ningún otro tenant lee de él, y sus aplicaciones no leen de ninguno. Pero tiene el admin de Keycloak, así que su OpenBao es el más sensible del entorno. De ahí una recomendación: que en `main` corran solo servicios de system, y las aplicaciones de negocio en otros tenants.
+
+**Qué puede cruzar.** Solo una cosa: el reconciliador de Keycloak de cada tenant, que corre en system, lee en el OpenBao de ese tenant lo que necesita su realm (§5.4).
 
 **Límite de T1.** Quien administra el cluster puede leer la memoria de los pods de OpenBao y suplantar cualquier `ServiceAccount`, de cualquier tenant que corra en él. OpenBao no protege frente al administrador del cluster; si ese es el requisito, la opción es T2.
 
@@ -145,7 +150,7 @@ Fuente: [`diagrams/02-topology.mmd`](diagrams/02-topology.mmd)
 | Unión de réplicas | `retry_join` con las tres direcciones escritas. El descubrimiento con `auto_join` queda obsoleto en la 2.8 |
 | Memoria | OpenBao 2.7 ya no admite `disable_mlock`; los nodos van sin swap **(verificar, VOB7)** |
 | Exposición | Sin acceso público, ni a la API ni a la consola. Dentro del cluster por defecto; un balanceador **interno** solo si hay clientes fuera de él (§5.2). Una persona entra por `port-forward` |
-| Red | `NetworkPolicy` default-deny. Entrada: 8200 desde el ESO de su tenant, los namespaces de ese tenant con acceso declarado, los `Job` de la plataforma, Prometheus y, si existe, el balanceador interno; 8201 solo entre réplicas. Salida: 8201 entre réplicas, la API de Kubernetes, el KMS y el servicio de tokens de la cloud (443, por endpoint privado donde lo haya), DNS y los sistemas para los que genere credenciales |
+| Red | `NetworkPolicy` default-deny. Entrada: 8200 desde ESO, los namespaces de ese tenant con acceso declarado, su reconciliador de Keycloak, los `Job` de la plataforma, Prometheus y, si existe, el balanceador interno; 8201 solo entre réplicas. Salida: 8201 entre réplicas, la API de Kubernetes, el KMS y el servicio de tokens de la cloud (443, por endpoint privado donde lo haya), DNS y los sistemas para los que genere credenciales |
 
 ---
 
@@ -373,14 +378,14 @@ Ninguna identidad de la pipeline tiene permiso para descifrar con la clave ni pa
 
 Fuente: [`diagrams/07-eso-flow.mmd`](diagrams/07-eso-flow.mmd)
 
-**Un controlador de ESO por tenant.** Uno compartido podría leer las credenciales de todos. Cada controlador atiende solo los `SecretStore` de su tenant (`controller`), y solo puede emitir tokens y escribir `Secret` en los namespaces de ese tenant. ESO admite limitar un controlador a un namespace, no a una lista, así que el límite lo pone un RBAC propio **(VOB4)**. Los CRD y el webhook son comunes al cluster y no ven valores de OpenBao.
+**ESO es de system y es uno para todo el entorno.** Lo que separa a los tenants no es el controlador, sino la identidad con la que pide cada secreto. Su permiso de emitir tokens es un RBAC propio, más estrecho que el del chart: solo para las cuentas `<env>-eso-*`, nombradas una a una **(VOB4)**. Así no puede hacerse pasar por el `Job` de configuración, el reconciliador de Keycloak ni una aplicación con Agent o API.
 
 **ESO no tiene acceso propio a OpenBao.** Actúa cada vez con la identidad del servicio que pide el secreto, igual que hoy con el gestor de la cloud.
 
 | Paso | Qué pasa | Qué lo limita |
 |---|---|---|
 | 1 | ESO ve un `ExternalSecret` en el namespace `keycloak` y su `SecretStore` | Un `SecretStore` solo puede usar cuentas de su propio namespace |
-| 2 | Pide a Kubernetes un token de `<env>-eso-keycloak`, de vida corta y con audiencia `openbao-<tenant>` | Ese token no sirve ante ningún otro servicio, ni en el OpenBao de otro tenant |
+| 2 | Pide a Kubernetes un token de `<env>-eso-keycloak`, de vida corta y con audiencia `openbao-main` | Ese token no sirve ante ningún otro servicio, ni en el OpenBao de otro tenant |
 | 3 | Lo presenta en `auth/kubernetes/login` con el rol `eso-keycloak` | TLS con la CA interna |
 | 4 | OpenBao lo valida con la API de Kubernetes (`TokenReview`) y compara cuenta, namespace y audiencia con el rol | Tienen que coincidir exactamente |
 | 5 | Devuelve un token de OpenBao de 10 min con la política `eso-keycloak` | Solo lectura de las rutas de Keycloak |
@@ -392,10 +397,9 @@ apiVersion: external-secrets.io/v1
 kind: SecretStore
 metadata: { name: openbao, namespace: keycloak }
 spec:
-  controller: <tenant>          # solo lo atiende el ESO de este tenant
   provider:
     vault:                      # compatible con OpenBao
-      server: https://openbao.openbao-<tenant>.svc:8200
+      server: https://openbao.openbao-main.svc:8200
       path: kv
       version: v2
       caProvider: { type: ConfigMap, name: internal-ca-bundle, key: ca.crt }
@@ -405,7 +409,7 @@ spec:
           role: eso-keycloak
           serviceAccountRef:
             name: <env>-eso-keycloak
-            audiences: [openbao-<tenant>]
+            audiences: [openbao-main]
 ```
 
 ```hcl
@@ -414,7 +418,7 @@ path "kv/data/keycloak/admin"      { capabilities = ["read"] }
 path "kv/data/keycloak/entra-cert" { capabilities = ["read"] }
 ```
 
-En los ejemplos y en §5.4, `keycloak`, `sonarqube` o `kafka` son los namespaces de ese tenant. Si el cluster tiene varios tenants, cada uno tiene los suyos (`keycloak-<tenant>`…): **un namespace pertenece a un solo tenant**.
+El ejemplo es Keycloak, que es del tenant `main`. Para una aplicación de otro tenant es igual, con `openbao-<tenant>` en la dirección y en la audiencia. **Un namespace pertenece a un solo tenant**: si dos tenants usan Kafka, cada uno tiene su `kafka-<tenant>`.
 
 El namespace tiene así dos `SecretStore`: `gcpsm` (o el de su cloud) para lo de infraestructura y `openbao` para lo de la aplicación. Se usa el proveedor `vault` de ESO, estable; el propio de OpenBao sigue en alfa (DOB11, VOB4).
 
@@ -468,19 +472,32 @@ El OpenBao Secrets Operator (BSO) aparece en guías de terceros, pero su reposit
 
 **La regla: una identidad, un rol y una política por servicio y por uso.** OpenBao deniega todo lo que no está en la política. Las rutas son `kv/<dueño>/<secreto>`; el dueño es el servicio que declara el secreto. El tenant no aparece en la ruta, porque cada uno tiene su propio OpenBao.
 
-| Servicio | Identidad (`namespace` / `ServiceAccount`) | Vía | Puede leer | Nada más, en particular |
-|---|---|---|---|---|
-| Keycloak | `keycloak` / `<env>-eso-keycloak` | ESO | `kv/keycloak/admin`, `kv/keycloak/entra-cert` | No lee los client secrets de otros |
-| Reconciliador de Keycloak | `keycloak` / `<env>-keycloak-config` | ESO, con su propio `SecretStore` | `kv/keycloak/config-cli`, `kv/keycloak/realm-signing` y `kv/<consumidor>/oidc` de cada consumidor que lo declara | No lee el admin de arranque |
-| SonarQube | `sonarqube` / `<env>-eso-sonarqube` | ESO | `kv/sonarqube/admin`, `kv/sonarqube/encryption-key` | — |
-| Grafana | `monitoring` / `<env>-eso-grafana` | ESO | `kv/grafana/admin`, `kv/grafana/oidc` | No lee las credenciales de las alertas, que están en el gestor de la cloud |
-| Kafka | `kafka` / `<env>-eso-kafka` | ESO | `kv/<cliente>/kafka` de cada cliente que lo declara | No lee otros secretos de ese cliente |
-| Cliente de Kafka | El suyo / `<env>-eso-<app>` | ESO | `kv/<app>/kafka` | No lee la contraseña de otro cliente |
-| Aplicación propia con PostgreSQL | El suyo / el de la propia aplicación | Agent | `database/creds/<app>`: un usuario temporal suyo | No puede pedir el usuario de otra |
-| Aplicación que cifra | El suyo / el de la propia aplicación | API | Nada. **Usa** `transit/encrypt/<app>` y `transit/decrypt/<app>` | No puede leer ni exportar la clave |
-| Repositorio de CI | `jwt`: repositorio y rama exactos | API | `kv/ci/<repositorio>/<secreto>`, los que declara | No lee secretos de aplicaciones |
+| Servicio | OpenBao | Identidad (`namespace` / `ServiceAccount`) | Vía | Puede leer | Nada más, en particular |
+|---|---|---|---|---|---|
+| Keycloak | `main` | `keycloak` / `<env>-eso-keycloak` | ESO | `kv/keycloak/admin`, `kv/keycloak/entra-cert` | No lee los client secrets de otros |
+| Reconciliador de Keycloak, uno por tenant | `main` | `keycloak` / `<env>-keycloak-config-<tenant>` | Agent | `kv/keycloak/config-<tenant>`: administra **el realm de ese tenant** y ningún otro | No lee el admin de arranque ni la credencial de otro realm |
+| El mismo | El de su tenant | La misma | Agent | `kv/<consumidor>/oidc` de cada consumidor que lo declara, y las claves de firma del realm, `kv/realm/signing` | No lee nada más de ese tenant, ni entra en el de otro |
+| Grafana | `main` | `monitoring` / `<env>-eso-grafana` | ESO | `kv/grafana/admin`, `kv/grafana/oidc` | No lee las credenciales de las alertas, que están en el gestor de la cloud |
+| SonarQube | Su tenant | `sonarqube` / `<env>-eso-sonarqube` | ESO | `kv/sonarqube/admin`, `kv/sonarqube/encryption-key` | — |
+| Servidor de Kafka | Su tenant | `kafka-<tenant>` / `<env>-eso-kafka` | ESO | `kv/<cliente>/kafka` de cada cliente que lo declara | No lee otros secretos de ese cliente |
+| Cliente de Kafka | Su tenant | El suyo / `<env>-eso-<app>` | ESO | `kv/<app>/kafka` | No lee la contraseña de otro cliente |
+| Aplicación propia con PostgreSQL | Su tenant | El suyo / el de la propia aplicación | Agent | `database/creds/<app>`: un usuario temporal suyo | No puede pedir el usuario de otra |
+| Aplicación que cifra | Su tenant | El suyo / el de la propia aplicación | API | Nada. **Usa** `transit/encrypt/<app>` y `transit/decrypt/<app>` | No puede leer ni exportar la clave |
+| Repositorio de CI | Su tenant | `jwt`: repositorio y rama exactos | API | `kv/ci/<repositorio>/<secreto>`, los que declara | No lee secretos de aplicaciones |
 
-Todos los servicios de la tabla son **del mismo tenant**, y se conectan al OpenBao de ese tenant.
+El operador de Kafka no aparece: no necesita ningún secreto de OpenBao. Sí puede leer los `Secret` de los namespaces de Kafka que vigila (ROB16).
+
+**Un realm por tenant (DOB24).** El Keycloak es común; las aplicaciones, los clientes y las claves de firma de cada tenant van en su realm. Las de system, como Grafana, usan el realm `main`. Un token emitido para un tenant no vale en las aplicaciones de otro.
+
+| Quién administra | Hasta dónde llega |
+|---|---|
+| El realm de un tenant, con el rol `realm-admin` de ese realm | Solo su realm |
+| El realm `main` | Solo el realm `main`, **si no es el `master` de Keycloak** |
+| El realm `master` | **Todos los realms.** Es como los administra Keycloak |
+
+Por eso `main` se crea como un realm propio, distinto de `master`. En `master` queda solo el admin de emergencia: ninguna aplicación ni ningún usuario habitual, y la consola no se publica. Cada reconciliador entra con una cuenta de su realm, no de `master`. El de un realm nuevo se crea una vez, con el admin de emergencia, en un `Job` del despliegue de Keycloak.
+
+El nombre del realm sale en URLs públicas, así que lleva un identificador neutro y no el nombre del tenant, como ya se hace con el entorno.
 
 **Las identidades de la plataforma y las personas**, en cada OpenBao:
 
@@ -509,13 +526,13 @@ Todos los servicios de la tabla son **del mismo tenant**, y se conectan al OpenB
 El servicio dice en su manifiesto qué secretos tiene y quién más los lee. Nadie escribe una política a mano:
 
 ```yaml
-# Ilustrativo — manifiesto de Grafana
+# Ilustrativo — manifiesto de una aplicación de un tenant
 app_secrets:
   - name: admin
     generate: password
   - name: oidc
     generate: password
-    readers: [keycloak-config]   # lectura cruzada, visible en el PR
+    readers: [keycloak-config]   # el reconciliador de su tenant: lectura cruzada, visible en el PR
 ```
 
 | Del manifiesto sale… | Dónde |
@@ -526,13 +543,13 @@ app_secrets:
 
 **La lectura cruzada la concede el dueño del secreto, no quien quiere leerlo.** Así, el cambio aparece en el PR de quien asume el riesgo.
 
-**Solo vale dentro de un tenant.** Un `readers` que nombre un servicio de otro tenant no es un permiso que se pueda conceder: es un error. Lo impiden cuatro controles independientes, y para cruzar tendrían que fallar todos:
+**Nunca vale entre tenants.** El único lector de fuera que se admite es el reconciliador de Keycloak de ese tenant, que es de system. Un `readers` que nombre un servicio de otro tenant no es un permiso que se pueda conceder: es un error. Lo impiden cuatro controles:
 
 | Entre tenants | Qué lo impide |
 |---|---|
 | Declararlo | G1 rechaza un lector de otro tenant |
 | Apuntar a otro OpenBao | Gatekeeper rechaza un `SecretStore` cuyo servidor no es el del tenant de su namespace |
-| Llegar por red | La `NetworkPolicy` de `openbao-<tenant>` solo admite namespaces de ese tenant |
+| Llegar por red | La `NetworkPolicy` de `openbao-<tenant>` solo admite namespaces de ese tenant, su reconciliador y la plataforma. ESO llega a todos: ante él, este control no separa |
 | Autenticarse | El token lleva la audiencia de su tenant, y en el otro OpenBao no hay un rol para él |
 
 Los controles, en conjunto:
@@ -541,10 +558,18 @@ Los controles, en conjunto:
 |---|---|---|
 | Rol y política | OpenBao | Todo lo no declarado. **Es la barrera real** |
 | G1, sobre los manifiestos | CI | Comodines, un lector que no existe o es de otro tenant, dos servicios con la misma identidad, una ruta ajena sin `readers` |
-| Gatekeeper | Admisión | Un `SecretStore` que apunta al OpenBao de otro tenant o que nombra el controlador de otro o ninguno, con el rol de otro namespace o con una credencial fija. Compara con la etiqueta de tenant del namespace, que pone el generador |
-| `NetworkPolicy` | Red | El puerto 8200 desde cualquier pod que no sea, dentro del tenant, su ESO, un consumidor con Agent o API, o la plataforma |
+| Gatekeeper | Admisión | Un `SecretStore` que apunta al OpenBao de otro tenant, incluido el de `main`, con el rol de otro namespace o con una credencial fija. Compara con la etiqueta de tenant del namespace, que pone el generador |
+| `NetworkPolicy` | Red | El puerto 8200 desde cualquier pod que no sea ESO, un consumidor de ese tenant con Agent o API, su reconciliador o la plataforma |
 
-**Lo que se acepta.** El controlador de ESO puede pedir tokens de las cuentas que nombran los `SecretStore`: quien lo comprometa puede leer lo que lee cualquier servicio de **ese tenant** conectado por ESO. No llega a otro tenant, porque cada uno tiene su controlador con RBAC propio en lugar del del chart. Los secretos más sensibles pueden ir por Agent o API, que no pasan por él.
+**Lo que se acepta al compartir.** Los tenants no se leen entre sí, pero las piezas de system sí tocan credenciales de todos. Quien comprometa una de ellas llega a varios tenants:
+
+| Pieza de system | A qué llega si se compromete | Qué lo reduce |
+|---|---|---|
+| Controlador de ESO | Todo lo que leen por ESO los servicios de **todos los tenants** | Solo puede usar las cuentas `<env>-eso-*`; tokens de 10 min; lo más sensible, por Agent o API, que no pasan por él |
+| Keycloak | Entrar en las aplicaciones de todos: guarda los client secrets y firma los tokens | Un realm por tenant, sin consola pública y con `master` solo para la emergencia. Las aplicaciones propias pueden no tener client secret: desde Keycloak 26.6 se identifican con el token de su `ServiceAccount` |
+| Operador de Kafka | Los `Secret` de los namespaces de Kafka que vigila | RBAC solo en esos namespaces, donde no corre ninguna aplicación |
+
+Un controlador de ESO por tenant cerraría la primera fila. No se elige porque ESO es de system; queda como opción para un tenant que lo exija (DOB21).
 
 ---
 
@@ -641,11 +666,11 @@ Los `ServiceAccount` con permisos en la cloud llevan el prefijo del entorno (`<e
 |---|---|
 | Capability | **`app-secrets`** 1.0.0 (nueva), junto a `secrets`, que no cambia. Son dos, porque un entorno usa las dos a la vez y cada capability tiene un solo proveedor |
 | Arquetipo | `app-secrets-openbao`, capa 3. Requiere `certs` y `policy`. Quien se conecta por ESO requiere además `secrets` con el trait `eso` |
-| Instancias | Un proveedor por entorno, como en toda capability, con **una instancia por tenant**. El consumidor usa la de su tenant: no elige |
+| Instancias | Un proveedor por entorno, como en toda capability, con **una instancia por tenant**; la de `main` sirve también a system. El consumidor usa la de su tenant: no elige |
 | Salidas | `address`, `audience`, `auth_mount`, `kv_mount`, `ca_ref`, por tenant |
 | Consumidores | Quien tenga secretos de aplicación requiere `app-secrets` y los declara en su manifiesto, generados o no |
 | KMS | La clave de cada OpenBao vive en la cuenta del entorno, no en la landing zone, donde está el resto de claves: es del cliente y se protege con los datos que abre. Es una excepción que hay que recoger en `landing-zone-qa` |
-| Gatekeeper | La regla de forma del `SecretStore` admite dos: el del gestor de la cloud y el del OpenBao del propio tenant. Ninguna excepción |
+| Gatekeeper | La regla de forma del `SecretStore` admite dos: el del gestor de la cloud y el del OpenBao del tenant del namespace. Ninguna excepción: el reconciliador entra con Agent, no con un `SecretStore` |
 | D1 de `sonarqube-qa` (ESO y Secret Manager, sin OpenBao en `qa`) | Se mantiene para los secretos de infraestructura. Para los de aplicación, la sustituye esta propuesta cuando `qa` enlace `app-secrets` |
 
 Cambios en otros documentos, pendientes de VOB1 y VOB2:
@@ -653,10 +678,11 @@ Cambios en otros documentos, pendientes de VOB1 y VOB2:
 | Documento | Cambio |
 |---|---|
 | `registry/capabilities.yaml`, `registry/labels.yaml` y los esquemas | Capability `app-secrets` y una etiqueta de tenant, que hoy no existe |
-| `archetype-model.md` | Cómo declara un binding los tenants de su entorno, cómo se elige la instancia de un proveedor por el tenant del consumidor, y que ninguna capability con credenciales de aplicación cruza tenants |
-| `keycloak-qa` §5.4, §6.5 y §7 | Un Keycloak por tenant. `-admin`, `-config-cli`, `-realm-signing` y los client secrets OIDC pasan a OpenBao; el reconciliador los lee de allí con su `ServiceAccount`. `-db` se queda en Secret Manager |
+| `archetype-model.md` | Cómo declara un binding los tenants de su entorno, cómo se elige la instancia de un proveedor por el tenant del consumidor, y qué arquetipos son de system, en `main` |
+| `keycloak-qa` §5.4, §6.5 y §7 | Un realm y un reconciliador por tenant, en lugar de uno para todos. `-admin` y `-config-cli` pasan al OpenBao de `main`; `-realm-signing` y los client secrets OIDC, al del tenant de cada realm. El reconciliador deja de entrar por `master`. `-db` se queda en Secret Manager |
+| `kafka-qa` | El operador se separa del servidor: el operador es de system y vigila los namespaces `kafka-<tenant>`, con un servidor por tenant |
 | `sonarqube-qa`, `kafka-qa`, `monitoring-qa` | Sus secretos de aplicación, según §1.1 |
-| `external-secrets-qa` §11.2 | Un controlador por tenant, y el segundo `SecretStore` admitido, con las comprobaciones de §5.5 |
+| `external-secrets-qa` §11.2 | El RBAC de tokens limitado a las cuentas `<env>-eso-*`, y el segundo `SecretStore` admitido, con las comprobaciones de §5.5 |
 | `landing-zone-qa` | La excepción de la clave KMS y el rol de `tf-apply-<env>`, que crea claves y no las destruye |
 
 ---
@@ -718,11 +744,13 @@ Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina,
 | DOB15 | Dónde está la clave | **Cerrada** | En la cuenta del cliente donde corre el entorno; perder la cuenta es perder la clave | Los niveles 2 y 3 de §6.2, si el cliente los pide |
 | DOB16 | Plugins de KMS | Propuesta | Dentro de la imagen, la misma para todas las clouds | Descarga OCI al arrancar: depende de un registro |
 | DOB17 | Permisos | Propuesta | Una identidad, un rol y una política por servicio y por uso; rutas enumeradas, solo lectura | Una política por arquetipo con comodín |
-| DOB18 | Lectura cruzada | **Cerrada** entre tenants: nunca. Dentro de un tenant, propuesta | La concede el dueño del secreto en su manifiesto, solo a servicios de su tenant | La pide el lector |
+| DOB18 | Lectura cruzada | **Cerrada** entre tenants: nunca. El resto, propuesta | La concede el dueño del secreto en su manifiesto, solo a servicios de su tenant y a su reconciliador de Keycloak | La pide el lector |
 | DOB19 | Backup | Propuesta | Nivel 1 por defecto; el 3 si hay que sobrevivir a la clave o cambiar de cloud | Nivel 2 |
-| DOB20 | Servicios que necesitan credenciales de aplicación (Keycloak, Kafka) | Propuesta, consecuencia de DOB1 | Uno por tenant | Compartirlos: descartado, porque el servicio tendría credenciales de varios tenants |
-| DOB21 | ESO | Propuesta, consecuencia de DOB1 | Un controlador por tenant, limitado a sus namespaces | Uno compartido: podría leer lo de todos |
+| DOB20 | Qué es de system y qué de cada tenant | **Cerrada** | Keycloak, ESO y el operador de Kafka, compartidos; cada servidor de Kafka, en su tenant | — |
+| DOB21 | Permisos del ESO compartido | Propuesta | RBAC propio: tokens solo de las cuentas `<env>-eso-*` | Un controlador por tenant, si uno lo exige |
 | DOB22 | Sello de emergencia | Propuesta, opción futura | No forma parte del diseño. Cuando se publique, preferirlo al nivel 3 si el cliente acepta custodiar los fragmentos | Nivel 3 |
+| DOB23 | Secretos propios de system | **Cerrada** | En el OpenBao del tenant `main` de cada entorno. Recomendado además: que en `main` no corran aplicaciones de negocio | — |
+| DOB24 | Realms de Keycloak | **Cerrada**: uno por tenant, y las aplicaciones de system en `main`. El resto, propuesta | `main` es un realm propio, no `master`; un reconciliador por realm, con cuenta de su realm | Usar `master` como `main`: su administrador llegaría a todos los realms |
 
 ---
 
@@ -739,11 +767,12 @@ Con el binario oficial de OpenBao 2.7.4, tres procesos con Raft en una máquina,
 | ROB8 | **OpenBao caído impide escalar**: un pod nuevo con Agent no arranca | Media | Medio | ESO por defecto; Agent solo donde aporta |
 | ROB9 | **Pérdida o cierre de la cuenta**: desaparecen la clave, los snapshots y el entorno | Muy baja | Crítico | Aceptado (DOB15) |
 | ROB10 | **KMS caído y reinicio de las tres réplicas**: OpenBao no arranca hasta que vuelva | Muy baja | Alto | `PodDisruptionBudget`, endpoint privado, alerta de la comprobación del KMS; los `Secret` de ESO siguen en el cluster |
-| ROB11 | **Controlador de ESO comprometido**: lee lo de todos los servicios que conecta, dentro de su tenant | Baja | Alto | §5.5: un controlador por tenant, RBAC por namespace, tokens de 10 min, lo más sensible por Agent o API |
+| ROB11 | **Controlador de ESO comprometido**: lee lo que llega por ESO a los servicios de todos los tenants | Baja | Crítico | §5.5: tokens solo de las cuentas `<env>-eso-*`, de 10 min; lo más sensible por Agent o API; alerta de `403` y de uso anómalo |
 | ROB12 | **Plugins de KMS jóvenes** (0.1.0): un fallo impide desellar | Media | Alto | Fijados por hash; un cambio llega antes a un entorno no productivo, y se actualiza réplica a réplica (§6.3) |
 | ROB13 | **Un backup que no se puede restaurar** y nadie lo sabe hasta que hace falta | Baja | Crítico | Aceptado en esta fase: alerta de snapshot, restauración sin `-force` y VOB2 al implementar |
-| ROB14 | **El coste crece con los tenants**: tres réplicas, seis volúmenes, un ESO y un upgrade casi mensual por cada uno, más su Keycloak y su Kafka si los usa | Alta | Medio | Todo sale del mismo arquetipo y de los mismos workflows; dimensionar el pool `system` con el número de tenants previsto |
+| ROB14 | **El coste crece con los tenants**: tres réplicas, seis volúmenes y un upgrade casi mensual por cada uno, más su servidor de Kafka si lo usa | Alta | Medio | Todo sale del mismo arquetipo y de los mismos workflows; dimensionar el pool `system` con el número de tenants previsto |
 | ROB15 | **Cruce de tenants por el cluster**: comparten nodos, etcd y API; quien lo administra, o escapa de un contenedor, llega a todos | Baja | Crítico | Los cuatro controles de §5.5 no lo cubren. Si se exige, un cluster por tenant |
+| ROB16 | **Keycloak o el operador de Kafka comprometidos**: Keycloak abre las aplicaciones de todos los tenants; el operador, los `Secret` de sus Kafka | Baja | Crítico | Consecuencia de compartirlos (DOB20). §5.4 y §5.5: un realm por tenant, `master` solo para la emergencia, sin client secret donde se pueda, RBAC por namespace |
 
 ROB7 se retira: sin importación, la pipeline no ve la clave. Vuelve si se elige la variante importada (DOB4).
 
@@ -757,7 +786,7 @@ No bloquean el diseño. Son lo que hay que comprobar cuando se construya, ya en 
 |---|---|---|
 | VOB1 | Primer arranque con el chart: init container, marca, `Job` y método `kubernetes`, repetido 10 veces | Un único identificador de cluster por tenant siempre, sin intervención |
 | VOB2 | Destruir el cluster y redesplegar, con la misma clave KMS | Los secretos vuelven solos; tiempo medido |
-| VOB4 | ESO con el proveedor `vault` contra OpenBao 2.7, con `serviceAccountRef`, audiencia `openbao-<tenant>`, y dos controladores en un cluster, cada uno limitado a los namespaces de su tenant | `ExternalSecret` en `Ready`; la auditoría muestra al servicio, no a ESO; una ruta ajena da `403`, y un token de un tenant se rechaza en el OpenBao de otro |
+| VOB4 | ESO con el proveedor `vault` contra OpenBao 2.7, con `serviceAccountRef`, audiencia `openbao-<tenant>`, y RBAC que solo emite tokens de las cuentas `<env>-eso-*` | `ExternalSecret` en `Ready`; la auditoría muestra al servicio, no a ESO; una ruta ajena da `403`, ESO no puede emitir un token de otra cuenta, y un token de un tenant se rechaza en el OpenBao de otro |
 | VOB5 | Snapshots con `rclone` e identidad de workload en cada cloud que se use | Copia y lectura sin claves estáticas |
 | VOB6 | Agent como sidecar con `database` y una aplicación real | Rotación sin errores ni reinicios |
 | VOB7 | PSS `restricted` y arranque sin `mlock` con el chart, en nodos sin swap | Pods admitidos sin excepciones; ningún nodo con swap |
@@ -774,7 +803,7 @@ No bloquean el diseño. Son lo que hay que comprobar cuando se construya, ya en 
 |---|---|---|
 | 0 | Prueba en un cluster efímero | VOB1, VOB2 y VOB7 |
 | 1 | OpenBao de un tenant en un entorno no productivo, sin consumidores | VOB5 y VOB9 |
-| 2 | Keycloak con sus secretos en OpenBao | VOB4 |
+| 2 | OpenBao de `main`, con Keycloak | VOB4 |
 | 3 | El resto de los secretos de aplicación, y dinámicas en una aplicación propia | VOB6 |
 | 4 | `prod` | Un trimestre en no producción, con dos tenants y dos upgrades |
 
@@ -795,5 +824,6 @@ Consultadas entre el 23 y el 27 de diciembre de 2026.
 | Helm y snapshots | [Chart](https://openbao.org/docs/platform/k8s/helm/run/), [snapshots](https://openbao.org/docs/platform/k8s/helm/examples/snapshot-cronjob/) |
 | Autenticación | [`kubernetes`](https://openbao.org/docs/auth/kubernetes/), [`jwt` con Kubernetes](https://openbao.org/docs/auth/jwt/oidc-providers/kubernetes/) |
 | Entrega a pods | [Injector y CSI](https://openbao.org/docs/platform/k8s/injector-csi), [ESO, proveedor `vault`](https://external-secrets.io/latest/provider/hashicorp-vault/), [estabilidad de los proveedores de ESO](https://external-secrets.io/latest/introduction/stability-support/) |
+| Servicios de system | [Strimzi, namespaces que vigila el operador](https://strimzi.io/docs/operators/latest/full/deploying), [Keycloak sin client secret](https://www.keycloak.org/2026/01/federated-client-authentication), con soporte desde la [26.6](https://www.keycloak.org/2026/04/keycloak-2660-released) |
 | Auditoría | [Dispositivos de auditoría](https://openbao.org/docs/audit/) |
 | Operador | [`openbao-operator`](https://github.com/dc-tec/openbao-operator) |
